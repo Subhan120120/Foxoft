@@ -78,6 +78,12 @@ namespace Foxoft
 
             bool currAccHasChangeStoreClaim = efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "ChangeStore");
             LUE_StoreCode.ReadOnly = !currAccHasChangeStoreClaim;
+
+            if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "PaymentPrintFast"))
+                BBI_ReportPrintFast.Visibility = BarItemVisibility.Never;
+
+            if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "PaymentWhatsapp"))
+                bBI_SendWhatsapp.Visibility = BarItemVisibility.Never;
         }
 
         public FormPaymentDetail(Guid paymentHeaderId)

@@ -8254,6 +8254,62 @@ namespace Foxoft.Migrations
                             ClaimDesc = "Ölçü Vahidləri",
                             ClaimTypeId = (byte)1,
                             Id = 0
+                        },
+                        new
+                        {
+                            ClaimCode = "InvoicePrintFast",
+                            CategoryId = 2,
+                            ClaimDesc = "Faktura Sürətli Çap Et",
+                            ClaimTypeId = (byte)1,
+                            Id = 0
+                        },
+                        new
+                        {
+                            ClaimCode = "InvoiceWhatsapp",
+                            CategoryId = 2,
+                            ClaimDesc = "Faktura WhatsApp Göndər",
+                            ClaimTypeId = (byte)1,
+                            Id = 0
+                        },
+                        new
+                        {
+                            ClaimCode = "InvoicePictures",
+                            CategoryId = 2,
+                            ClaimDesc = "Faktura Şəkilləri",
+                            ClaimTypeId = (byte)1,
+                            Id = 0
+                        },
+                        new
+                        {
+                            ClaimCode = "InvoiceSalesman",
+                            CategoryId = 2,
+                            ClaimDesc = "Faktura Satıcı",
+                            ClaimTypeId = (byte)1,
+                            Id = 0
+                        },
+                        new
+                        {
+                            ClaimCode = "InvoiceSumSameProducts",
+                            CategoryId = 2,
+                            ClaimDesc = "Eyni Məhsulları Birləşdir",
+                            ClaimTypeId = (byte)1,
+                            Id = 0
+                        },
+                        new
+                        {
+                            ClaimCode = "PaymentPrintFast",
+                            CategoryId = 21,
+                            ClaimDesc = "Ödəniş Sürətli Çap Et",
+                            ClaimTypeId = (byte)1,
+                            Id = 0
+                        },
+                        new
+                        {
+                            ClaimCode = "PaymentWhatsapp",
+                            CategoryId = 21,
+                            ClaimDesc = "Ödəniş WhatsApp Göndər",
+                            ClaimTypeId = (byte)1,
+                            Id = 0
                         });
                 });
 
@@ -12212,6 +12268,62 @@ namespace Foxoft.Migrations
                         {
                             RoleClaimId = 546,
                             ClaimCode = "UnitOfMeasureList",
+                            CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoleCode = "Admin"
+                        },
+                        new
+                        {
+                            RoleClaimId = 547,
+                            ClaimCode = "InvoicePrintFast",
+                            CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoleCode = "Admin"
+                        },
+                        new
+                        {
+                            RoleClaimId = 548,
+                            ClaimCode = "InvoiceWhatsapp",
+                            CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoleCode = "Admin"
+                        },
+                        new
+                        {
+                            RoleClaimId = 549,
+                            ClaimCode = "InvoicePictures",
+                            CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoleCode = "Admin"
+                        },
+                        new
+                        {
+                            RoleClaimId = 550,
+                            ClaimCode = "InvoiceSalesman",
+                            CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoleCode = "Admin"
+                        },
+                        new
+                        {
+                            RoleClaimId = 551,
+                            ClaimCode = "InvoiceSumSameProducts",
+                            CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoleCode = "Admin"
+                        },
+                        new
+                        {
+                            RoleClaimId = 552,
+                            ClaimCode = "PaymentPrintFast",
+                            CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoleCode = "Admin"
+                        },
+                        new
+                        {
+                            RoleClaimId = 553,
+                            ClaimCode = "PaymentWhatsapp",
                             CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             RoleCode = "Admin"

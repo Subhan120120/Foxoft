@@ -3477,8 +3477,26 @@ namespace Foxoft
                 layoutControlItem1.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             }
 
-            if (!IsWhatsAppEnabled)
+            if (!IsWhatsAppEnabled || !efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "InvoiceWhatsapp"))
                 bBI_Whatsapp.Visibility = BarItemVisibility.Never;
+
+            if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "InvoicePrintFast"))
+            {
+                BBI_ReportPrintFast.Visibility = BarItemVisibility.Never;
+                BCI_ShowPrint.Visibility = BarItemVisibility.Never;
+            }
+
+            if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "InvoicePictures"))
+            {
+                BBI_picture.Visibility = BarItemVisibility.Never;
+                BCI_ShowPicture.Visibility = BarItemVisibility.Never;
+            }
+
+            if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "InvoiceSalesman"))
+                BBI_Salesman.Visibility = BarItemVisibility.Never;
+
+            if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "InvoiceSumSameProducts"))
+                BBI_SumSameProducts.Visibility = BarItemVisibility.Never;
 
             if (colProductCost != null)
             {
@@ -4286,7 +4304,7 @@ namespace Foxoft
 
         private void BBI_picture_ItemClick(object sender, ItemClickEventArgs e)
         {
-            bool currAccHasClaims = efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "ExpenseOfInvoice");
+            bool currAccHasClaims = efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "InvoicePictures");
             if (!currAccHasClaims)
             {
                 MessageBox.Show(Properties.Resources.Report_NoPermission);
@@ -4414,8 +4432,12 @@ namespace Foxoft
 
         private void BCI_CheckedChanged(object sender, ItemClickEventArgs e)
         {
-            BBI_picture.Visibility = BCI_ShowPicture.Checked ? BarItemVisibility.Always : BarItemVisibility.Never;
-            BBI_ReportPrintFast.Visibility = BCI_ShowPrint.Checked ? BarItemVisibility.Always : BarItemVisibility.Never;
+            BBI_picture.Visibility = BCI_ShowPicture.Checked && efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "InvoicePictures")
+                ? BarItemVisibility.Always
+                : BarItemVisibility.Never;
+            BBI_ReportPrintFast.Visibility = BCI_ShowPrint.Checked && efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "InvoicePrintFast")
+                ? BarItemVisibility.Always
+                : BarItemVisibility.Never;
             bBI_CopyInvoice.Visibility = BCI_ShowCopy.Checked ? BarItemVisibility.Always : BarItemVisibility.Never;
         }
 

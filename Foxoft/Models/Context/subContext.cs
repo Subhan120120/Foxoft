@@ -1054,7 +1054,14 @@ namespace Foxoft.Models
                 new DcClaim { ClaimCode = "AttendanceSettings", ClaimDesc = "Davamiyyət Ayarları", ClaimTypeId = 1, CategoryId = 23 },
                 new DcClaim { ClaimCode = "AttendanceLogs", ClaimDesc = "Davamiyyət Logları", ClaimTypeId = 1, CategoryId = 23 },
                 new DcClaim { ClaimCode = "BonusCardNum", ClaimDesc = "Bonus Kart Nömrəsi", ClaimTypeId = 1, CategoryId = 19 },
-                new DcClaim { ClaimCode = "UnitOfMeasureList", ClaimDesc = "Ölçü Vahidləri", ClaimTypeId = 1, CategoryId = 18 }
+                new DcClaim { ClaimCode = "UnitOfMeasureList", ClaimDesc = "Ölçü Vahidləri", ClaimTypeId = 1, CategoryId = 18 },
+                new DcClaim { ClaimCode = "InvoicePrintFast", ClaimDesc = "Faktura Sürətli Çap Et", ClaimTypeId = 1, CategoryId = 2 },
+                new DcClaim { ClaimCode = "InvoiceWhatsapp", ClaimDesc = "Faktura WhatsApp Göndər", ClaimTypeId = 1, CategoryId = 2 },
+                new DcClaim { ClaimCode = "InvoicePictures", ClaimDesc = "Faktura Şəkilləri", ClaimTypeId = 1, CategoryId = 2 },
+                new DcClaim { ClaimCode = "InvoiceSalesman", ClaimDesc = "Faktura Satıcı", ClaimTypeId = 1, CategoryId = 2 },
+                new DcClaim { ClaimCode = "InvoiceSumSameProducts", ClaimDesc = "Eyni Məhsulları Birləşdir", ClaimTypeId = 1, CategoryId = 2 },
+                new DcClaim { ClaimCode = "PaymentPrintFast", ClaimDesc = "Ödəniş Sürətli Çap Et", ClaimTypeId = 1, CategoryId = 21 },
+                new DcClaim { ClaimCode = "PaymentWhatsapp", ClaimDesc = "Ödəniş WhatsApp Göndər", ClaimTypeId = 1, CategoryId = 21 }
                 );
 
             modelBuilder.Entity<DcClaimType>().HasData(
@@ -1516,7 +1523,14 @@ namespace Foxoft.Models
                 new TrRoleClaim { RoleClaimId = 543, RoleCode = "StoreManager", ClaimCode = "BonusCardNum" },
                 new TrRoleClaim { RoleClaimId = 544, RoleCode = "Manager", ClaimCode = "BonusCardNum" },
                 new TrRoleClaim { RoleClaimId = 545, RoleCode = "Creditor", ClaimCode = "BonusCardNum" },
-                new TrRoleClaim { RoleClaimId = 546, RoleCode = "Admin", ClaimCode = "UnitOfMeasureList" }
+                new TrRoleClaim { RoleClaimId = 546, RoleCode = "Admin", ClaimCode = "UnitOfMeasureList" },
+                new TrRoleClaim { RoleClaimId = 547, RoleCode = "Admin", ClaimCode = "InvoicePrintFast" },
+                new TrRoleClaim { RoleClaimId = 548, RoleCode = "Admin", ClaimCode = "InvoiceWhatsapp" },
+                new TrRoleClaim { RoleClaimId = 549, RoleCode = "Admin", ClaimCode = "InvoicePictures" },
+                new TrRoleClaim { RoleClaimId = 550, RoleCode = "Admin", ClaimCode = "InvoiceSalesman" },
+                new TrRoleClaim { RoleClaimId = 551, RoleCode = "Admin", ClaimCode = "InvoiceSumSameProducts" },
+                new TrRoleClaim { RoleClaimId = 552, RoleCode = "Admin", ClaimCode = "PaymentPrintFast" },
+                new TrRoleClaim { RoleClaimId = 553, RoleCode = "Admin", ClaimCode = "PaymentWhatsapp" }
                );
 
             modelBuilder.Entity<TrClaimReport>().HasData(
