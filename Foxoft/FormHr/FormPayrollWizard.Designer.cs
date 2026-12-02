@@ -892,6 +892,7 @@ namespace Foxoft
             gridViewPayment.OptionsView.ShowAutoFilterRow = true;
             gridViewPayment.OptionsView.ShowFooter = true;
             gridViewPayment.CustomDrawRowIndicator += GridViewPayment_CustomDrawRowIndicator;
+            gridViewPayment.CustomSummaryCalculate += GridViewPayment_CustomSummaryCalculate;
             gridViewPayment.CellValueChanged += GridViewPayment_CellValueChanged;
             // 
             // colPayDocumentNumber
@@ -978,10 +979,10 @@ namespace Foxoft
             colPayBalanceAfterPayroll.Caption = Properties.Resources.Form_PayrollWizard_ColBalanceAfterPayroll;
             colPayBalanceAfterPayroll.DisplayFormat.FormatString = "n2";
             colPayBalanceAfterPayroll.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            colPayBalanceAfterPayroll.FieldName = "BalanceAfterPayroll";
+            colPayBalanceAfterPayroll.FieldName = nameof(Models.ViewModel.PayrollWizardEmployeeVM.BalanceInPaymentCurrency);
             colPayBalanceAfterPayroll.Name = "colPayBalanceAfterPayroll";
             colPayBalanceAfterPayroll.OptionsColumn.AllowEdit = false;
-            colPayBalanceAfterPayroll.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "BalanceAfterPayroll", "{0:n2}") });
+            colPayBalanceAfterPayroll.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Custom, colPayBalanceAfterPayroll.FieldName, "{0:n2}") });
             colPayBalanceAfterPayroll.Visible = true;
             colPayBalanceAfterPayroll.VisibleIndex = 6;
             colPayBalanceAfterPayroll.Width = 125;
@@ -1016,7 +1017,7 @@ namespace Foxoft
             colPayAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             colPayAmount.FieldName = "PayAmount";
             colPayAmount.Name = "colPayAmount";
-            colPayAmount.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "PayAmount", "{0:n2}") });
+            colPayAmount.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Custom, "PayAmount", "{0:n2}") });
             colPayAmount.Visible = true;
             colPayAmount.VisibleIndex = 9;
             colPayAmount.Width = 115;

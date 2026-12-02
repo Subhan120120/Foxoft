@@ -81,7 +81,7 @@ namespace Foxoft.Models.ViewModel
                     OnPropertyChanged(nameof(GrossSalaryLoc));
                     OnPropertyChanged(nameof(NetSalaryLoc));
                     OnPropertyChanged(nameof(AmountLoc));
-                    OnPropertyChanged(nameof(BalanceAfterPayroll));
+                    NotifyBalanceChanged();
                 }
             }
         }
@@ -100,7 +100,7 @@ namespace Foxoft.Models.ViewModel
                     OnPropertyChanged(nameof(GrossSalaryLoc));
                     OnPropertyChanged(nameof(NetSalaryLoc));
                     OnPropertyChanged(nameof(AmountLoc));
-                    OnPropertyChanged(nameof(BalanceAfterPayroll));
+                    NotifyBalanceChanged();
                 }
             }
         }
@@ -119,7 +119,7 @@ namespace Foxoft.Models.ViewModel
                     OnPropertyChanged(nameof(GrossSalaryLoc));
                     OnPropertyChanged(nameof(NetSalaryLoc));
                     OnPropertyChanged(nameof(AmountLoc));
-                    OnPropertyChanged(nameof(BalanceAfterPayroll));
+                    NotifyBalanceChanged();
                 }
             }
         }
@@ -136,7 +136,7 @@ namespace Foxoft.Models.ViewModel
                     OnPropertyChanged(nameof(NetSalary));
                     OnPropertyChanged(nameof(NetSalaryLoc));
                     OnPropertyChanged(nameof(AmountLoc));
-                    OnPropertyChanged(nameof(BalanceAfterPayroll));
+                    NotifyBalanceChanged();
                 }
             }
         }
@@ -153,7 +153,7 @@ namespace Foxoft.Models.ViewModel
                     OnPropertyChanged(nameof(NetSalary));
                     OnPropertyChanged(nameof(NetSalaryLoc));
                     OnPropertyChanged(nameof(AmountLoc));
-                    OnPropertyChanged(nameof(BalanceAfterPayroll));
+                    NotifyBalanceChanged();
                 }
             }
         }
@@ -174,7 +174,7 @@ namespace Foxoft.Models.ViewModel
                     OnPropertyChanged(nameof(GrossSalaryLoc));
                     OnPropertyChanged(nameof(NetSalaryLoc));
                     OnPropertyChanged(nameof(AmountLoc));
-                    OnPropertyChanged(nameof(BalanceAfterPayroll));
+                    NotifyBalanceChanged();
                 }
             }
         }
@@ -241,7 +241,7 @@ namespace Foxoft.Models.ViewModel
                     OnPropertyChanged(nameof(GrossSalaryLoc));
                     OnPropertyChanged(nameof(NetSalaryLoc));
                     OnPropertyChanged(nameof(AmountLoc));
-                    OnPropertyChanged(nameof(BalanceAfterPayroll));
+                    NotifyBalanceChanged();
                 }
             }
         }
@@ -261,7 +261,7 @@ namespace Foxoft.Models.ViewModel
                     OnPropertyChanged(nameof(GrossSalaryLoc));
                     OnPropertyChanged(nameof(NetSalaryLoc));
                     OnPropertyChanged(nameof(AmountLoc));
-                    OnPropertyChanged(nameof(BalanceAfterPayroll));
+                    NotifyBalanceChanged();
                 }
             }
         }
@@ -319,12 +319,25 @@ namespace Foxoft.Models.ViewModel
                 {
                     _previousBalance = value;
                     OnPropertyChanged();
-                    OnPropertyChanged(nameof(BalanceAfterPayroll));
+                    NotifyBalanceChanged();
                 }
             }
         }
 
         public decimal BalanceAfterPayroll => PreviousBalance + NetSalaryLoc;
+
+        public decimal BalanceInPaymentCurrency => ToPaymentCurrency(BalanceAfterPayroll);
+
+        private void NotifyBalanceChanged()
+        {
+            OnPropertyChanged(nameof(BalanceAfterPayroll));
+            OnPropertyChanged(nameof(BalanceInPaymentCurrency));
+        }
+
+        private decimal ToPaymentCurrency(decimal localAmount)
+        {
+            return Math.Round(localAmount * (decimal)PaymentExchangeRate, 2);
+        }
 
         public bool PaySelected
         {
@@ -422,10 +435,12 @@ namespace Foxoft.Models.ViewModel
             get => _paymentExchangeRate;
             set
             {
+                value = value > 0 ? value : 1f;
                 if (_paymentExchangeRate != value)
                 {
                     _paymentExchangeRate = value;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(BalanceInPaymentCurrency));
                 }
             }
         }
@@ -434,12 +449,10 @@ namespace Foxoft.Models.ViewModel
         {
             if (!string.IsNullOrEmpty(payCurrency))
                 PaymentCurrencyCode = payCurrency;
-            if (payExchangeRate.HasValue && payExchangeRate.Value > 0)
+            if (payExchangeRate.HasValue)
                 PaymentExchangeRate = payExchangeRate.Value;
 
-            decimal targetBalanceLoc = BalanceAfterPayroll > 0 ? BalanceAfterPayroll : 0;
-            decimal rate = PaymentExchangeRate <= 0 ? 1m : (decimal)PaymentExchangeRate;
-            PayAmount = Math.Round(targetBalanceLoc * rate, 2);
+            PayAmount = Math.Max(0m, BalanceInPaymentCurrency);
             PaySelected = PayAmount > 0;
         }
 
@@ -450,9 +463,7 @@ namespace Foxoft.Models.ViewModel
             if (payExchangeRate.HasValue && payExchangeRate.Value > 0)
                 PaymentExchangeRate = payExchangeRate.Value;
 
-            decimal targetSalaryLoc = NetSalaryLoc > 0 ? NetSalaryLoc : 0;
-            decimal rate = PaymentExchangeRate <= 0 ? 1m : (decimal)PaymentExchangeRate;
-            PayAmount = Math.Round(targetSalaryLoc * rate, 2);
+            PayAmount = Math.Max(0m, ToPaymentCurrency(NetSalaryLoc));
             PaySelected = PayAmount > 0;
         }
 

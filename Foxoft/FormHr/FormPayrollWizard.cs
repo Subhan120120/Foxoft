@@ -57,7 +57,8 @@ namespace Foxoft
             lkpPaymentCurrency.Properties.DataSource = currencies;
 
             var localCurrencyCode = Properties.Settings.Default.AppSetting?.LocalCurrencyCode ?? "AZN";
-            var defaultCurr = currencies.FirstOrDefault(c => string.Equals(c.CurrencyCode?.Trim(), localCurrencyCode?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? currencies.FirstOrDefault();
+            colPayNetSalaryLoc.Caption = $"{Properties.Resources.Entity_TrPayrollHeader_NetSalary} ({localCurrencyCode})";
+            var defaultCurr = FindCurrency(localCurrencyCode) ?? currencies.FirstOrDefault();
             if (defaultCurr != null)
             {
                 lkpPaymentCurrency.EditValue = defaultCurr.CurrencyCode;
@@ -65,17 +66,31 @@ namespace Foxoft
             }
         }
 
+        private DcCurrency? FindCurrency(string? code)
+        {
+            string? currencyCode = code?.Trim();
+            return currencies.FirstOrDefault(c => string.Equals(c.CurrencyCode.Trim(), currencyCode, StringComparison.OrdinalIgnoreCase));
+        }
+
         private void LkpPaymentCurrency_EditValueChanged(object sender, EventArgs e)
         {
-            string? selectedCurr = lkpPaymentCurrency.EditValue?.ToString();
-            if (!string.IsNullOrEmpty(selectedCurr) && currencies != null)
+            var currency = FindCurrency(lkpPaymentCurrency.EditValue?.ToString());
+            if (currency != null)
             {
-                var curr = currencies.FirstOrDefault(c => string.Equals(c.CurrencyCode?.Trim(), selectedCurr.Trim(), StringComparison.OrdinalIgnoreCase));
-                if (curr != null)
-                {
-                    calcPaymentExchangeRate.EditValue = (decimal)curr.ExchangeRate;
-                }
+                calcPaymentExchangeRate.Value = (decimal)currency.ExchangeRate;
+                string totalFormat = $"{{0:n2}} {currency.CurrencyCode}";
+                colPayBalanceAfterPayroll.SummaryItem.DisplayFormat = totalFormat;
+                colPayAmount.SummaryItem.DisplayFormat = totalFormat;
             }
+        }
+
+        private float GetPaymentExchangeRate()
+        {
+            if (calcPaymentExchangeRate.Value > 0)
+                return (float)calcPaymentExchangeRate.Value;
+
+            var currency = FindCurrency(lkpPaymentCurrency.EditValue?.ToString());
+            return currency is { ExchangeRate: > 0 } ? currency.ExchangeRate : 1f;
         }
 
         private void LoadCashRegisters()
@@ -204,6 +219,8 @@ namespace Foxoft
 
             var localCurrencyCode = Properties.Settings.Default.AppSetting?.LocalCurrencyCode ?? "AZN";
             var defaultCurrency = currencies.FirstOrDefault(c => string.Equals(c.CurrencyCode?.Trim(), localCurrencyCode?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? currencies.FirstOrDefault();
+            string defaultPayCurr = lkpPaymentCurrency.EditValue?.ToString() ?? localCurrencyCode;
+            float defaultPayRate = GetPaymentExchangeRate();
 
             var list = employees.Select(emp =>
             {
@@ -325,10 +342,6 @@ namespace Foxoft
                     PaidLeaveDays = empTimesheet?.PaidLeaveDays ?? 0
                 };
 
-                string defaultPayCurr = lkpPaymentCurrency.EditValue?.ToString() ?? (Properties.Settings.Default.AppSetting?.LocalCurrencyCode ?? "AZN");
-                float defaultPayRate = Convert.ToSingle(calcPaymentExchangeRate.EditValue ?? 1f);
-                if (defaultPayRate <= 0) defaultPayRate = 1f;
-
                 vm.ApplyBalanceToPayAmount(defaultPayCurr, defaultPayRate);
                 return vm;
             }).ToList();
@@ -417,8 +430,7 @@ namespace Foxoft
                 int ruleIndex = rgPaymentRule.SelectedIndex;
 
                 string payCurr = lkpPaymentCurrency.EditValue.ToString()!;
-                float payRate = Convert.ToSingle(calcPaymentExchangeRate.EditValue ?? 1f);
-                if (payRate <= 0) payRate = 1f;
+                float payRate = GetPaymentExchangeRate();
 
                 foreach (var emp in selectedEmployees)
                 {
@@ -479,6 +491,14 @@ namespace Foxoft
             }
         }
 
+        private decimal InDefaultPaymentCurrency(PayrollWizardEmployeeVM row, decimal amount)
+        {
+            if (string.Equals(row.PaymentCurrencyCode, lkpPaymentCurrency.EditValue?.ToString(), StringComparison.OrdinalIgnoreCase))
+                return amount;
+
+            return Math.Round(amount / (decimal)row.PaymentExchangeRate * (decimal)GetPaymentExchangeRate(), 2);
+        }
+
         private void UpdateCompletionSummary()
         {
             var selectedEmployees = employeeList.Where(x => x.Selected).ToList();
@@ -495,7 +515,7 @@ namespace Foxoft
             if (chkAutoPayBalances.Checked)
             {
                 var payList = paymentBindingList.Where(x => x.PaySelected && x.PayAmount > 0).ToList();
-                decimal totalPay = payList.Sum(x => x.PayAmount);
+                decimal totalPay = payList.Sum(row => InDefaultPaymentCurrency(row, row.PayAmount));
                 string cashRegDesc = lkpCashRegister.Text;
                 DateTime payDate = dtPaymentDate.EditValue is DateTime dt ? dt : DateTime.Today;
                 string payCurr = lkpPaymentCurrency.EditValue?.ToString() ?? (Properties.Settings.Default.AppSetting?.LocalCurrencyCode ?? "AZN");
@@ -914,7 +934,7 @@ namespace Foxoft
                             }
 
                             createdPayments = payEmployees.Count;
-                            sumPaid = payEmployees.Sum(x => x.PayAmount);
+                            sumPaid = payEmployees.Sum(row => InDefaultPaymentCurrency(row, row.PayAmount));
                         }
                     }
 
@@ -1049,13 +1069,6 @@ namespace Foxoft
                     ? emp.PaymentCurrencyCode
                     : (lkpPaymentCurrency.EditValue?.ToString() ?? (Properties.Settings.Default.AppSetting?.LocalCurrencyCode ?? "AZN"));
 
-                float payExRate = emp.PaymentExchangeRate > 0
-                    ? emp.PaymentExchangeRate
-                    : (calcPaymentExchangeRate.EditValue is decimal cr && cr > 0 ? (float)cr : 1f);
-
-                decimal rate = payExRate <= 0 ? 1m : (decimal)payExRate;
-                decimal payLoc = Math.Round(emp.PayAmount / rate, 4);
-
                 Guid headerId = Guid.NewGuid();
                 var paymentHeader = new TrPaymentHeader
                 {
@@ -1083,9 +1096,8 @@ namespace Foxoft
                     PaymentMethodId = methodId,
                     CashRegisterCode = cashRegCode,
                     CurrencyCode = payCurr,
-                    ExchangeRate = payExRate,
+                    ExchangeRate = emp.PaymentExchangeRate,
                     Payment = -emp.PayAmount,     // Outflow to employee (MakePayment is negative)
-                    PaymentLoc = -payLoc,
                     LineDescription = lineDesc,
                     CreatedUserName = Authorization.CurrAccCode
                 };
@@ -1356,12 +1368,8 @@ namespace Foxoft
             gridViewPayment.CloseEditor();
             gridViewPayment.UpdateCurrentRow();
 
-            string defaultCurr = lkpPaymentCurrency.EditValue?.ToString() ?? "AZN";
-            float defaultRate = Convert.ToSingle(calcPaymentExchangeRate.EditValue ?? 1f);
-            if (defaultRate <= 0) defaultRate = 1f;
-
             foreach (var item in paymentBindingList)
-                item.ApplyBalanceToPayAmount(defaultCurr, defaultRate);
+                item.ApplyBalanceToPayAmount();
 
             gridViewPayment.RefreshData();
             gridViewPayment.UpdateTotalSummary();
@@ -1372,12 +1380,8 @@ namespace Foxoft
             gridViewPayment.CloseEditor();
             gridViewPayment.UpdateCurrentRow();
 
-            string defaultCurr = lkpPaymentCurrency.EditValue?.ToString() ?? "AZN";
-            float defaultRate = Convert.ToSingle(calcPaymentExchangeRate.EditValue ?? 1f);
-            if (defaultRate <= 0) defaultRate = 1f;
-
             foreach (var item in paymentBindingList)
-                item.ApplyNetSalaryToPayAmount(defaultCurr, defaultRate);
+                item.ApplyNetSalaryToPayAmount();
 
             gridViewPayment.RefreshData();
             gridViewPayment.UpdateTotalSummary();
@@ -1397,32 +1401,19 @@ namespace Foxoft
 
         private void GridViewPayment_CellValueChanged(object sender, DevExpress.XtraGrid.Views.Base.CellValueChangedEventArgs e)
         {
+            if (gridViewPayment.GetRow(e.RowHandle) is not PayrollWizardEmployeeVM row)
+                return;
+
             if (e.Column == colPayCurrencyCode)
             {
-                var row = gridViewPayment.GetRow(e.RowHandle) as PayrollWizardEmployeeVM;
-                if (row != null && currencies != null)
-                {
-                    var matched = currencies.FirstOrDefault(c => string.Equals(c.CurrencyCode?.Trim(), row.PaymentCurrencyCode?.Trim(), StringComparison.OrdinalIgnoreCase));
-                    if (matched != null)
-                    {
-                        row.PaymentExchangeRate = matched.ExchangeRate;
-                        decimal rate = row.PaymentExchangeRate <= 0 ? 1m : (decimal)row.PaymentExchangeRate;
-                        decimal targetBalanceLoc = row.BalanceAfterPayroll > 0 ? row.BalanceAfterPayroll : 0;
-                        row.PayAmount = Math.Round(targetBalanceLoc * rate, 2);
-                        row.PaySelected = row.PayAmount > 0;
-                    }
-                }
+                var currency = FindCurrency(e.Value?.ToString());
+                if (currency != null)
+                    row.ApplyBalanceToPayAmount(currency.CurrencyCode, currency.ExchangeRate);
             }
             else if (e.Column == colPayExchangeRate)
             {
-                var row = gridViewPayment.GetRow(e.RowHandle) as PayrollWizardEmployeeVM;
-                if (row != null)
-                {
-                    decimal rate = row.PaymentExchangeRate <= 0 ? 1m : (decimal)row.PaymentExchangeRate;
-                    decimal targetBalanceLoc = row.BalanceAfterPayroll > 0 ? row.BalanceAfterPayroll : 0;
-                    row.PayAmount = Math.Round(targetBalanceLoc * rate, 2);
-                    row.PaySelected = row.PayAmount > 0;
-                }
+                float rate = Convert.ToSingle(e.Value);
+                row.ApplyBalanceToPayAmount(payExchangeRate: rate > 0 ? rate : FindCurrency(row.PaymentCurrencyCode)?.ExchangeRate ?? 1f);
             }
             else if (e.Column == colPayAmount)
             {
@@ -1445,31 +1436,23 @@ namespace Foxoft
                 e.Info.DisplayText = (e.RowHandle + 1).ToString();
         }
 
+        private void GridViewPayment_CustomSummaryCalculate(object sender, DevExpress.Data.CustomSummaryEventArgs e)
+        {
+            if (e.Item != colPayBalanceAfterPayroll.SummaryItem && e.Item != colPayAmount.SummaryItem)
+                return;
+
+            if (e.SummaryProcess == DevExpress.Data.CustomSummaryProcess.Start)
+                e.TotalValue = 0m;
+            else if (e.SummaryProcess == DevExpress.Data.CustomSummaryProcess.Calculate && e.Row is PayrollWizardEmployeeVM row)
+                e.TotalValue = (decimal)e.TotalValue + InDefaultPaymentCurrency(row, (decimal)e.FieldValue);
+        }
+
         private void RepoLookUpCurrency_EditValueChanged(object sender, EventArgs e)
         {
-            if (sender is LookUpEdit editor && editor.EditValue != null)
-            {
-                string currCode = editor.EditValue.ToString()?.Trim() ?? string.Empty;
-                if (!string.IsNullOrEmpty(currCode))
-                {
-                    var cur = currencies.FirstOrDefault(x => string.Equals(x.CurrencyCode?.Trim(), currCode, StringComparison.OrdinalIgnoreCase));
-                    if (cur == null)
-                    {
-                        using var db = new subContext();
-                        cur = db.DcCurrencies.AsNoTracking().FirstOrDefault(x => x.CurrencyCode == currCode);
-                        if (cur != null)
-                            currencies.Add(cur);
-                    }
-
-                    float exRate = cur?.ExchangeRate ?? 1f;
-
-                    gridViewEmployees.PostEditor();
-                    gridViewEmployees.SetFocusedRowCellValue(colCurrencyCode, cur?.CurrencyCode ?? currCode);
-                    gridViewEmployees.SetFocusedRowCellValue(colExchangeRate, exRate);
-                    gridViewEmployees.RefreshRow(gridViewEmployees.FocusedRowHandle);
-                    gridViewEmployees.UpdateTotalSummary();
-                }
-            }
+            if (sender == gridViewPayment.ActiveEditor)
+                gridViewPayment.PostEditor();
+            else if (sender == gridViewEmployees.ActiveEditor)
+                gridViewEmployees.PostEditor();
         }
 
         private void GridViewEmployees_CellValueChanged(object sender, DevExpress.XtraGrid.Views.Base.CellValueChangedEventArgs e)
