@@ -2894,9 +2894,6 @@ END
 
         public bool CurrAccHasClaims(string currAccCode, string claim)
         {
-            if (string.Equals(currAccCode, "admin", StringComparison.OrdinalIgnoreCase))
-                return true;
-
             using subContext db = new();
 
             bool hasClaim;
