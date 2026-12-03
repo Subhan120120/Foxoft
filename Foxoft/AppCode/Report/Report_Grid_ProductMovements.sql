@@ -50,7 +50,6 @@ select  InvoiceLineId
 , TrInvoiceHeaders.StoreCode
 , WarehouseCode
 , CustomsDocumentNumber
-, PosTerminalId
 , IsSuspended
 , IsCompleted
 , PrintCount

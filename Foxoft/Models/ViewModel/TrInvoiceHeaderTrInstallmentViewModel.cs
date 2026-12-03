@@ -85,11 +85,6 @@ namespace Foxoft.Models
         [StringLength(30, ErrorMessage = "{0} {1} simvoldan çox ola bilməz \n")]
         public string CustomsDocumentNumber { get; set; }
 
-        [Display(Name = "POS Terminal")]
-        //[Required(ErrorMessage = "{0} boş buraxila bilmez \n")]
-        [StringLength(30, ErrorMessage = "{0} {1} simvoldan çox ola bilməz \n")]
-        public string PosTerminalId { get; set; }
-
         [DefaultValueSql("0")]
         [Display(Name = "Asqıdadır")]
         public bool IsSuspended { get; set; }
