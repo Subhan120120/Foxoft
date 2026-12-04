@@ -9,10 +9,12 @@ namespace Foxoft.Models
 {
     public class TrEmployeeContract
     {
+        public const int ContractNumberMaxLength = 50;
+
         [Key]
         public Guid Id { get; set; }
 
-        [StringLength(50)]
+        [StringLength(ContractNumberMaxLength)]
         public string? ContractNumber { get; set; }
 
         [Required]

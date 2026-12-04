@@ -1,10 +1,10 @@
 using DevExpress.XtraEditors;
-using Foxoft.AppCode;
+using DevExpress.XtraEditors.Controls;
+using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraLayout.Utils;
 using Foxoft.Models;
+using Foxoft.Properties;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Linq;
-using System.Windows.Forms;
 
 namespace Foxoft
 {
@@ -13,240 +13,181 @@ namespace Foxoft
         private readonly subContext db = new();
         private readonly Guid? id;
         private TrEmployeeContract entity = null!;
+        private bool validationRequested;
 
         public FormEmployeeContractEdit(Guid? contractId)
         {
             InitializeComponent();
             id = contractId;
-
-            Text = id == null ? Properties.Resources.Form_EmployeeContractEdit_Caption_New : Properties.Resources.Form_EmployeeContractEdit_Caption_Edit;
-
-            btnEmployee.ButtonClick += BtnEmployee_ButtonClick;
-
-            btnSave.Click += (_, __) => Save();
-            btnCancel.Click += (_, __) => DialogResult = DialogResult.Cancel;
-
-            btnAddAddendum.Click += (_, __) => AddAddendum();
-            btnEditAddendum.Click += (_, __) => EditAddendum();
-            btnDeleteAddendum.Click += (_, __) => DeleteAddendum();
-            viewAddenda.DoubleClick += (_, __) => EditAddendum();
-
-            Load += (_, __) => LoadEntity();
+            Text = id.HasValue ? Resources.Form_EmployeeContractEdit_Caption_Edit : Resources.Form_EmployeeContractEdit_Caption_New;
+            addendaGroup.Enabled = id.HasValue;
+            viewAddenda.OptionsView.ShowViewCaption = !id.HasValue;
         }
 
-        private void BtnEmployee_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
+        private void FormEmployeeContractEdit_Load(object sender, EventArgs e)
         {
-            FormCurrAccList formCommonList = new(new byte[] { 3 }, false, btnEmployee.EditValue?.ToString());
-            if (formCommonList.ShowDialog() == DialogResult.OK)
+            if (id.HasValue)
             {
-                btnEmployee.EditValue = formCommonList.dcCurrAcc.CurrAccCode;
-                string name = $"{formCommonList.dcCurrAcc.FirstName} {formCommonList.dcCurrAcc.LastName}".Trim();
-                if (string.IsNullOrWhiteSpace(name))
-                    name = formCommonList.dcCurrAcc.CurrAccDesc ?? string.Empty;
-                txtEmployeeName.Text = name;
-            }
-        }
-
-        private void LoadEntity()
-        {
-            var types = db.DcEmploymentTypes.AsNoTracking()
-                .Where(x => x.IsActive)
-                .OrderBy(x => x.TypeCode)
-                .Select(x => new { x.Id, x.TypeCode, x.TypeName })
-                .ToList();
-
-            lkpType.Properties.DataSource = types;
-
-            if (id == null)
-            {
-                entity = new TrEmployeeContract
-                {
-                    Id = Guid.NewGuid(),
-                    StartDate = DateTime.Today
-                };
+                entity = db.TrEmployeeContracts.Include(x => x.DcCurrAcc).First(x => x.Id == id.Value);
+                SetEmployee(entity.DcCurrAcc);
             }
             else
             {
-                entity = db.TrEmployeeContracts.First(x => x.Id == id.Value);
-                var emp = db.DcCurrAccs.AsNoTracking().FirstOrDefault(x => x.CurrAccCode == entity.CurrAccCode);
-                if (emp != null)
-                {
-                    string name = $"{emp.FirstName} {emp.LastName}".Trim();
-                    if (string.IsNullOrWhiteSpace(name))
-                        name = emp.CurrAccDesc ?? string.Empty;
-                    txtEmployeeName.Text = name;
-                }
+                entity = new TrEmployeeContract { Id = Guid.NewGuid(), StartDate = DateTime.Today };
             }
 
+            // An existing contract can still reference a type that has since been deactivated.
+            Guid? currentType = id.HasValue ? entity.EmploymentTypeId : null;
+            lkpType.Properties.DataSource = db.DcEmploymentTypes.AsNoTracking()
+                .Where(x => x.IsActive || x.Id == currentType)
+                .OrderBy(x => x.TypeCode)
+                .Select(x => new { x.Id, x.TypeCode, x.TypeName })
+                .ToList();
+            lkpType.EditValue = currentType;
             txtContractNumber.Text = entity.ContractNumber;
-            btnEmployee.EditValue = entity.CurrAccCode;
-            lkpType.EditValue = entity.EmploymentTypeId;
-            dtStart.DateTime = entity.StartDate;
+            dtStart.EditValue = entity.StartDate;
             dtEnd.EditValue = entity.EndDate;
 
-            LoadAddenda();
+            if (id.HasValue)
+                LoadAddenda();
+        }
+
+        private void BtnEmployee_ButtonClick(object sender, ButtonPressedEventArgs e)
+        {
+            using var picker = new FormCurrAccList(new byte[] { 3 }, false, btnEmployee.EditValue as string);
+            if (picker.ShowDialog(this) == DialogResult.OK)
+                SetEmployee(picker.dcCurrAcc);
+        }
+
+        private void SetEmployee(DcCurrAcc employee)
+        {
+            string name = $"{employee.FirstName} {employee.LastName}".Trim();
+            txtEmployeeName.Text = name.Length == 0 ? employee.CurrAccDesc : name;
+            btnEmployee.EditValue = employee.CurrAccCode;
         }
 
         private void LoadAddenda()
         {
-            if (id == null)
-            {
-                gridAddenda.DataSource = null;
-                btnAddAddendum.Enabled = false;
-                btnEditAddendum.Enabled = false;
-                btnDeleteAddendum.Enabled = false;
-                return;
-            }
-
-            btnAddAddendum.Enabled = true;
-
-            using var aDb = new subContext();
-            var addenda = aDb.TrEmployeeContractAddenda.AsNoTracking()
-                .Where(x => x.ContractId == id.Value)
+            gridAddenda.DataSource = db.TrEmployeeContractAddenda.AsNoTracking()
+                .Where(x => x.ContractId == entity.Id)
                 .OrderByDescending(x => x.StartDate)
-                .Select(x => new
-                {
-                    x.Id,
-                    x.AddendumNumber,
-                    x.StartDate,
-                    x.EndDate,
-                    x.BaseSalary,
-                    x.CurrencyCode,
-                    x.Description
-                })
                 .ToList();
-
-            gridAddenda.DataSource = addenda;
-
-            if (viewAddenda.Columns["Id"] != null) viewAddenda.Columns["Id"].Visible = false;
-            if (viewAddenda.Columns["AddendumNumber"] != null) viewAddenda.Columns["AddendumNumber"].Caption = Properties.Resources.Entity_TrEmployeeContractAddendum_AddendumNumber;
-            if (viewAddenda.Columns["StartDate"] != null) viewAddenda.Columns["StartDate"].Caption = Properties.Resources.Entity_TrEmployeeContractAddendum_StartDate;
-            if (viewAddenda.Columns["EndDate"] != null) viewAddenda.Columns["EndDate"].Caption = Properties.Resources.Entity_TrEmployeeContractAddendum_EndDate;
-            if (viewAddenda.Columns["BaseSalary"] != null) viewAddenda.Columns["BaseSalary"].Caption = Properties.Resources.Entity_TrEmployeeContractAddendum_BaseSalary;
-            if (viewAddenda.Columns["CurrencyCode"] != null) viewAddenda.Columns["CurrencyCode"].Caption = Properties.Resources.Entity_TrEmployeeContract_CurrencyCode;
-            if (viewAddenda.Columns["Description"] != null) viewAddenda.Columns["Description"].Caption = Properties.Resources.Entity_TrEmployeeContractAddendum_Description;
-
-            viewAddenda.BestFitColumns();
-
-            btnEditAddendum.Enabled = addenda.Count > 0;
-            btnDeleteAddendum.Enabled = addenda.Count > 0;
+            UpdateAddendumActions();
         }
 
-        private Guid? FocusedAddendumId()
+        private void UpdateAddendumActions()
         {
-            var row = viewAddenda.GetFocusedRow();
-            if (row == null) return null;
-            var prop = row.GetType().GetProperty("Id");
-            return prop == null ? null : (Guid?)prop.GetValue(row);
+            bool selected = viewAddenda.GetFocusedRow() is TrEmployeeContractAddendum;
+            btnEditAddendum.Enabled = selected;
+            btnDeleteAddendum.Enabled = selected;
         }
 
-        private void AddAddendum()
+        private void ViewAddenda_FocusedRowChanged(object sender, DevExpress.XtraGrid.Views.Base.FocusedRowChangedEventArgs e)
         {
-            if (id == null)
-            {
-                XtraMessageBox.Show(this, Properties.Resources.Form_EmployeeContractEdit_SaveFirstToAddAddendum,
-                    Properties.Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+            UpdateAddendumActions();
+        }
 
-            using var f = new FormEmployeeContractAddendumEdit(id.Value, null);
-            if (f.ShowDialog(this) == DialogResult.OK)
-            {
+        private void BtnAddAddendum_Click(object sender, EventArgs e)
+        {
+            using var dialog = new FormEmployeeContractAddendumEdit(entity.Id, null);
+            if (dialog.ShowDialog(this) == DialogResult.OK)
                 LoadAddenda();
-            }
         }
 
-        private void EditAddendum()
+        private void BtnEditAddendum_Click(object sender, EventArgs e)
         {
-            if (id == null) return;
-            var addendumId = FocusedAddendumId();
-            if (addendumId == null) return;
-
-            using var f = new FormEmployeeContractAddendumEdit(id.Value, addendumId.Value);
-            if (f.ShowDialog(this) == DialogResult.OK)
-            {
-                LoadAddenda();
-            }
-        }
-
-        private void DeleteAddendum()
-        {
-            if (id == null) return;
-            var addendumId = FocusedAddendumId();
-            if (addendumId == null) return;
-
-            if (XtraMessageBox.Show(this, Properties.Resources.Form_EmployeeContractAddendumList_DeleteConfirm,
-                Properties.Resources.Common_Confirm, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            if (viewAddenda.GetFocusedRow() is not TrEmployeeContractAddendum addendum)
                 return;
 
-            using var dDb = new subContext();
-            var rowToDelete = dDb.TrEmployeeContractAddenda.FirstOrDefault(x => x.Id == addendumId.Value);
-            if (rowToDelete != null)
-            {
-                dDb.TrEmployeeContractAddenda.Remove(rowToDelete);
-                dDb.SaveChanges();
-            }
+            using var dialog = new FormEmployeeContractAddendumEdit(entity.Id, addendum.Id);
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+                LoadAddenda();
+        }
 
+        private void ViewAddenda_RowClick(object sender, RowClickEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left && e.Clicks == 2 && viewAddenda.IsDataRow(e.RowHandle))
+                BtnEditAddendum_Click(sender, e);
+        }
+
+        private void BtnDeleteAddendum_Click(object sender, EventArgs e)
+        {
+            if (viewAddenda.GetFocusedRow() is not TrEmployeeContractAddendum addendum)
+                return;
+
+            if (XtraMessageBox.Show(this, Resources.Form_EmployeeContractAddendumList_DeleteConfirm,
+                Resources.Common_Confirm, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            using var addendumDb = new subContext();
+            var row = addendumDb.TrEmployeeContractAddenda.Find(addendum.Id);
+            if (row != null)
+            {
+                addendumDb.TrEmployeeContractAddenda.Remove(row);
+                addendumDb.SaveChanges();
+            }
             LoadAddenda();
         }
 
-        private void Save()
+        private void ContractField_EditValueChanged(object sender, EventArgs e)
         {
-            if (btnEmployee.EditValue == null || string.IsNullOrWhiteSpace(btnEmployee.EditValue.ToString()))
-            {
-                XtraMessageBox.Show(this, string.Format(Properties.Resources.Validation_Required, Properties.Resources.Entity_TrEmployeeContract_CurrAccCode),
-                    Properties.Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            if (lkpType.EditValue == null)
-            {
-                XtraMessageBox.Show(this, string.Format(Properties.Resources.Validation_Required, Properties.Resources.Entity_TrEmployeeContract_EmploymentTypeId),
-                    Properties.Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            entity.ContractNumber = txtContractNumber.Text?.Trim();
-            entity.CurrAccCode = btnEmployee.EditValue?.ToString();
-            entity.EmploymentTypeId = (Guid)lkpType.EditValue;
-            entity.StartDate = dtStart.DateTime.Date;
-            entity.EndDate = dtEnd.EditValue == null ? null : dtEnd.DateTime.Date;
-
-            if (entity.EndDate != null && entity.EndDate < entity.StartDate)
-            {
-                XtraMessageBox.Show(this, Properties.Resources.Validation_EndDateBeforeStartDate, Properties.Resources.Common_Attention,
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (!EntityValidationHelper.TryValidate(entity, out var msg))
-            {
-                XtraMessageBox.Show(this, msg, Properties.Resources.Common_Attention,
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (id == null)
-            {
-                db.TrEmployeeContracts.Add(entity);
-                db.SaveChanges();
-
-                // Prompt user to enter the initial compensation terms/salary
-                using var f = new FormEmployeeContractAddendumEdit(entity.Id, null);
-                f.ShowDialog(this);
-            }
-            else
-            {
-                db.Entry(entity).State = EntityState.Modified;
-                db.SaveChanges();
-            }
-
-            DialogResult = DialogResult.OK;
+            if (validationRequested)
+                ValidateContract();
         }
 
-        protected override void OnFormClosed(FormClosedEventArgs e)
+        private BaseEdit? ValidateContract()
         {
-            base.OnFormClosed(e);
-            db.Dispose();
+            errorProvider.ClearErrors();
+            var errors = new List<(BaseEdit Editor, string Message)>();
+
+            if (string.IsNullOrWhiteSpace(btnEmployee.EditValue as string))
+                errors.Add((btnEmployee, string.Format(Resources.Validation_Required, Resources.Entity_TrEmployeeContract_CurrAccCode)));
+
+            if (txtContractNumber.Text.Trim().Length > TrEmployeeContract.ContractNumberMaxLength)
+                errors.Add((txtContractNumber, string.Format(Resources.Validation_StringLength_Max,
+                    Resources.Entity_TrEmployeeContract_ContractNumber, TrEmployeeContract.ContractNumberMaxLength)));
+
+            if (lkpType.EditValue is not Guid typeId || typeId == Guid.Empty || lkpType.GetSelectedDataRow() == null)
+                errors.Add((lkpType, string.Format(Resources.Validation_Required, Resources.Entity_TrEmployeeContract_EmploymentTypeId)));
+
+            if (dtStart.EditValue is not DateTime start)
+                errors.Add((dtStart, string.Format(Resources.Validation_Required, Resources.Entity_TrEmployeeContract_StartDate)));
+            else if (dtEnd.EditValue is DateTime end && end.Date < start.Date)
+                errors.Add((dtEnd, Resources.Validation_EndDateBeforeStartDate));
+
+            foreach (var (editor, message) in errors)
+                errorProvider.SetError(editor, message);
+
+            lblValidation.Text = string.Join(Environment.NewLine, errors.Select(error => error.Message));
+            validationItem.Visibility = errors.Count == 0 ? LayoutVisibility.Never : LayoutVisibility.Always;
+            return errors.Count == 0 ? null : errors[0].Editor;
+        }
+
+        private void BtnSave_Click(object sender, EventArgs e)
+        {
+            validationRequested = true;
+            if (ValidateContract() is BaseEdit firstInvalid)
+            {
+                firstInvalid.Focus();
+                return;
+            }
+
+            entity.ContractNumber = txtContractNumber.Text.Trim();
+            entity.CurrAccCode = (string)btnEmployee.EditValue;
+            entity.EmploymentTypeId = (Guid)lkpType.EditValue;
+            entity.StartDate = dtStart.DateTime.Date;
+            entity.EndDate = (dtEnd.EditValue as DateTime?)?.Date;
+
+            if (!id.HasValue)
+                db.TrEmployeeContracts.Add(entity);
+            db.SaveChanges();
+
+            if (!id.HasValue)
+            {
+                using var dialog = new FormEmployeeContractAddendumEdit(entity.Id, null);
+                dialog.ShowDialog(this);
+            }
+            DialogResult = DialogResult.OK;
         }
     }
 }
