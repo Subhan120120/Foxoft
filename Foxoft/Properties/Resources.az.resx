@@ -7557,6 +7557,9 @@ Google hesabı: {1}</value>
   <data name="Form_SalesBonusTxnList_Details" xml:space="preserve">
     <value>Detallar</value>
   </data>
+  <data name="Form_SalesBonusTxnList_DeleteUnavailable" xml:space="preserve">
+    <value>Seçilmiş bonuslardan {0} sətir silinmədi. Həmin sətirlər artıq mövcud deyil, əməkhaqqına daxil edilib və ya başqa jurnal sətirləri onlara istinad edir.</value>
+  </data>
   <data name="Form_SalesBonusTxnList_OnlyPending" xml:space="preserve">
     <value>Yalnız əməkhaqqına daxil edilməyənlər</value>
   </data>

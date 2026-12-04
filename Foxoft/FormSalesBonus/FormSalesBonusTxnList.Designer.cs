@@ -21,6 +21,7 @@ namespace Foxoft
             this.btnRefresh = new DevExpress.XtraBars.BarButtonItem();
             this.btnCalculate = new DevExpress.XtraBars.BarButtonItem();
             this.btnAdjustment = new DevExpress.XtraBars.BarButtonItem();
+            this.btnDelete = new DevExpress.XtraBars.BarButtonItem();
             this.btnDetails = new DevExpress.XtraBars.BarButtonItem();
             this.btnClose = new DevExpress.XtraBars.BarButtonItem();
             this.ribbonPage1 = new DevExpress.XtraBars.Ribbon.RibbonPage();
@@ -71,10 +72,11 @@ namespace Foxoft
             this.btnRefresh,
             this.btnCalculate,
             this.btnAdjustment,
+            this.btnDelete,
             this.btnDetails,
             this.btnClose});
             this.ribbon.Location = new System.Drawing.Point(0, 0);
-            this.ribbon.MaxItemId = 6;
+            this.ribbon.MaxItemId = 7;
             this.ribbon.Name = "ribbon";
             this.ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] {
             this.ribbonPage1});
@@ -91,6 +93,10 @@ namespace Foxoft
             this.btnAdjustment.Caption = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Adjustment;
             this.btnAdjustment.Id = 3;
             this.btnAdjustment.Name = "btnAdjustment";
+            this.btnDelete.Caption = Foxoft.Properties.Resources.Common_Delete;
+            this.btnDelete.Id = 6;
+            this.btnDelete.Name = "btnDelete";
+            this.btnDelete.ItemClick += BtnDelete_ItemClick;
             this.btnDetails.Caption = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Details;
             this.btnDetails.Id = 4;
             this.btnDetails.Name = "btnDetails";
@@ -111,6 +117,7 @@ namespace Foxoft
             this.ribbonPageGroup1.ItemLinks.Add(this.btnCalculate);
             this.ribbonPageGroup1.ItemLinks.Add(this.btnAdjustment);
             this.ribbonPageGroup1.ItemLinks.Add(this.btnDetails);
+            this.ribbonPageGroup1.ItemLinks.Add(this.btnDelete);
             this.ribbonPageGroup1.ItemLinks.Add(this.btnClose);
             this.ribbonPageGroup1.Name = "ribbonPageGroup1";
             this.ribbonPageGroup1.Text = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Caption;
@@ -192,6 +199,8 @@ namespace Foxoft
             this.gridView1.GridControl = this.gridControl1;
             this.gridView1.Name = "gridView1";
             //this.gridView1.RowCellClick += new DevExpress.XtraGrid.Views.Grid.RowCellClickEventHandler(this.gridView1_RowCellClick);
+            this.gridView1.OptionsSelection.MultiSelect = true;
+            this.gridView1.OptionsSelection.MultiSelectMode = DevExpress.XtraGrid.Views.Grid.GridMultiSelectMode.RowSelect;
             this.gridView1.OptionsView.ShowAutoFilterRow = true;
             this.gridView1.OptionsView.ShowFooter = true;
             this.gridView1.OptionsView.ShowGroupPanel = true;
@@ -347,6 +356,7 @@ namespace Foxoft
         private DevExpress.XtraBars.BarButtonItem btnRefresh;
         private DevExpress.XtraBars.BarButtonItem btnCalculate;
         private DevExpress.XtraBars.BarButtonItem btnAdjustment;
+        private DevExpress.XtraBars.BarButtonItem btnDelete;
         private DevExpress.XtraBars.BarButtonItem btnDetails;
         private DevExpress.XtraBars.BarButtonItem btnClose;
         private DevExpress.XtraBars.Ribbon.RibbonPage ribbonPage1;

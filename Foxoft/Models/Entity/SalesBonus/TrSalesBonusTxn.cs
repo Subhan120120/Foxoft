@@ -7,7 +7,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Foxoft.Models
 {
     /// <summary>
-    /// Satıcı bonus jurnalı (audit ledger). Hər hesablama/ləğv/düzəliş ayrıca sətir kimi yazılır, mövcud sətirlər silinmir.
+    /// Satıcı bonus jurnalı (audit ledger). Hər hesablama/ləğv/düzəliş ayrıca sətir kimi yazılır.
     /// Faktura səviyyəli metodlar üçün açar (Plan, Satıcı, InvoiceHeaderId), dövr səviyyəli metodlar üçün (Plan, Satıcı, PeriodYear, PeriodNo).
     /// </summary>
     [Index(nameof(SalesPersonCode), nameof(DocumentDate))]

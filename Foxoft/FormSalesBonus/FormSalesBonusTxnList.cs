@@ -1,3 +1,4 @@
+using DevExpress.XtraBars;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
@@ -12,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Data.Common;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows.Forms;
@@ -34,6 +36,7 @@ namespace Foxoft
             canCalculate = efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "SalesBonusCalculate");
             btnCalculate.Enabled = canCalculate;
             btnAdjustment.Enabled = canCalculate;
+            btnDelete.Enabled = canCalculate;
 
             DateTime today = DateTime.Today;
             dtFrom.DateTime = new DateTime(today.Year, today.Month, 1);
@@ -425,6 +428,46 @@ namespace Foxoft
             using var f = new FormSalesBonusAdjustmentEdit(btnSalesPerson.EditValue?.ToString());
             if (f.ShowDialog(this) == DialogResult.OK)
                 LoadData();
+        }
+
+        private void BtnDelete_ItemClick(object sender, ItemClickEventArgs e)
+        {
+            if (!canCalculate)
+                return;
+
+            Guid[] ids = gridView1.GetSelectedRows()
+                .Where(gridView1.IsDataRow)
+                .Select(handle => gridView1.GetRow(handle))
+                .Select(row => row?.GetType().GetProperty("Id")?.GetValue(row))
+                .OfType<Guid>()
+                .ToArray();
+            if (ids.Length == 0)
+                return;
+
+            if (XtraMessageBox.Show(this, Resources.Common_DeleteConfirm, Resources.Common_Confirm,
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                using var db = new subContext();
+                int deleted = db.TrSalesBonusTxns
+                    .Where(x => ids.Contains(x.SalesBonusTxnId) && x.PayrollHeaderId == null &&
+                        !db.TrSalesBonusTxns.Any(other => other.RelatedTxnId == x.SalesBonusTxnId))
+                    .ExecuteDelete();
+
+                if (deleted < ids.Length)
+                    XtraMessageBox.Show(this, string.Format(Resources.Form_SalesBonusTxnList_DeleteUnavailable, ids.Length - deleted),
+                        Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (DbException ex)
+            {
+                XtraMessageBox.Show(this, ex.Message, Resources.Common_ErrorTitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            LoadData();
         }
 
         private void ShowDetails()

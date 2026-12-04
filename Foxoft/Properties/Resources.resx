@@ -7557,6 +7557,9 @@ Google account: {1}</value>
   <data name="Form_SalesBonusTxnList_Details" xml:space="preserve">
     <value>Details</value>
   </data>
+  <data name="Form_SalesBonusTxnList_DeleteUnavailable" xml:space="preserve">
+    <value>Selected bonuses that could not be deleted: {0}. They are no longer available, are included in payroll, or are referenced by other journal entries.</value>
+  </data>
   <data name="Form_SalesBonusTxnList_OnlyPending" xml:space="preserve">
     <value>Only not yet in payroll</value>
   </data>

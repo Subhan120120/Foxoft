@@ -21662,6 +21662,12 @@ namespace Foxoft.Properties {
             }
         }
 
+        public static string Form_SalesBonusTxnList_DeleteUnavailable {
+            get {
+                return ResourceManager.GetString("Form_SalesBonusTxnList_DeleteUnavailable", resourceCulture);
+            }
+        }
+
         public static string Form_SalesBonusTxnList_OnlyPending {
             get {
                 return ResourceManager.GetString("Form_SalesBonusTxnList_OnlyPending", resourceCulture);
