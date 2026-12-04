@@ -36,6 +36,9 @@ namespace Foxoft
         private System.Windows.Forms.Timer? messageToastTimer;
         private string? notificationProductsFolder;
         private int unreadNotificationCount;
+        private MdiClient brandingWorkspace = null!;
+        private Bitmap? brandingBackground;
+        private int brandingBackgroundOpacity;
 
         public FormERP()
         {
@@ -63,15 +66,6 @@ namespace Foxoft
             DcTerminal dcTerminal = efMethods.SelectEntityById<DcTerminal>(Settings.Default.TerminalId);
             UIMode(dcTerminal.TouchUIMode);
 
-            string path = Path.Combine(AppContext.BaseDirectory, $"backgroundImage-{Settings.Default.CompanyCode}.png");
-
-            if (File.Exists(path))
-            {
-                this.BackgroundImageLayoutStore = ImageLayout.Stretch;
-                Stream stream = File.OpenRead(path);
-                this.BackgroundImage = Image.FromStream(stream);
-            }
-
             UserLookAndFeel.Default.StyleChanged += new EventHandler(UserLookAndFeel_StyleChanged);
             LookAndFeelSettingsHelper.Load(Authorization.CurrAccCode);
 
@@ -86,6 +80,67 @@ namespace Foxoft
             StartNotificationWorkerIfEnabled();
             StartBackupWorkerIfEnabled();
             StartMessageToastTimer();
+
+            brandingWorkspace = Controls.OfType<MdiClient>().Single();
+            brandingWorkspace.BackgroundImageLayout = ImageLayout.None;
+            brandingWorkspace.ClientSizeChanged += RenderBranding;
+            BrandingImages.Changed += ReloadBranding;
+            ReloadBranding(this, EventArgs.Empty);
+        }
+
+        private void ReloadBranding(object? sender, EventArgs e)
+        {
+            brandingBackground?.Dispose();
+            brandingBackground = null;
+
+            string backgroundPath = BrandingImages.GeneralBackground;
+            if (BrandingImages.IsStoreCodeValid(Authorization.StoreCode))
+            {
+                string storeBackgroundPath = BrandingImages.StoreBackground(Authorization.StoreCode);
+                brandingBackground = BrandingImages.TryRead(storeBackgroundPath);
+                if (brandingBackground is not null)
+                    backgroundPath = storeBackgroundPath;
+            }
+
+            brandingBackground ??= BrandingImages.TryRead(backgroundPath);
+            if (brandingBackground is null)
+            {
+                backgroundPath = Path.Combine(AppContext.BaseDirectory, $"backgroundImage-{Settings.Default.CompanyCode}.png");
+                brandingBackground = BrandingImages.TryRead(backgroundPath);
+            }
+
+            brandingBackgroundOpacity = BrandingImages.ReadOpacity(backgroundPath);
+            RenderBranding(this, EventArgs.Empty);
+        }
+
+        private void RenderBranding(object? sender, EventArgs e)
+        {
+            if (Disposing || IsDisposed)
+                return;
+
+            Bitmap? composed = null;
+            Size size = brandingWorkspace.ClientSize;
+            if (size.Width > 0 && size.Height > 0 && brandingBackground is not null)
+            {
+                composed = new Bitmap(size.Width, size.Height);
+                using var graphics = Graphics.FromImage(composed);
+                BrandingImages.Draw(graphics, brandingBackground, new Rectangle(Point.Empty, size), brandingBackgroundOpacity);
+            }
+
+            var previous = brandingWorkspace.BackgroundImage;
+            brandingWorkspace.BackgroundImage = composed;
+            previous?.Dispose();
+        }
+
+        private void DisposeBranding(object? sender, EventArgs e)
+        {
+            BrandingImages.Changed -= ReloadBranding;
+            if (brandingWorkspace is not null)
+            {
+                brandingWorkspace.ClientSizeChanged -= RenderBranding;
+                brandingWorkspace.BackgroundImage?.Dispose();
+            }
+            brandingBackground?.Dispose();
         }
 
         private void InitializeACEClaims()

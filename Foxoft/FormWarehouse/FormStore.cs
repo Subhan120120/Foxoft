@@ -2,6 +2,7 @@
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraEditors.DXErrorProvider;
+using Foxoft.AppCode;
 using Foxoft.Models;
 using Foxoft.Properties;
 using Microsoft.EntityFrameworkCore;
@@ -42,8 +43,22 @@ namespace Foxoft
 
         private void FormFormStore_Load(object sender, EventArgs e)
         {
+            string storeCode = dcCurrAcc.CurrAccCode;
             LoadCurrAcc();
             dataLayoutControl1.IsValid(out List<string> errorList);
+
+            var account = dcCurrAccsBindingSource.Current as DcCurrAcc;
+            imageSettingsItem.Visibility = account?.CurrAccTypeCode == CurrAccType.Store
+                ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
+                : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            btn_ImageSettings.Enabled = BrandingImages.IsStoreCodeValid(storeCode);
+        }
+
+        private void btn_ImageSettings_Click(object sender, EventArgs e)
+        {
+            var account = (DcCurrAcc)dcCurrAccsBindingSource.Current;
+            using var form = new FormBranding(dcCurrAcc.CurrAccCode, account.CurrAccDesc);
+            form.ShowDialog(this);
         }
 
         private void LoadCurrAcc()

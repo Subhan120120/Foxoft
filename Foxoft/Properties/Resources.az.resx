@@ -8195,4 +8195,43 @@ Google hesabı: {1}</value>
   <data name="Validation_UnitOfMeasure_ParentRequired" xml:space="preserve">
     <value>Törəmə vahid üçün ana ölçü vahidi seçilməlidir.</value>
   </data>
+  <data name="Form_Branding_GeneralBackground" xml:space="preserve">
+    <value>Ümumi fon</value>
+  </data>
+  <data name="Form_Branding_StoreTitle" xml:space="preserve">
+    <value>Mağaza şəkilləri · {0} {1}</value>
+  </data>
+  <data name="Form_Branding_UseGeneral" xml:space="preserve">
+    <value>Mağaza fonu seçilmədikdə ümumi fon göstərilir.</value>
+  </data>
+  <data name="Form_Branding_SelectImage" xml:space="preserve">
+    <value>Şəkil seç</value>
+  </data>
+  <data name="Form_Branding_ReadError" xml:space="preserve">
+    <value>Seçilmiş şəkli açmaq mümkün olmadı.</value>
+  </data>
+  <data name="Form_Branding_SaveError" xml:space="preserve">
+    <value>Şəkil ayarlarını saxlamaq mümkün olmadı.</value>
+  </data>
+  <data name="Form_Branding_Background" xml:space="preserve">
+    <value>Mağaza fonu</value>
+  </data>
+  <data name="Form_Branding_Logo" xml:space="preserve">
+    <value>Mağaza loqosu</value>
+  </data>
+  <data name="Form_Branding_NoImage" xml:space="preserve">
+    <value>Şəkil seçilməyib</value>
+  </data>
+  <data name="Form_Branding_File" xml:space="preserve">
+    <value>Saxlama ünvanı</value>
+  </data>
+  <data name="Form_Branding_Opacity" xml:space="preserve">
+    <value>Görünürlük (%)</value>
+  </data>
+  <data name="Form_Branding_StoreImages" xml:space="preserve">
+    <value>Mağaza şəkilləri</value>
+  </data>
+  <data name="Form_Branding_SaveBusy" xml:space="preserve">
+    <value>Şəkil ayarları proqramın başqa nüsxəsində saxlanılır. Yenidən cəhd edin.</value>
+  </data>
 </root>

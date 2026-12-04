@@ -35,6 +35,12 @@ namespace Foxoft
             FillDataLayout();
         }
 
+        private void btn_GeneralBackground_Click(object sender, EventArgs e)
+        {
+            using var form = new FormBranding();
+            form.ShowDialog(this);
+        }
+
 
         private void BindCheckedCombo()
         {

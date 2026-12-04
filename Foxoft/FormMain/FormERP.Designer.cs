@@ -1172,6 +1172,7 @@ namespace Foxoft
             StatusBar = ribbonStatusBar;
             Text = "Foxoft";
             WindowState = FormWindowState.Maximized;
+            Disposed += DisposeBranding;
             FormClosing += FormERP_FormClosing;
             MdiChildActivate += FormERP_MdiChildActivate;
             Shown += FormERP_Shown;

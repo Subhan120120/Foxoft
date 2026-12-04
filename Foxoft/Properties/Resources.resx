@@ -8195,4 +8195,43 @@ Google account: {1}</value>
   <data name="Validation_UnitOfMeasure_ParentRequired" xml:space="preserve">
     <value>Parent unit must be selected for derived unit.</value>
   </data>
+  <data name="Form_Branding_GeneralBackground" xml:space="preserve">
+    <value>General background</value>
+  </data>
+  <data name="Form_Branding_StoreTitle" xml:space="preserve">
+    <value>Store images · {0} {1}</value>
+  </data>
+  <data name="Form_Branding_UseGeneral" xml:space="preserve">
+    <value>The general background is used when there is no store background.</value>
+  </data>
+  <data name="Form_Branding_SelectImage" xml:space="preserve">
+    <value>Choose image</value>
+  </data>
+  <data name="Form_Branding_ReadError" xml:space="preserve">
+    <value>Could not open the selected image.</value>
+  </data>
+  <data name="Form_Branding_SaveError" xml:space="preserve">
+    <value>Could not save the image settings.</value>
+  </data>
+  <data name="Form_Branding_Background" xml:space="preserve">
+    <value>Store background</value>
+  </data>
+  <data name="Form_Branding_Logo" xml:space="preserve">
+    <value>Store logo</value>
+  </data>
+  <data name="Form_Branding_NoImage" xml:space="preserve">
+    <value>No image selected</value>
+  </data>
+  <data name="Form_Branding_File" xml:space="preserve">
+    <value>Save location</value>
+  </data>
+  <data name="Form_Branding_Opacity" xml:space="preserve">
+    <value>Opacity (%)</value>
+  </data>
+  <data name="Form_Branding_StoreImages" xml:space="preserve">
+    <value>Store images</value>
+  </data>
+  <data name="Form_Branding_SaveBusy" xml:space="preserve">
+    <value>Image settings are being saved by another instance. Try again.</value>
+  </data>
 </root>
