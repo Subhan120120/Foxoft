@@ -1154,11 +1154,11 @@ namespace Foxoft
         }
 
 
-        private void gV_InvoiceLine_CellValueChanging(object sender, CellValueChangedEventArgs e)
+        private void gV_InvoiceLine_CellValueChanging(object sender, DevExpress.XtraGrid.Views.Base.CellValueChangedEventArgs e)
         {
         }
 
-        private void gV_InvoiceLine_CellValueChanged(object sender, CellValueChangedEventArgs e)
+        private void gV_InvoiceLine_CellValueChanged(object sender, DevExpress.XtraGrid.Views.Base.CellValueChangedEventArgs e)
         {
             if (e.Value is null)
                 return;
