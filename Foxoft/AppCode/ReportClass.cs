@@ -83,6 +83,8 @@ namespace Foxoft
 
         public XtraReport GetReport(string dataSourceName, string repxFileName, IEnumerable<SqlQuery> sqlQueries)
         {
+            SqlDataSource.DisableCustomQueryValidation = true;
+
             using (SqlDataSource dataSource = new(new CustomStringConnectionParameters(subConnString)))
             {
                 dataSource.Name = dataSourceName;
