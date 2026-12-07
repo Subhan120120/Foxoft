@@ -59,26 +59,48 @@
 		<None Remove="AppCode\SqlQuery\View_ProductFeatures.sql" />
 		<None Remove="AppCode\SqlQuery\View_RetailSales.sql" />
 		<None Remove="AppCode\SqlQuery\View_Transactions.sql" />
-		<None Remove="az\DevExpress.Data.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.DataAccess.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.DataAccess.v24.2.UI.resources.dll" />
-		<None Remove="az\DevExpress.Dialogs.v24.2.Core.resources.dll" />
-		<None Remove="az\DevExpress.Office.v24.2.Core.resources.dll" />
-		<None Remove="az\DevExpress.Spreadsheet.v24.2.Core.resources.dll" />
-		<None Remove="az\DevExpress.Utils.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.Utils.v24.2.UI.resources.dll" />
-		<None Remove="az\DevExpress.XtraBars.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraEditors.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraGrid.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraLayout.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraPrinting.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraReports.v24.2.Extensions.resources.dll" />
-		<None Remove="az\DevExpress.XtraReports.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraRichEdit.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraSpreadsheet.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraTreeList.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraVerticalGrid.v24.2.resources.dll" />
-		<None Remove="az\DevExpress.XtraWizard.v24.2.resources.dll" />
+		<None Remove="az\DevExpress.Data.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.DataAccess.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.DataAccess.v26.1.UI.resources.dll" />
+		<None Remove="az\DevExpress.Diagram.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.Dialogs.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.Drawing.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.Map.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.Office.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.Pdf.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.PivotGrid.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.Printing.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.RichEdit.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.Sparkline.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.Spreadsheet.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.Utils.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.Utils.v26.1.UI.resources.dll" />
+		<None Remove="az\DevExpress.Xpo.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraBars.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraCharts.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraCharts.v26.1.Wizard.resources.dll" />
+		<None Remove="az\DevExpress.XtraEditors.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraGantt.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraGauges.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.XtraGauges.v26.1.Presets.resources.dll" />
+		<None Remove="az\DevExpress.XtraGrid.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraLayout.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraNavBar.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraPdfViewer.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraPivotGrid.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraPrinting.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraReports.v26.1.Extensions.resources.dll" />
+		<None Remove="az\DevExpress.XtraReports.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraRichEdit.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraScheduler.v26.1.Core.resources.dll" />
+		<None Remove="az\DevExpress.XtraScheduler.v26.1.Extensions.resources.dll" />
+		<None Remove="az\DevExpress.XtraScheduler.v26.1.Reporting.resources.dll" />
+		<None Remove="az\DevExpress.XtraScheduler.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraSpellChecker.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraSpreadsheet.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraTreeList.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraVerticalGrid.v26.1.resources.dll" />
+		<None Remove="az\DevExpress.XtraWizard.v26.1.resources.dll" />
 		<None Remove="Resources\add_administrator_48px.png" />
 		<None Remove="Resources\add_client_32px.png" />
 		<None Remove="Resources\add_client_32px1.png" />
@@ -126,64 +148,130 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Content Include="az\DevExpress.Data.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.Data.v26.1.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.DataAccess.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.DataAccess.v26.1.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.DataAccess.v24.2.UI.resources.dll">
+	  <Content Include="az\DevExpress.DataAccess.v26.1.UI.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.Dialogs.v24.2.Core.resources.dll">
+	  <Content Include="az\DevExpress.Diagram.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.Office.v24.2.Core.resources.dll">
+	  <Content Include="az\DevExpress.Dialogs.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.Spreadsheet.v24.2.Core.resources.dll">
+	  <Content Include="az\DevExpress.Drawing.v26.1.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.Utils.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.Map.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.Utils.v24.2.UI.resources.dll">
+	  <Content Include="az\DevExpress.Office.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraBars.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.Pdf.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraEditors.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.PivotGrid.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraGrid.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.Printing.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraLayout.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.RichEdit.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraPrinting.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.Sparkline.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraReports.v24.2.Extensions.resources.dll">
+	  <Content Include="az\DevExpress.Spreadsheet.v26.1.Core.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraReports.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.Utils.v26.1.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraRichEdit.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.Utils.v26.1.UI.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraSpreadsheet.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.Xpo.v26.1.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraTreeList.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.XtraBars.v26.1.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraVerticalGrid.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.XtraCharts.v26.1.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
-	  <Content Include="az\DevExpress.XtraWizard.v24.2.resources.dll">
+	  <Content Include="az\DevExpress.XtraCharts.v26.1.Wizard.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraEditors.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraGantt.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraGauges.v26.1.Core.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraGauges.v26.1.Presets.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraGrid.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraLayout.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraNavBar.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraPdfViewer.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraPivotGrid.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraPrinting.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraReports.v26.1.Extensions.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraReports.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraRichEdit.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraScheduler.v26.1.Core.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraScheduler.v26.1.Extensions.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraScheduler.v26.1.Reporting.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraScheduler.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraSpellChecker.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraSpreadsheet.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraTreeList.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraVerticalGrid.v26.1.resources.dll">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="az\DevExpress.XtraWizard.v26.1.resources.dll">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </Content>
 	  <Content Include="tr\DevExpress.Data.v24.2.resources.dll">
