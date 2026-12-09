@@ -108,6 +108,34 @@ namespace Foxoft.AppCode.Services
                 }
             }
 
+            if (context.Process.ProcessCode is "EX" or "EI")
+            {
+                string storeCode = context.InvoiceHeader.StoreCode;
+                if (applyHeader && plan._headerTable.TryGetCellText(1, plan._captions.StoreCode, out string importedStore)
+                    && !string.IsNullOrWhiteSpace(importedStore))
+                    storeCode = importedStore.Trim();
+
+                string caption = plan._captions.CashRegisterCode;
+                bool hasLineRegister = plan._lineTable.Columns.ContainsKey(caption);
+                string? legacyRegister = !hasLineRegister && applyHeader
+                    ? NullIfEmpty(ReadOptionalText(plan._headerTable, 1, caption))
+                    : null;
+                var registers = _dbContext.DcCurrAccs.AsNoTracking()
+                    .Where(x => x.StoreCode == storeCode && x.CurrAccTypeCode == CurrAccType.CashRegister && !x.IsDisabled)
+                    .OrderByDescending(x => x.IsDefault).ThenBy(x => x.CreatedDate)
+                    .Select(x => x.CurrAccCode).ToList();
+
+                foreach (var line in plan._lines)
+                {
+                    if (!hasLineRegister)
+                        line.CashRegisterCode = legacyRegister ?? registers.FirstOrDefault();
+                    if (line.CashRegisterCode != null && !registers.Contains(line.CashRegisterCode, StringComparer.OrdinalIgnoreCase))
+                        plan.Errors.Add($"{Resources.Common_Identity} {line.LineNo}: {caption}: {line.CashRegisterCode} {Resources.Common_NotFound}");
+                }
+                if (plan.HasErrors)
+                    return;
+            }
+
             if (applyHeader)
                 ApplyImportedHeader(plan._headerTable, plan._captions, context);
 
@@ -158,7 +186,6 @@ namespace Foxoft.AppCode.Services
                 c.IsCompleted,
                 c.PrintCount,
                 c.DeliveryDate,
-                c.CashRegisterCode,
             };
 
             object[] values =
@@ -185,7 +212,6 @@ namespace Foxoft.AppCode.Services
                 invoiceHeader.IsCompleted,
                 invoiceHeader.PrintCount,
                 invoiceHeader.DeliveryDate,
-                invoiceHeader.CashRegisterCode,
             };
 
             WriteRow(sheet, 0, headers);
@@ -222,6 +248,10 @@ namespace Foxoft.AppCode.Services
 
             WriteRow(sheet, 0, headers);
 
+            bool isExpense = context.Process.ProcessCode is "EX" or "EI";
+            if (isExpense)
+                WriteCell(sheet, 0, headers.Length, c.CashRegisterCode);
+
             int row = 1;
             foreach (TrInvoiceLine line in GetInvoiceLinesForExcel(context))
             {
@@ -252,6 +282,8 @@ namespace Foxoft.AppCode.Services
                 };
 
                 WriteRow(sheet, row, values);
+                if (isExpense)
+                    WriteCell(sheet, row, values.Length, line.CashRegisterCode);
                 row++;
             }
         }
@@ -482,6 +514,7 @@ namespace Foxoft.AppCode.Services
                     SerialNumberCode = ReadOptionalText(table, row, c.SerialNumberCode),
                     SalesPersonCode = salesPersonCode,
                     WorkerCode = workerCode,
+                    CashRegisterCode = context.Process.ProcessCode is "EX" or "EI" ? NullIfEmpty(ReadOptionalText(table, row, c.CashRegisterCode)) : null,
                     ProductCost = ReadOptionalDecimal(table, row, c.ProductCost),
                 });
             }
@@ -601,7 +634,6 @@ namespace Foxoft.AppCode.Services
             SetIfBool(table, c.IsCompleted, value => invoiceHeader.IsCompleted = value);
             SetIfByte(table, c.PrintCount, value => invoiceHeader.PrintCount = value);
             SetIfDateNullable(table, c.DeliveryDate, value => invoiceHeader.DeliveryDate = value);
-            SetIfText(table, c.CashRegisterCode, value => invoiceHeader.CashRegisterCode = NullIfEmpty(value));
         }
 
         private Dictionary<int, TrInvoiceLine> AppendImportedLines(
@@ -630,6 +662,7 @@ namespace Foxoft.AppCode.Services
                     SerialNumberCode = NullIfEmpty(imported.SerialNumberCode),
                     SalesPersonCode = NullIfEmpty(imported.SalesPersonCode),
                     WorkerCode = NullIfEmpty(imported.WorkerCode),
+                    CashRegisterCode = imported.CashRegisterCode,
                     ProductCost = imported.ProductCost ?? imported.Product.ProductCost,
                     CreatedDate = DateTime.Now,
                     CreatedUserName = Authorization.CurrAccCode,
@@ -1251,6 +1284,7 @@ namespace Foxoft.AppCode.Services
             public string SerialNumberCode { get; set; }
             public string SalesPersonCode { get; set; }
             public string WorkerCode { get; set; }
+            public string? CashRegisterCode { get; set; }
             public decimal? ProductCost { get; set; }
             public DcProduct Product { get; set; }
             public DcCurrency Currency { get; set; }

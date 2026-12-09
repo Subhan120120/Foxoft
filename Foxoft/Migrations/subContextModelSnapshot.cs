@@ -14196,6 +14196,9 @@ namespace Foxoft.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("CashRegisterCode")
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<DateTime>("CreatedDate")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime")
@@ -14298,6 +14301,8 @@ namespace Foxoft.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("InvoiceLineId");
+
+                    b.HasIndex("CashRegisterCode");
 
                     b.HasIndex("CurrencyCode");
 
@@ -17045,6 +17050,11 @@ namespace Foxoft.Migrations
 
             modelBuilder.Entity("Foxoft.Models.TrInvoiceLine", b =>
                 {
+                    b.HasOne("Foxoft.Models.DcCurrAcc", "DcCashRegister")
+                        .WithMany()
+                        .HasForeignKey("CashRegisterCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Foxoft.Models.DcCurrency", "DcCurrency")
                         .WithMany("TrInvoiceLines")
                         .HasForeignKey("CurrencyCode")
@@ -17082,6 +17092,8 @@ namespace Foxoft.Migrations
                         .WithMany("TrInvoiceLines")
                         .HasForeignKey("UnitOfMeasureId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("DcCashRegister");
 
                     b.Navigation("DcCurrAcc");
 

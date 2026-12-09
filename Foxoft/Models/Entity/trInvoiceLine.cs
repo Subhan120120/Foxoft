@@ -197,6 +197,9 @@ namespace Foxoft.Models
         [Display(Name = nameof(Resources.Entity_InvoiceLine_WorkerCode), ResourceType = typeof(Resources))]
         public string? WorkerCode { get; set; }
 
+        [Display(Name = nameof(Resources.Entity_PaymentLine_CashRegisterCode), ResourceType = typeof(Resources))]
+        public string? CashRegisterCode { get; set; }
+
         [Display(Name = nameof(Resources.Entity_InvoiceLine_ProductCost), ResourceType = typeof(Resources))]
         public decimal? ProductCost { get; set; }
 
@@ -301,6 +304,7 @@ namespace Foxoft.Models
         }
         public virtual DcCurrency DcCurrency { get; set; }
         public virtual DcCurrAcc DcCurrAcc { get; set; }
+        public virtual DcCurrAcc? DcCashRegister { get; set; }
         public virtual trInvoiceLineExt TrInvoiceLineExt { get; set; }
 
         public virtual TrInvoiceLine RelatedLine { get; set; } // Navigation property to the related line

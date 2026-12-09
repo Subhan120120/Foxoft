@@ -1920,18 +1920,6 @@ END
             return db.SaveChanges();
         }
 
-        public string CashRegFromExpense(Guid invoiceHeaderId)
-        {
-            using subContext db = new();
-            var cashRegisterCode = db.Set<TrPaymentHeader>()
-                .Where(x => x.InvoiceHeaderId == invoiceHeaderId)
-                .SelectMany(x => x.TrPaymentLines)
-                .Select(x => x.CashRegisterCode)
-                .FirstOrDefault();
-
-            return cashRegisterCode;
-        }
-
         public int UpdatePaymentIsLocked(Guid paymentHeaderId, bool isLocked)
         {
             using subContext db = new();
@@ -2467,6 +2455,11 @@ END
         public int SelectDefaultPaymentMethodId(PaymentType paymentTypeCode)
         {
             using subContext db = new();
+            return SelectDefaultPaymentMethodId(db, paymentTypeCode);
+        }
+
+        internal static int SelectDefaultPaymentMethodId(subContext db, PaymentType paymentTypeCode)
+        {
             int? paymentMethodId = db.DcPaymentMethods
                 .Where(x => x.IsDisabled == false)
                 .Where(x => x.PaymentTypeCode == paymentTypeCode)

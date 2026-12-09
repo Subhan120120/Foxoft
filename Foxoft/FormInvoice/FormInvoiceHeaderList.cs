@@ -111,7 +111,6 @@ namespace Foxoft
                             IsDailyExpense = x.IsDailyExpense,
                             IsMainTF = x.IsMainTF,
                             TransferApprovalStatus = x.TransferApprovalStatus,
-                            CashRegisterCode = x.CashRegisterCode
                         })
                         .ToList();
 
@@ -261,8 +260,6 @@ namespace Foxoft
             {
                 colWarehouseCode.Visible = false;
                 colToWarehouseCode.Visible = false;
-                colCashRegisterCode.Visible = true;
-                colCashRegisterCode.VisibleIndex = 5;
             }
         }
 

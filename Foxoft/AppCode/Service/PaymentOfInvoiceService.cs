@@ -1,7 +1,7 @@
 using Foxoft.Models;
 using Foxoft.Properties;
 using System;
-using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
 
 namespace Foxoft.AppCode.Services
 {
@@ -16,69 +16,54 @@ namespace Foxoft.AppCode.Services
             _process = process ?? throw new ArgumentNullException(nameof(process));
         }
 
-        /// <summary>
-        /// Invoice xətlərinə əsasən PaymentHeader + PaymentLine-ları yenidən qurur.
-        /// (Səndəki SavePayment logic eyni)
-        /// </summary>
-        public void RebuildPaymentsFromInvoice(TrInvoiceHeader invoice, string? cashRegisterCode)
+        public void RebuildPaymentsFromInvoice(subContext db, TrInvoiceHeader invoice)
         {
-            if (invoice is null) throw new ArgumentNullException(nameof(invoice));
-            if (string.IsNullOrWhiteSpace(Authorization.CurrAccCode)) throw new ArgumentNullException(nameof(Authorization.CurrAccCode));
-            if (!_ef.EntityExists<TrInvoiceHeader>(invoice.InvoiceHeaderId)) return;
+            var invoiceLines = db.TrInvoiceLines.AsNoTracking()
+                .Include(x => x.DcCashRegister)
+                .Where(x => x.InvoiceHeaderId == invoice.InvoiceHeaderId && x.NetAmount != 0)
+                .ToList();
 
-            TrPaymentHeader paymentHeader = BuildPaymentHeaderDefaults(invoice, Authorization.CurrAccCode);
-
-            decimal invoiceSumLoc = Math.Abs(_ef.SelectInvoiceSum(invoice.InvoiceHeaderId));
-            if (Convert.ToBoolean(CustomExtensions.DirectionIsIn(invoice.ProcessCode)))
-                invoiceSumLoc *= (-1);
-
-            bool isNegativ = invoiceSumLoc < 0;
-
-            bool paymentHeadExist = _ef.PaymentExistByInvoice(invoice.InvoiceHeaderId);
-            if (paymentHeadExist)
+            var paymentHeader = db.TrPaymentHeaders.Include(x => x.TrPaymentLines)
+                .FirstOrDefault(x => x.InvoiceHeaderId == invoice.InvoiceHeaderId);
+            if (paymentHeader == null)
             {
-                paymentHeader = _ef.SelectPaymentHeaderByInvoice(invoice.InvoiceHeaderId);
-            }
-            else
-            {
-                string newDocNum = _ef.GetNextDocNum(
-                    defisExist: true,
-                    processCode: "PA",
-                    columnName: nameof(TrPaymentHeader.DocumentNumber),
-                    tableName: nameof(subContext.TrPaymentHeaders),
-                    replicateNum: 6);
-
-                paymentHeader.DocumentNumber = newDocNum;
+                paymentHeader = BuildPaymentHeaderDefaults(invoice, Authorization.CurrAccCode);
+                paymentHeader.DocumentNumber = _ef.GetNextDocNum(true, "PA", nameof(TrPaymentHeader.DocumentNumber),
+                    nameof(subContext.TrPaymentHeaders), 6);
                 paymentHeader.Description = invoice.Description;
                 paymentHeader.TerminalId = invoice.TerminalId;
-
-                _ef.InsertEntity(paymentHeader);
+                db.TrPaymentHeaders.Add(paymentHeader);
             }
+            paymentHeader.StoreCode = invoice.StoreCode;
 
-            // köhnə lines-ları sil
-            _ef.DeletePaymentLinesByPaymentHeader(paymentHeader.PaymentHeaderId);
+            var existingLines = paymentHeader.TrPaymentLines.ToDictionary(x => x.PaymentLineId);
+            bool outgoingPayment = CustomExtensions.DirectionIsIn(invoice.ProcessCode) == true;
+            var methodByType = invoiceLines.Select(x => x.DcCashRegister?.CashRegPaymentTypeCode ?? PaymentType.Cash)
+                .Distinct().ToDictionary(type => type, type => EfMethods.SelectDefaultPaymentMethodId(db, type));
 
-            // yeni lines-ları qur
-            List<TrInvoiceLine> invoiceLines = _ef.SelectInvoiceLines(invoice.InvoiceHeaderId);
-            foreach (TrInvoiceLine il in invoiceLines)
+            foreach (TrInvoiceLine invoiceLine in invoiceLines)
             {
-                if (il.NetAmount == 0) continue;
+                var paymentType = invoiceLine.DcCashRegister?.CashRegPaymentTypeCode ?? PaymentType.Cash;
+                if (!existingLines.Remove(invoiceLine.InvoiceLineId, out var paymentLine))
+                {
+                    paymentLine = new TrPaymentLine
+                    {
+                        PaymentHeaderId = paymentHeader.PaymentHeaderId,
+                        PaymentLineId = invoiceLine.InvoiceLineId,
+                        CreatedUserName = Authorization.CurrAccCode
+                    };
+                    db.TrPaymentLines.Add(paymentLine);
+                }
 
-                TrPaymentLine line = BuildPaymentLineDefaults(invoice, Authorization.CurrAccCode, cashRegisterCode);
-
-                line.PaymentHeaderId = paymentHeader.PaymentHeaderId;
-                line.PaymentLineId = il.InvoiceLineId;
-
-                line.Payment = isNegativ ? il.NetAmount * (-1) : il.NetAmount;
-                line.CurrencyCode = il.CurrencyCode;
-                line.ExchangeRate = il.ExchangeRate;
-
-                line.LineDescription = il.LineDescription;
-
-                line.PaymentLoc = isNegativ ? il.NetAmountLoc * (-1) : il.NetAmountLoc;
-
-                _ef.InsertEntity(line);
+                paymentLine.CashRegisterCode = invoiceLine.CashRegisterCode;
+                paymentLine.PaymentTypeCode = paymentType;
+                paymentLine.PaymentMethodId = methodByType[paymentType];
+                paymentLine.Payment = outgoingPayment ? -invoiceLine.NetAmount : invoiceLine.NetAmount;
+                paymentLine.CurrencyCode = invoiceLine.CurrencyCode;
+                paymentLine.ExchangeRate = invoiceLine.ExchangeRate;
+                paymentLine.LineDescription = invoiceLine.LineDescription;
             }
+            db.TrPaymentLines.RemoveRange(existingLines.Values);
         }
 
         /// <summary>SavePayment
@@ -123,32 +108,6 @@ namespace Foxoft.AppCode.Services
             };
 
             return ph;
-        }
-
-        private TrPaymentLine BuildPaymentLineDefaults(TrInvoiceHeader invoice, string userName, string? cashRegisterCode)
-        {
-            PaymentType paymentTypeCode = GetPaymentTypeByCashRegister(cashRegisterCode);
-
-            var pl = new TrPaymentLine
-            {
-                PaymentTypeCode = paymentTypeCode,
-                PaymentMethodId = _ef.SelectDefaultPaymentMethodId(paymentTypeCode),
-                CurrencyCode = Settings.Default.AppSetting.LocalCurrencyCode,
-                ExchangeRate = 1f,
-                CashRegisterCode = cashRegisterCode,
-                CreatedUserName = userName
-            };
-
-            return pl;
-        }
-
-        private PaymentType GetPaymentTypeByCashRegister(string? cashRegisterCode)
-        {
-            if (string.IsNullOrWhiteSpace(cashRegisterCode))
-                return PaymentType.Cash;
-
-            DcCurrAcc cashReg = _ef.SelectCashReg(cashRegisterCode);
-            return cashReg?.CashRegPaymentTypeCode ?? PaymentType.Cash;
         }
     }
 

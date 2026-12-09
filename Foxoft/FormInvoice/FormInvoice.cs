@@ -97,6 +97,8 @@ namespace Foxoft
             => Settings.Default.AppSetting == null
             || Settings.Default.AppSetting.UseLoyalty;
 
+        private bool IsExpense => dcProcess.ProcessCode is "EX" or "EI";
+
         private bool IsInvoiceExpensesEnabled
             => Settings.Default.AppSetting == null
             || Settings.Default.AppSetting.UseInvoiceExpenses;
@@ -425,7 +427,6 @@ namespace Foxoft
             colPurchasePrice.Caption = ReflectionExt.GetDisplayName<DcProduct>(x => x.PurchasePrice);
             colWholesalePrice.Caption = ReflectionExt.GetDisplayName<DcProduct>(x => x.WholesalePrice);
             colRetailPrice.Caption = ReflectionExt.GetDisplayName<DcProduct>(x => x.RetailPrice);
-            LCI_CashRegCode.Text = ReflectionExt.GetDisplayName<TrPaymentLine>(x => x.CashRegisterCode);
         }
 
         private void ClearControlsAddNew()
@@ -508,17 +509,6 @@ namespace Foxoft
                                     .Load();
 
             trInvoiceLinesBindingSource.DataSource = dbContext.TrInvoiceLines.Local.ToBindingList();
-
-            if (new string[] { "EX", "EI" }.Contains(dcProcess.ProcessCode))
-            {
-                ApplyExpenseDefaultCashRegisterByStore(trInvoiceHeader.StoreCode);
-
-                string? terminalCashReg = efMethods.SelectCashRegisterByTerminal(Settings.Default.TerminalId, GetInvoiceCashRegPaymentTypeFilter());
-                if (!string.IsNullOrEmpty(terminalCashReg))
-                {
-                    btn_CashRegCode.EditValue = trInvoiceHeader.CashRegisterCode;
-                }
-            }
 
             if (IsInstallmentProcess())
                 ClearInstallmentGarantorsAddNew();
@@ -627,9 +617,7 @@ namespace Foxoft
             if (!_isLoading && dbContext != null && dataLayoutControl1.IsValid(out _))
                 if (Settings.Default.AppSetting.AutoSave)
                     if (gV_InvoiceLine.DataRowCount > 0)
-                        if (!new[] { "EX", "EI" }.Contains(dcProcess.ProcessCode)
-                            || !string.IsNullOrEmpty(trInvoiceHeader.CashRegisterCode))
-                            SaveInvoice();
+                        SaveInvoice();
 
             //gV_InvoiceLine.Focus();
         }
@@ -809,8 +797,6 @@ namespace Foxoft
 
                 SetLayoutGroupReadOnly(LCG_Invoice, trInvoiceHeader.IsLocked);
 
-                trInvoiceHeader.CashRegisterCode = efMethods.CashRegFromExpense(trInvoiceHeader.InvoiceHeaderId);
-                btn_CashRegCode.EditValue = trInvoiceHeader.CashRegisterCode;
                 _ValidCurrAccCodeOldValue = trInvoiceHeader.CurrAccCode;
                 UpdateCurrAccDescription();
 
@@ -1052,6 +1038,8 @@ namespace Foxoft
             gv.SetRowCellValue(e.RowHandle, col_InvoiceLineId, Guid.NewGuid());
             gv.SetRowCellValue(e.RowHandle, colCreatedDate, DateTime.Now);
             gv.SetRowCellValue(e.RowHandle, colCreatedUserName, Authorization.CurrAccCode);
+            if (IsExpense)
+                gv.SetRowCellValue(e.RowHandle, colCashRegisterCode, efMethods.SelectDefaultCashRegister(trInvoiceHeader.StoreCode, null));
 
             string currencyCode = Settings.Default.AppSetting.LocalCurrencyCode;
             if (!string.IsNullOrEmpty(dcProcess.CustomCurrencyCode))
@@ -1235,12 +1223,12 @@ namespace Foxoft
 
         private void gV_InvoiceLine_ValidateRow(object sender, ValidateRowEventArgs e)
         {
-            //decimal totalNetAmount = CalcNetAmountSummmaryValue();
-            //if (CheckCreditLimitExceeded(trInvoiceHeader?.CurrAccCode, totalNetAmount, out _, out _))
-            //{
-            //    e.Valid = false;
-            //    e.ErrorText = Resources.Form_Invoice_CreditLimitExceeded;
-            //}
+            if (IsExpense && e.Row is TrInvoiceLine line && line.NetAmount != 0 && string.IsNullOrWhiteSpace(line.CashRegisterCode))
+            {
+                e.Valid = false;
+                e.ErrorText = Resources.Form_Invoice_NoCashReg;
+                gV_InvoiceLine.SetColumnError(colCashRegisterCode, e.ErrorText);
+            }
         }
 
         private void gV_InvoiceLine_InvalidRowException(object sender, InvalidRowExceptionEventArgs e)
@@ -1549,6 +1537,16 @@ namespace Foxoft
                     return;
                 }
 
+                return;
+            }
+
+            if (column == colCashRegisterCode)
+            {
+                DcCurrAcc cashRegister = efMethods.SelectCashReg(input.Trim());
+                if (cashRegister == null || !string.Equals(cashRegister.StoreCode, trInvoiceHeader.StoreCode, StringComparison.OrdinalIgnoreCase))
+                    SetError(Resources.Form_Invoice_NoCashReg);
+                else
+                    e.Value = cashRegister.CurrAccCode;
                 return;
             }
 
@@ -2076,10 +2074,21 @@ namespace Foxoft
                 return false;
             }
 
+            if (IsExpense)
+            {
+                if (gV_InvoiceLine.ActiveEditor != null && gV_InvoiceLine.FocusedColumn == colCashRegisterCode
+                    && !gV_InvoiceLine.PostEditor())
+                    return false;
+                if (!ValidateExpenseCashRegisters())
+                    return false;
+            }
+
             List<(string ProductCode, string WarehouseCode)> stockWarningTargets = GetInvoiceStockWarningTargets();
 
             if (trInvoiceHeader.ProcessCode == "IT" && Settings.Default.AppSetting.TransferAutoApprove)
-                SaveAutoApprovedTransfer();
+                SaveWithRelatedChanges(db => SyncTransferDestination(dbContext, trInvoiceHeader, db));
+            else if (IsExpense)
+                SaveWithRelatedChanges(db => _paymentService.RebuildPaymentsFromInvoice(db, trInvoiceHeader));
             else
                 dbContext.SaveChanges(false, Authorization.CurrAccCode);
 
@@ -2092,12 +2101,8 @@ namespace Foxoft
                 _pendingPaymentCurrAccUpdate = false;
             }
 
-            if (new[] { "EX", "EI" }.Contains(trInvoiceHeader.ProcessCode))
-            {
-                _paymentService.RebuildPaymentsFromInvoice(trInvoiceHeader, trInvoiceHeader.CashRegisterCode);
-
+            if (IsExpense)
                 UpdatePaidLabels();
-            }
 
             var result = _loyaltyService.SyncInvoiceEarn(trInvoiceHeader);
             txt_LoyaltyEarn.EditValue = result.EarnAmount;
@@ -2393,20 +2398,20 @@ namespace Foxoft
             }
         }
 
-        private void SaveAutoApprovedTransfer()
+        private void SaveWithRelatedChanges(Action<subContext> saveRelatedChanges)
         {
             dbContext.Database.CreateExecutionStrategy().Execute(() =>
             {
                 using var transaction = dbContext.Database.BeginTransaction();
                 dbContext.SaveChanges(false, Authorization.CurrAccCode);
 
-                // Keep receiving rows out of the form's Local binding lists.
+                // Keep related rows out of the form's Local binding lists.
                 var options = new DbContextOptionsBuilder<subContext>()
                     .UseSqlServer(dbContext.Database.GetDbConnection()).Options;
-                using subContext receivingDb = new(options);
-                receivingDb.Database.UseTransaction(transaction.GetDbTransaction());
-                SyncTransferDestination(dbContext, trInvoiceHeader, receivingDb);
-                receivingDb.SaveChanges(Authorization.CurrAccCode);
+                using subContext relatedDb = new(options);
+                relatedDb.Database.UseTransaction(transaction.GetDbTransaction());
+                saveRelatedChanges(relatedDb);
+                relatedDb.SaveChanges(Authorization.CurrAccCode);
                 transaction.Commit();
             });
         }
@@ -2727,8 +2732,8 @@ namespace Foxoft
         {
             if (dataLayoutControl1.IsValid(out List<string> errorList))
             {
-                SaveInvoice();
-                Close();
+                if (SaveInvoice())
+                    Close();
             }
             else
             {
@@ -3386,7 +3391,6 @@ namespace Foxoft
                     LCI_CurrAccDesc.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
                     ItemForToWarehouseCode.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
                     ItemForWarehouseCode.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
-                    LCI_CashRegCode.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
 
                     colUnitOfMeasureId.Visible = false;
                     colUnitOfMeasureId.OptionsColumn.AllowEdit = false;
@@ -3451,6 +3455,12 @@ namespace Foxoft
 
             if (File.Exists(layoutLineFilePath))
                 gV_InvoiceLine.RestoreLayoutFromXml(layoutLineFilePath);
+
+            if (IsExpense && !colCashRegisterCode.Visible)
+                colCashRegisterCode.VisibleIndex = col_Price.VisibleIndex + 1;
+            else if (!IsExpense)
+                colCashRegisterCode.Visible = false;
+            colCashRegisterCode.OptionsColumn.ShowInCustomizationForm = IsExpense;
 
             bool currAccHasClaimsExpences = efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "ExpenseOfInvoice");
             if (!currAccHasClaimsExpences || !IsInvoiceExpensesEnabled)
@@ -3595,7 +3605,15 @@ namespace Foxoft
             {
                 // Ensure the row is saved to database if possible
                 if (dbContext.ChangeTracker.HasChanges())
-                    dbContext.SaveChanges(false, Authorization.CurrAccCode);
+                {
+                    if (IsExpense)
+                    {
+                        if (!SaveInvoice())
+                            return;
+                    }
+                    else
+                        dbContext.SaveChanges(false, Authorization.CurrAccCode);
+                }
 
                 FormInvoiceLineFeature frm = new(invoiceLineId);
                 frm.ShowDialog();
@@ -3773,6 +3791,7 @@ namespace Foxoft
                         baseDate = maxExistingDate.AddMilliseconds(50);
                 }
 
+                string? defaultCashRegister = IsExpense ? efMethods.SelectDefaultCashRegister(trInvoiceHeader.StoreCode, null) : null;
                 for (int i = 0; i < validLines.Count; i++)
                 {
                     var lineVM = validLines[i];
@@ -3784,6 +3803,7 @@ namespace Foxoft
                         InvoiceLineId = Guid.NewGuid(),
                         TrInvoiceHeader = trInvoiceHeader,
                         ProductCode = lineVM.MatchedProductCode!,
+                        CashRegisterCode = defaultCashRegister,
                         Barcode = !string.IsNullOrWhiteSpace(lineVM.MatchedBarcode) ? lineVM.MatchedBarcode : lineVM.OcrBarcode,
                         UnitOfMeasureId = lineVM.UnitOfMeasureId,
                         Price = lineVM.Price,
@@ -4076,7 +4096,6 @@ namespace Foxoft
                 lUE_ToWarehouseCode.Properties.DataSource = efMethods.SelectWarehousesByStoreIncludeDisabled(trInvoiceHeader.CurrAccCode);
 
             lUE_ToWarehouseCode.EditValue = trInvoiceHeader.ToWarehouseCode;
-            btn_CashRegCode.EditValue = trInvoiceHeader.CashRegisterCode;
         }
 
         private void ShowExcelImportErrors(IEnumerable<string> errors)
@@ -4151,9 +4170,6 @@ namespace Foxoft
                 return;
 
             trInvoiceHeader.StoreCode = storeCode;
-
-            if (!_isLoading)
-                ApplyExpenseDefaultCashRegisterByStore(storeCode);
 
             List<DcWarehouse> dcWarehouses = efMethods.SelectWarehousesByStoreIncludeDisabled(storeCode);
             lUE_WarehouseCode.Properties.DataSource = dcWarehouses;
@@ -4805,6 +4821,7 @@ namespace Foxoft
                 x.CurrencyCode,
                 x.ExchangeRate,
                 x.SalesPersonCode,
+                x.CashRegisterCode,
                 x.UnitOfMeasureId
             });
 
@@ -4828,7 +4845,10 @@ namespace Foxoft
             }
 
             // Dəyişiklikləri DB-yə yaz (əgər dərhal saxlamaq istəyirsənsə)
-            dbContext.SaveChanges();
+            if (IsExpense)
+                SaveInvoice();
+            else
+                dbContext.SaveChanges();
 
             // BindingSource-u yenilə ki, grid yenilənsin
             trInvoiceLinesBindingSource.ResetBindings(false);
@@ -4848,84 +4868,36 @@ namespace Foxoft
             wizardForm1.ShowDialog();
         }
 
-        private void Btn_CashRegCode_ButtonClick(object sender, ButtonPressedEventArgs e)
+        private void repoBtnEdit_CashRegisterCode_ButtonClick(object sender, ButtonPressedEventArgs e)
         {
             ButtonEdit editor = (ButtonEdit)sender;
-            string storeCode = lUE_StoreCode.EditValue?.ToString();
-
-            using (FormCashRegisterList form = new(editor.EditValue?.ToString(), storeCode, GetInvoiceCashRegPaymentTypeFilter()))
+            using FormCashRegisterList form = new(editor.EditValue?.ToString(), trInvoiceHeader.StoreCode, null);
+            if (form.ShowDialog(this) == DialogResult.OK && form.dcCurrAcc != null)
             {
-                if (form.ShowDialog(this) == DialogResult.OK)
-                {
-                    editor.EditValue = form.dcCurrAcc.CurrAccCode;
-                }
+                editor.EditValue = form.dcCurrAcc.CurrAccCode;
+                gV_InvoiceLine.PostEditor();
             }
         }
 
-        private void Btn_CashRegCode_EditValueChanged(object sender, EventArgs e)
+        private bool ValidateExpenseCashRegisters()
         {
-            DcCurrAcc curr = efMethods.SelectCashReg(btn_CashRegCode.EditValue?.ToString(), GetInvoiceCashRegPaymentTypeFilter());
-            if (trInvoiceHeader is null || curr is null)
-                return;
+            var lines = dbContext.TrInvoiceLines.Local.Where(x => x.InvoiceHeaderId == trInvoiceHeader.InvoiceHeaderId);
+            var storeRegisters = dbContext.DcCurrAccs
+                .Where(x => x.StoreCode == trInvoiceHeader.StoreCode && x.CurrAccTypeCode == CurrAccType.CashRegister)
+                .Select(x => x.CurrAccCode)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            trInvoiceHeader.CashRegisterCode = curr.CurrAccCode;
+            var invalidLine = lines.FirstOrDefault(line => string.IsNullOrWhiteSpace(line.CashRegisterCode)
+                ? line.NetAmount != 0
+                : !storeRegisters.Contains(line.CashRegisterCode));
+            if (invalidLine == null)
+                return true;
 
-            if (new string[] { "EX", "EI" }.Contains(dcProcess.ProcessCode)
-                    && dbContext != null
-                    && !_isLoading
-                    && dataLayoutControl1.IsValid(out _)
-                    && gV_InvoiceLine.DataRowCount > 0)
-            {
-                _paymentService.RebuildPaymentsFromInvoice(
-                    trInvoiceHeader,
-                    trInvoiceHeader.CashRegisterCode);
-
-                UpdatePaidLabels();
-            }
-        }
-
-        private void Btn_CashRegCode_Validating(object sender, CancelEventArgs e)
-        {
-            if (sender is not ButtonEdit editor)
-                return;
-
-            dxErrorProvider1.SetError(editor, string.Empty);
-
-            string value = editor.Text?.Trim();
-
-            if (string.IsNullOrEmpty(value))
-                return;
-
-            DcCurrAcc curr = efMethods.SelectCashReg(value, GetInvoiceCashRegPaymentTypeFilter());
-
-            if (curr is null)
-            {
-                SetValidationError(editor, e, Resources.Form_Invoice_NoCashReg);
-                return;
-            }
-
-            trInvoiceHeader.CashRegisterCode = curr.CurrAccCode;
-
-            dxErrorProvider1.SetError(editor, string.Empty);
-        }
-
-        private void ApplyExpenseDefaultCashRegisterByStore(string storeCode)
-        {
-            if (!new string[] { "EX", "EI" }.Contains(dcProcess?.ProcessCode) || trInvoiceHeader is null || string.IsNullOrWhiteSpace(storeCode))
-                return;
-
-            trInvoiceHeader.CashRegisterCode = efMethods.SelectDefaultCashRegister(storeCode, GetInvoiceCashRegPaymentTypeFilter());
-            btn_CashRegCode.EditValue = trInvoiceHeader.CashRegisterCode;
-        }
-
-        private PaymentType? GetInvoiceCashRegPaymentTypeFilter()
-        {
-            return new string[] { "EX", "EI" }.Contains(dcProcess?.ProcessCode) ? null : PaymentType.Cash;
-        }
-
-        private void Btn_CashRegCode_InvalidValue(object sender, InvalidValueExceptionEventArgs e)
-        {
-            e.ExceptionMode = ExceptionMode.DisplayError;
+            gV_InvoiceLine.FocusedRowHandle = gV_InvoiceLine.LocateByValue(col_InvoiceLineId.FieldName, invalidLine.InvoiceLineId);
+            gV_InvoiceLine.FocusedColumn = colCashRegisterCode;
+            gV_InvoiceLine.SetColumnError(colCashRegisterCode, Resources.Form_Invoice_NoCashReg);
+            XtraMessageBox.Show(this, Resources.Form_Invoice_NoCashReg, Resources.Common_Attention);
+            return false;
         }
 
         private void BBI_LoyaltyCardInput_ItemClick(object sender, ItemClickEventArgs e)

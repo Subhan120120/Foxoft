@@ -195,6 +195,8 @@ namespace Foxoft
             repoLUE_UnitOfMeasure = new RepositoryItemLookUpEdit();
             col_TotalBenefit = new GridColumn();
             colWorkerCode = new GridColumn();
+            colCashRegisterCode = new GridColumn();
+            repoBtnEdit_CashRegisterCode = new RepositoryItemButtonEdit();
             repoBtnEdit_WorkerCode = new RepositoryItemButtonEdit();
             colDiscountCampaign = new GridColumn();
             colDiscountCampaignLoc = new GridColumn();
@@ -202,7 +204,6 @@ namespace Foxoft
             DateEdit_InstallmentDate = new DevExpress.XtraEditors.DateEdit();
             TrInstallmentTextEdit = new DevExpress.XtraEditors.TextEdit();
             txtEdit_Installment_InterestRate = new DevExpress.XtraEditors.TextEdit();
-            btn_CashRegCode = new DevExpress.XtraEditors.ButtonEdit();
             ItemForTrInstallment = new DevExpress.XtraLayout.LayoutControlItem();
             Root = new DevExpress.XtraLayout.LayoutControlGroup();
             LCG_Invoice = new DevExpress.XtraLayout.LayoutControlGroup();
@@ -247,7 +248,6 @@ namespace Foxoft
             LCI_InstallmentGarantors = new DevExpress.XtraLayout.LayoutControlItem();
             LCI_InstallmentCommission = new DevExpress.XtraLayout.LayoutControlItem();
             LCI_InterestRate = new DevExpress.XtraLayout.LayoutControlItem();
-            LCI_CashRegCode = new DevExpress.XtraLayout.LayoutControlItem();
             LCI_LoyaltyEarn = new DevExpress.XtraLayout.LayoutControlItem();
             ItemForDeliveryDate = new DevExpress.XtraLayout.LayoutControlItem();
             svgImageCollection1 = new DevExpress.Utils.SvgImageCollection(components);
@@ -300,12 +300,12 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)repoBtnEdit_SerialNumberCode).BeginInit();
             ((System.ComponentModel.ISupportInitialize)repoLUE_UnitOfMeasure).BeginInit();
             ((System.ComponentModel.ISupportInitialize)repoBtnEdit_WorkerCode).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)repoBtnEdit_CashRegisterCode).BeginInit();
             ((System.ComponentModel.ISupportInitialize)repoBtnEdit_UnitOfMeasure).BeginInit();
             ((System.ComponentModel.ISupportInitialize)DateEdit_InstallmentDate.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)DateEdit_InstallmentDate.Properties.CalendarTimeProperties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)TrInstallmentTextEdit.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtEdit_Installment_InterestRate.Properties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)btn_CashRegCode.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ItemForTrInstallment).BeginInit();
             ((System.ComponentModel.ISupportInitialize)Root).BeginInit();
             ((System.ComponentModel.ISupportInitialize)LCG_Invoice).BeginInit();
@@ -350,7 +350,6 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)LCI_InstallmentGarantors).BeginInit();
             ((System.ComponentModel.ISupportInitialize)LCI_InstallmentCommission).BeginInit();
             ((System.ComponentModel.ISupportInitialize)LCI_InterestRate).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)LCI_CashRegCode).BeginInit();
             ((System.ComponentModel.ISupportInitialize)LCI_LoyaltyEarn).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ItemForDeliveryDate).BeginInit();
             ((System.ComponentModel.ISupportInitialize)svgImageCollection1).BeginInit();
@@ -419,7 +418,6 @@ namespace Foxoft
             dataLayoutControl1.Controls.Add(DateEdit_InstallmentDate);
             dataLayoutControl1.Controls.Add(TrInstallmentTextEdit);
             dataLayoutControl1.Controls.Add(txtEdit_Installment_InterestRate);
-            dataLayoutControl1.Controls.Add(btn_CashRegCode);
             dataLayoutControl1.DataSource = trInvoiceHeadersBindingSource;
             dataLayoutControl1.Dock = DockStyle.Fill;
             dataLayoutControl1.HiddenItems.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { ItemForTrInstallment });
@@ -1387,7 +1385,7 @@ namespace Foxoft
             gC_InvoiceLine.Location = new Point(12, 276);
             gC_InvoiceLine.MainView = gV_InvoiceLine;
             gC_InvoiceLine.Name = "gC_InvoiceLine";
-            gC_InvoiceLine.RepositoryItems.AddRange(new RepositoryItem[] { repoBtnEdit_ProductCode, repoBtnEdit_SalesPersonCode, repoCalcEdit_Price, repoLUE_CurrencyCode, repoCalcEdit_PriceLoc, repoBtnEdit_SerialNumberCode, repoBtnEdit_UnitOfMeasure, repoLUE_UnitOfMeasure, repoBtnEdit_WorkerCode });
+            gC_InvoiceLine.RepositoryItems.AddRange(new RepositoryItem[] { repoBtnEdit_ProductCode, repoBtnEdit_SalesPersonCode, repoCalcEdit_Price, repoLUE_CurrencyCode, repoCalcEdit_PriceLoc, repoBtnEdit_SerialNumberCode, repoBtnEdit_UnitOfMeasure, repoLUE_UnitOfMeasure, repoBtnEdit_WorkerCode, repoBtnEdit_CashRegisterCode });
             gC_InvoiceLine.Size = new Size(1674, 82);
             gC_InvoiceLine.TabIndex = 15;
             gC_InvoiceLine.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gV_InvoiceLine });
@@ -1396,7 +1394,7 @@ namespace Foxoft
             // 
             // gV_InvoiceLine
             // 
-            gV_InvoiceLine.Columns.AddRange(new GridColumn[] { col_InvoiceLineId, col_InvoiceHeaderId, col_ProductCode, colBalance, colQty, colQtyIn, colQtyOut, colPriceLoc, col_Price, colPurchasePrice, colWholesalePrice, colRetailPrice, colCurrencyCode, colExchangeRate, col_Amount, col_PosDiscount, col_NetAmount, col_LineDesc, col_SalesPersonCode, col_ProductDesc, colAmountLoc, colNetAmountLoc, colBenefit, colBarcode, colCreatedDate, colCreatedUserName, colLastUpdatedDate, colLastUpdatedUserName, colProductCost, colSerialNumberCode, colUnitOfMeasureId, col_TotalBenefit, colWorkerCode, colDiscountCampaign, colDiscountCampaignLoc });
+            gV_InvoiceLine.Columns.AddRange(new GridColumn[] { col_InvoiceLineId, col_InvoiceHeaderId, col_ProductCode, colBalance, colQty, colQtyIn, colQtyOut, colPriceLoc, col_Price, colPurchasePrice, colWholesalePrice, colRetailPrice, colCurrencyCode, colExchangeRate, col_Amount, col_PosDiscount, col_NetAmount, col_LineDesc, col_SalesPersonCode, col_ProductDesc, colAmountLoc, colNetAmountLoc, colBenefit, colBarcode, colCreatedDate, colCreatedUserName, colLastUpdatedDate, colLastUpdatedUserName, colProductCost, colSerialNumberCode, colUnitOfMeasureId, col_TotalBenefit, colWorkerCode, colCashRegisterCode, colDiscountCampaign, colDiscountCampaignLoc });
             gV_InvoiceLine.CustomizationFormBounds = new Rectangle(760, 184, 264, 272);
             gV_InvoiceLine.GridControl = gC_InvoiceLine;
             gV_InvoiceLine.Name = "gV_InvoiceLine";
@@ -1744,6 +1742,20 @@ namespace Foxoft
             repoBtnEdit_WorkerCode.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
             repoBtnEdit_WorkerCode.Name = "repoBtnEdit_WorkerCode";
             repoBtnEdit_WorkerCode.ButtonPressed += repoBtnEdit_WorkerCode_ButtonPressed;
+            //
+            // colCashRegisterCode
+            //
+            colCashRegisterCode.Caption = Resources.Entity_PaymentLine_CashRegisterCode;
+            colCashRegisterCode.ColumnEdit = repoBtnEdit_CashRegisterCode;
+            colCashRegisterCode.FieldName = nameof(TrInvoiceLine.CashRegisterCode);
+            colCashRegisterCode.Name = "colCashRegisterCode";
+            //
+            // repoBtnEdit_CashRegisterCode
+            //
+            repoBtnEdit_CashRegisterCode.AutoHeight = false;
+            repoBtnEdit_CashRegisterCode.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
+            repoBtnEdit_CashRegisterCode.Name = "repoBtnEdit_CashRegisterCode";
+            repoBtnEdit_CashRegisterCode.ButtonClick += repoBtnEdit_CashRegisterCode_ButtonClick;
             // 
             // colDiscountCampaign
             // 
@@ -1807,20 +1819,6 @@ namespace Foxoft
             txtEdit_Installment_InterestRate.StyleController = dataLayoutControl1;
             txtEdit_Installment_InterestRate.TabIndex = 14;
             // 
-            // btn_CashRegCode
-            // 
-            btn_CashRegCode.Location = new Point(969, 108);
-            btn_CashRegCode.MenuManager = ribbonControl1;
-            btn_CashRegCode.Name = "btn_CashRegCode";
-            btn_CashRegCode.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
-            btn_CashRegCode.Size = new Size(717, 20);
-            btn_CashRegCode.StyleController = dataLayoutControl1;
-            btn_CashRegCode.TabIndex = 19;
-            btn_CashRegCode.ButtonClick += Btn_CashRegCode_ButtonClick;
-            btn_CashRegCode.InvalidValue += Btn_CashRegCode_InvalidValue;
-            btn_CashRegCode.EditValueChanged += Btn_CashRegCode_EditValueChanged;
-            btn_CashRegCode.Validating += Btn_CashRegCode_Validating;
-            // 
             // ItemForTrInstallment
             // 
             ItemForTrInstallment.Control = TrInstallmentTextEdit;
@@ -1842,7 +1840,7 @@ namespace Foxoft
             // 
             LCG_Invoice.AllowDrawBackground = false;
             LCG_Invoice.GroupBordersVisible = false;
-            LCG_Invoice.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { LCI_GvProductList, ItemForDocumentNumber, ItemForCurrAccCode, splitterItem1, splitterItem2, emptySpaceItem3, emptySpaceItem4, LCG_InfoInstallment, LCG_InfoPayment, LCI_CurrAccDesc, ItemForStoreCode, ItemForCustomsDocumentNumber, ItemForDocumentDate, ItemForDocumentTime, ItemForToWarehouseCode, ItemForWarehouseCode, ItemForDescription, ItemForIsReturn, lCI_printCount, lCI_IsSent, emptySpaceItem2, LCG_Installment, LCI_CashRegCode, LCI_LoyaltyEarn, ItemForDeliveryDate });
+            LCG_Invoice.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { LCI_GvProductList, ItemForDocumentNumber, ItemForCurrAccCode, splitterItem1, splitterItem2, emptySpaceItem3, emptySpaceItem4, LCG_InfoInstallment, LCG_InfoPayment, LCI_CurrAccDesc, ItemForStoreCode, ItemForCustomsDocumentNumber, ItemForDocumentDate, ItemForDocumentTime, ItemForToWarehouseCode, ItemForWarehouseCode, ItemForDescription, ItemForIsReturn, lCI_printCount, lCI_IsSent, emptySpaceItem2, LCG_Installment, LCI_LoyaltyEarn, ItemForDeliveryDate });
             LCG_Invoice.Location = new Point(0, 0);
             LCG_Invoice.Name = "LCG_Invoice";
             LCG_Invoice.Size = new Size(1678, 454);
@@ -2213,15 +2211,6 @@ namespace Foxoft
             LCI_InterestRate.Text = Resources.Entity_Installment_InterestRate;
             LCI_InterestRate.TextSize = new Size(107, 13);
             // 
-            // LCI_CashRegCode
-            // 
-            LCI_CashRegCode.Control = btn_CashRegCode;
-            LCI_CashRegCode.Location = new Point(838, 96);
-            LCI_CashRegCode.Name = "LCI_CashRegCode";
-            LCI_CashRegCode.Size = new Size(840, 24);
-            LCI_CashRegCode.TextSize = new Size(107, 13);
-            LCI_CashRegCode.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
-            // 
             // LCI_LoyaltyEarn
             // 
             LCI_LoyaltyEarn.Control = txt_LoyaltyEarn;
@@ -2337,12 +2326,12 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)repoBtnEdit_SerialNumberCode).EndInit();
             ((System.ComponentModel.ISupportInitialize)repoLUE_UnitOfMeasure).EndInit();
             ((System.ComponentModel.ISupportInitialize)repoBtnEdit_WorkerCode).EndInit();
+            ((System.ComponentModel.ISupportInitialize)repoBtnEdit_CashRegisterCode).EndInit();
             ((System.ComponentModel.ISupportInitialize)repoBtnEdit_UnitOfMeasure).EndInit();
             ((System.ComponentModel.ISupportInitialize)DateEdit_InstallmentDate.Properties.CalendarTimeProperties).EndInit();
             ((System.ComponentModel.ISupportInitialize)DateEdit_InstallmentDate.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)TrInstallmentTextEdit.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtEdit_Installment_InterestRate.Properties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)btn_CashRegCode.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)ItemForTrInstallment).EndInit();
             ((System.ComponentModel.ISupportInitialize)Root).EndInit();
             ((System.ComponentModel.ISupportInitialize)LCG_Invoice).EndInit();
@@ -2387,7 +2376,6 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)LCI_InstallmentGarantors).EndInit();
             ((System.ComponentModel.ISupportInitialize)LCI_InstallmentCommission).EndInit();
             ((System.ComponentModel.ISupportInitialize)LCI_InterestRate).EndInit();
-            ((System.ComponentModel.ISupportInitialize)LCI_CashRegCode).EndInit();
             ((System.ComponentModel.ISupportInitialize)LCI_LoyaltyEarn).EndInit();
             ((System.ComponentModel.ISupportInitialize)ItemForDeliveryDate).EndInit();
             ((System.ComponentModel.ISupportInitialize)svgImageCollection1).EndInit();
@@ -2558,6 +2546,8 @@ namespace Foxoft
         private BarButtonItem barButtonItem5;
         private BarButtonItem BBI_EditInvoice;
         private GridColumn colWorkerCode;
+        private GridColumn colCashRegisterCode;
+        private RepositoryItemButtonEdit repoBtnEdit_CashRegisterCode;
         private RepositoryItemButtonEdit repoBtnEdit_WorkerCode;
         private DevExpress.XtraEditors.TextEdit txtEdit_Installment_Commission;
         private DevExpress.XtraEditors.LookUpEdit LUE_InstallmentPlan;
@@ -2586,8 +2576,6 @@ namespace Foxoft
         private DevExpress.XtraEditors.DXErrorProvider.DXErrorProvider dxErrorProvider1;
         private BarButtonItem BBI_SumSameProducts;
         private BarButtonItem BBI_CountingStock;
-        private DevExpress.XtraLayout.LayoutControlItem LCI_CashRegCode;
-        private DevExpress.XtraEditors.ButtonEdit btn_CashRegCode;
         private BarButtonItem BBI_LoyaltyCardInput;
         private DevExpress.XtraEditors.LabelControl lbl_InvoicePaidLoyaltySum;
         private DevExpress.XtraEditors.LabelControl lbl_InvoicePaidLoyaltySumTxt;

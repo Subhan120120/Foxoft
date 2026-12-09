@@ -509,6 +509,16 @@ namespace Foxoft.Models
                 entity.Property(e => e.InvoiceLineId)
                       .ValueGeneratedNever();
 
+                entity.HasOne(e => e.DcCurrAcc)
+                      .WithMany(e => e.TrInvoiceLines)
+                      .HasForeignKey(e => e.SalesPersonCode)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.DcCashRegister)
+                      .WithMany()
+                      .HasForeignKey(e => e.CashRegisterCode)
+                      .OnDelete(DeleteBehavior.Restrict);
+
                 entity.Property(e => e.QtyIn)
                       .HasPrecision(18, 6)
                       .HasColumnType("decimal(18, 6)");
