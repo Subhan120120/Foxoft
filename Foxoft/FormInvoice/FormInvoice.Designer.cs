@@ -166,10 +166,10 @@ namespace Foxoft
             colPriceLoc = new GridColumn();
             repoCalcEdit_PriceLoc = new RepositoryItemCalcEdit();
             col_Price = new GridColumn();
+            repoCalcEdit_Price = new RepositoryItemCalcEdit();
             colPurchasePrice = new GridColumn();
             colWholesalePrice = new GridColumn();
             colRetailPrice = new GridColumn();
-            repoCalcEdit_Price = new RepositoryItemCalcEdit();
             colCurrencyCode = new GridColumn();
             repoLUE_CurrencyCode = new RepositoryItemLookUpEdit();
             colExchangeRate = new GridColumn();
@@ -195,9 +195,9 @@ namespace Foxoft
             repoLUE_UnitOfMeasure = new RepositoryItemLookUpEdit();
             col_TotalBenefit = new GridColumn();
             colWorkerCode = new GridColumn();
+            repoBtnEdit_WorkerCode = new RepositoryItemButtonEdit();
             colCashRegisterCode = new GridColumn();
             repoBtnEdit_CashRegisterCode = new RepositoryItemButtonEdit();
-            repoBtnEdit_WorkerCode = new RepositoryItemButtonEdit();
             colDiscountCampaign = new GridColumn();
             colDiscountCampaignLoc = new GridColumn();
             repoBtnEdit_UnitOfMeasure = new RepositoryItemButtonEdit();
@@ -434,7 +434,7 @@ namespace Foxoft
             // 
             DeliveryDateDateEdit.DataBindings.Add(new Binding("EditValue", trInvoiceHeadersBindingSource, "DeliveryDate", true));
             DeliveryDateDateEdit.EditValue = null;
-            DeliveryDateDateEdit.Location = new Point(969, 132);
+            DeliveryDateDateEdit.Location = new Point(969, 108);
             DeliveryDateDateEdit.Name = "DeliveryDateDateEdit";
             DeliveryDateDateEdit.Properties.AllowMouseWheel = false;
             DeliveryDateDateEdit.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.True;
@@ -930,7 +930,7 @@ namespace Foxoft
             // gC_InstallmentGarantor
             // 
             gC_InstallmentGarantor.DataSource = trInstallmentGuarantorsBindingSource;
-            gC_InstallmentGarantor.Location = new Point(969, 168);
+            gC_InstallmentGarantor.Location = new Point(969, 144);
             gC_InstallmentGarantor.MainView = gV_InstallmentGarantor;
             gC_InstallmentGarantor.MenuManager = ribbonControl1;
             gC_InstallmentGarantor.Name = "gC_InstallmentGarantor";
@@ -1001,7 +1001,7 @@ namespace Foxoft
             // txtEdit_Installment_Commission
             // 
             txtEdit_Installment_Commission.DataBindings.Add(new Binding("EditValue", trInvoiceHeadersBindingSource, "TrInstallment.Commission", true));
-            txtEdit_Installment_Commission.Location = new Point(143, 216);
+            txtEdit_Installment_Commission.Location = new Point(143, 192);
             txtEdit_Installment_Commission.MenuManager = ribbonControl1;
             txtEdit_Installment_Commission.Name = "txtEdit_Installment_Commission";
             txtEdit_Installment_Commission.Size = new Size(703, 20);
@@ -1011,7 +1011,7 @@ namespace Foxoft
             // LUE_InstallmentPlan
             // 
             LUE_InstallmentPlan.DataBindings.Add(new Binding("EditValue", trInvoiceHeadersBindingSource, "TrInstallment.InstallmentPlanCode", true));
-            LUE_InstallmentPlan.Location = new Point(143, 168);
+            LUE_InstallmentPlan.Location = new Point(143, 144);
             LUE_InstallmentPlan.MenuManager = ribbonControl1;
             LUE_InstallmentPlan.Name = "LUE_InstallmentPlan";
             LUE_InstallmentPlan.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
@@ -1284,7 +1284,7 @@ namespace Foxoft
             memoEdit_Desc.Location = new Point(131, 84);
             memoEdit_Desc.Name = "memoEdit_Desc";
             memoEdit_Desc.Properties.AllowMouseWheel = false;
-            memoEdit_Desc.Size = new Size(715, 68);
+            memoEdit_Desc.Size = new Size(715, 44);
             memoEdit_Desc.StyleController = dataLayoutControl1;
             memoEdit_Desc.TabIndex = 8;
             memoEdit_Desc.KeyDown += dataLayoutControls_KeyDown;
@@ -1382,11 +1382,11 @@ namespace Foxoft
             // gC_InvoiceLine
             // 
             gC_InvoiceLine.DataSource = trInvoiceLinesBindingSource;
-            gC_InvoiceLine.Location = new Point(12, 276);
+            gC_InvoiceLine.Location = new Point(12, 252);
             gC_InvoiceLine.MainView = gV_InvoiceLine;
             gC_InvoiceLine.Name = "gC_InvoiceLine";
             gC_InvoiceLine.RepositoryItems.AddRange(new RepositoryItem[] { repoBtnEdit_ProductCode, repoBtnEdit_SalesPersonCode, repoCalcEdit_Price, repoLUE_CurrencyCode, repoCalcEdit_PriceLoc, repoBtnEdit_SerialNumberCode, repoBtnEdit_UnitOfMeasure, repoLUE_UnitOfMeasure, repoBtnEdit_WorkerCode, repoBtnEdit_CashRegisterCode });
-            gC_InvoiceLine.Size = new Size(1674, 82);
+            gC_InvoiceLine.Size = new Size(1674, 106);
             gC_InvoiceLine.TabIndex = 15;
             gC_InvoiceLine.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gV_InvoiceLine });
             gC_InvoiceLine.EditorKeyDown += gC_InvoiceLine_KeyDown;
@@ -1465,15 +1465,19 @@ namespace Foxoft
             // 
             // colQty
             // 
+            colQty.DisplayFormat.FormatString = "#,##0.####";
+            colQty.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             colQty.FieldName = "Qty";
             colQty.Name = "colQty";
-            colQty.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Qty", "{0:n2}") });
+            colQty.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Qty", "{0:#,##0.####}") });
             colQty.Visible = true;
             colQty.VisibleIndex = 2;
             colQty.Width = 41;
             // 
             // colQtyIn
             // 
+            colQtyIn.DisplayFormat.FormatString = "#,##0.####";
+            colQtyIn.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             colQtyIn.FieldName = "QtyIn";
             colQtyIn.Name = "colQtyIn";
             colQtyIn.OptionsColumn.AllowEdit = false;
@@ -1481,6 +1485,8 @@ namespace Foxoft
             // 
             // colQtyOut
             // 
+            colQtyOut.DisplayFormat.FormatString = "#,##0.####";
+            colQtyOut.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             colQtyOut.FieldName = "QtyOut";
             colQtyOut.Name = "colQtyOut";
             colQtyOut.OptionsColumn.AllowEdit = false;
@@ -1509,33 +1515,6 @@ namespace Foxoft
             col_Price.VisibleIndex = 4;
             col_Price.Width = 57;
             // 
-            // colPurchasePrice
-            // 
-            colPurchasePrice.ColumnEdit = repoCalcEdit_Price;
-            colPurchasePrice.DisplayFormat.FormatString = "{0:n2}";
-            colPurchasePrice.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            colPurchasePrice.FieldName = "PurchasePrice";
-            colPurchasePrice.Name = "colPurchasePrice";
-            colPurchasePrice.Width = 75;
-            // 
-            // colWholesalePrice
-            // 
-            colWholesalePrice.ColumnEdit = repoCalcEdit_Price;
-            colWholesalePrice.DisplayFormat.FormatString = "{0:n2}";
-            colWholesalePrice.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            colWholesalePrice.FieldName = "WholesalePrice";
-            colWholesalePrice.Name = "colWholesalePrice";
-            colWholesalePrice.Width = 75;
-            // 
-            // colRetailPrice
-            // 
-            colRetailPrice.ColumnEdit = repoCalcEdit_Price;
-            colRetailPrice.DisplayFormat.FormatString = "{0:n2}";
-            colRetailPrice.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            colRetailPrice.FieldName = "RetailPrice";
-            colRetailPrice.Name = "colRetailPrice";
-            colRetailPrice.Width = 75;
-            // 
             // repoCalcEdit_Price
             // 
             repoCalcEdit_Price.AutoHeight = false;
@@ -1545,6 +1524,30 @@ namespace Foxoft
             repoCalcEdit_Price.MaskSettings.Set("culture", null);
             repoCalcEdit_Price.MaskSettings.Set("autoHideDecimalSeparator", null);
             repoCalcEdit_Price.Name = "repoCalcEdit_Price";
+            // 
+            // colPurchasePrice
+            // 
+            colPurchasePrice.ColumnEdit = repoCalcEdit_Price;
+            colPurchasePrice.DisplayFormat.FormatString = "{0:n2}";
+            colPurchasePrice.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            colPurchasePrice.FieldName = "PurchasePrice";
+            colPurchasePrice.Name = "colPurchasePrice";
+            // 
+            // colWholesalePrice
+            // 
+            colWholesalePrice.ColumnEdit = repoCalcEdit_Price;
+            colWholesalePrice.DisplayFormat.FormatString = "{0:n2}";
+            colWholesalePrice.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            colWholesalePrice.FieldName = "WholesalePrice";
+            colWholesalePrice.Name = "colWholesalePrice";
+            // 
+            // colRetailPrice
+            // 
+            colRetailPrice.ColumnEdit = repoCalcEdit_Price;
+            colRetailPrice.DisplayFormat.FormatString = "{0:n2}";
+            colRetailPrice.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            colRetailPrice.FieldName = "RetailPrice";
+            colRetailPrice.Name = "colRetailPrice";
             // 
             // colCurrencyCode
             // 
@@ -1604,7 +1607,7 @@ namespace Foxoft
             col_NetAmount.Name = "col_NetAmount";
             col_NetAmount.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "NetAmount", "{0:n2}") });
             col_NetAmount.Visible = true;
-            col_NetAmount.VisibleIndex = 7;
+            col_NetAmount.VisibleIndex = 8;
             col_NetAmount.Width = 69;
             // 
             // col_LineDesc
@@ -1612,7 +1615,7 @@ namespace Foxoft
             col_LineDesc.FieldName = "LineDescription";
             col_LineDesc.Name = "col_LineDesc";
             col_LineDesc.Visible = true;
-            col_LineDesc.VisibleIndex = 10;
+            col_LineDesc.VisibleIndex = 11;
             col_LineDesc.Width = 97;
             // 
             // col_SalesPersonCode
@@ -1742,16 +1745,17 @@ namespace Foxoft
             repoBtnEdit_WorkerCode.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
             repoBtnEdit_WorkerCode.Name = "repoBtnEdit_WorkerCode";
             repoBtnEdit_WorkerCode.ButtonPressed += repoBtnEdit_WorkerCode_ButtonPressed;
-            //
+            // 
             // colCashRegisterCode
-            //
-            colCashRegisterCode.Caption = Resources.Entity_PaymentLine_CashRegisterCode;
+            // 
+            colCashRegisterCode.Caption = "Cash Register";
             colCashRegisterCode.ColumnEdit = repoBtnEdit_CashRegisterCode;
-            colCashRegisterCode.FieldName = nameof(TrInvoiceLine.CashRegisterCode);
             colCashRegisterCode.Name = "colCashRegisterCode";
-            //
+            colCashRegisterCode.Visible = true;
+            colCashRegisterCode.VisibleIndex = 7;
+            // 
             // repoBtnEdit_CashRegisterCode
-            //
+            // 
             repoBtnEdit_CashRegisterCode.AutoHeight = false;
             repoBtnEdit_CashRegisterCode.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
             repoBtnEdit_CashRegisterCode.Name = "repoBtnEdit_CashRegisterCode";
@@ -1768,14 +1772,14 @@ namespace Foxoft
             colDiscountCampaign.OptionsColumn.ReadOnly = true;
             colDiscountCampaign.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "DiscountCampaign", "{0:n2}") });
             colDiscountCampaign.Visible = true;
-            colDiscountCampaign.VisibleIndex = 8;
+            colDiscountCampaign.VisibleIndex = 9;
             // 
             // colDiscountCampaignLoc
             // 
             colDiscountCampaignLoc.FieldName = "DiscountCampaignLoc";
             colDiscountCampaignLoc.Name = "colDiscountCampaignLoc";
             colDiscountCampaignLoc.Visible = true;
-            colDiscountCampaignLoc.VisibleIndex = 9;
+            colDiscountCampaignLoc.VisibleIndex = 10;
             // 
             // repoBtnEdit_UnitOfMeasure
             // 
@@ -1788,7 +1792,7 @@ namespace Foxoft
             // 
             DateEdit_InstallmentDate.DataBindings.Add(new Binding("EditValue", trInvoiceHeadersBindingSource, "TrInstallment.InstallmentDate", true));
             DateEdit_InstallmentDate.EditValue = null;
-            DateEdit_InstallmentDate.Location = new Point(143, 192);
+            DateEdit_InstallmentDate.Location = new Point(143, 168);
             DateEdit_InstallmentDate.MenuManager = ribbonControl1;
             DateEdit_InstallmentDate.Name = "DateEdit_InstallmentDate";
             DateEdit_InstallmentDate.Properties.AllowMouseWheel = false;
@@ -1812,7 +1816,7 @@ namespace Foxoft
             // txtEdit_Installment_InterestRate
             // 
             txtEdit_Installment_InterestRate.DataBindings.Add(new Binding("EditValue", trInvoiceHeadersBindingSource, "TrInstallment.InterestRate", true));
-            txtEdit_Installment_InterestRate.Location = new Point(143, 240);
+            txtEdit_Installment_InterestRate.Location = new Point(143, 216);
             txtEdit_Installment_InterestRate.MenuManager = ribbonControl1;
             txtEdit_Installment_InterestRate.Name = "txtEdit_Installment_InterestRate";
             txtEdit_Installment_InterestRate.Size = new Size(703, 20);
@@ -1848,9 +1852,9 @@ namespace Foxoft
             // LCI_GvProductList
             // 
             LCI_GvProductList.Control = gC_InvoiceLine;
-            LCI_GvProductList.Location = new Point(0, 264);
+            LCI_GvProductList.Location = new Point(0, 240);
             LCI_GvProductList.Name = "LCI_GvProductList";
-            LCI_GvProductList.Size = new Size(1678, 86);
+            LCI_GvProductList.Size = new Size(1678, 110);
             LCI_GvProductList.TextVisible = false;
             // 
             // ItemForDocumentNumber
@@ -2119,7 +2123,7 @@ namespace Foxoft
             ItemForDescription.Control = memoEdit_Desc;
             ItemForDescription.Location = new Point(0, 72);
             ItemForDescription.Name = "ItemForDescription";
-            ItemForDescription.Size = new Size(838, 72);
+            ItemForDescription.Size = new Size(838, 48);
             ItemForDescription.TextSize = new Size(107, 13);
             // 
             // ItemForIsReturn
@@ -2158,7 +2162,7 @@ namespace Foxoft
             // 
             LCG_Installment.GroupStyle = DevExpress.Utils.GroupStyle.Light;
             LCG_Installment.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { LCI_InstallmentPlan, LCI_InstallmentDate, LCI_InstallmentGarantors, LCI_InstallmentCommission, LCI_InterestRate });
-            LCG_Installment.Location = new Point(0, 144);
+            LCG_Installment.Location = new Point(0, 120);
             LCG_Installment.Name = "LCG_Installment";
             LCG_Installment.Size = new Size(1678, 120);
             LCG_Installment.Text = Resources.FormInvoice_Group_Installment;
@@ -2224,7 +2228,7 @@ namespace Foxoft
             // ItemForDeliveryDate
             // 
             ItemForDeliveryDate.Control = DeliveryDateDateEdit;
-            ItemForDeliveryDate.Location = new Point(838, 120);
+            ItemForDeliveryDate.Location = new Point(838, 96);
             ItemForDeliveryDate.Name = "ItemForDeliveryDate";
             ItemForDeliveryDate.Size = new Size(840, 24);
             ItemForDeliveryDate.TextSize = new Size(107, 13);

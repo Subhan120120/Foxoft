@@ -117,10 +117,10 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <assembly alias="DevExpress.Data.v24.2" name="DevExpress.Data.v24.2, Culture=neutral, PublicKeyToken=b88d1754d700e49a" />
-  <data name="BBI_Previous.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <assembly alias="DevExpress.Data.v26.1" name="DevExpress.Data.v26.1, Culture=neutral, PublicKeyToken=b88d1754d700e49a" />
+  <data name="BBI_Previous.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAL4BAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -133,9 +133,9 @@
         Y2xhc3M9IkJsdWUiIC8+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="BBI_Next.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_Next.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAALcBAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -160,9 +160,9 @@
   <metadata name="popupMenu1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>17, 54</value>
   </metadata>
-  <data name="bBI_SaveAndNew.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_SaveAndNew.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAFkCAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -177,9 +177,9 @@
         Niw0SDh2OGg4VjR6ICAgTTEyLDEwaC0yVjZoMlYxMHoiIGNsYXNzPSJCbGFjayIgLz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="bBI_SaveAndQuit.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_SaveAndQuit.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAEgEAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -203,9 +203,9 @@
         ZCIgLz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="bBI_Save.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_Save.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAMICAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -222,9 +222,9 @@
         TTE0LDEwaC0yVjZoMlYxMHoiIGNsYXNzPSJCbGFjayIgLz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="bBI_Payment.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_Payment.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAJYHAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -262,9 +262,9 @@
         IC8+DQogIDwvZz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="bBI_New.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_New.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAJsCAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -281,9 +281,9 @@
         c3ZnPgs=
 </value>
   </data>
-  <data name="bBI_reportPreview.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_reportPreview.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAIsDAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -304,9 +304,9 @@
         c3ZnPgs=
 </value>
   </data>
-  <data name="bBI_DeleteInvoice.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_DeleteInvoice.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAK8FAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iLTYgLTQg
@@ -336,9 +336,9 @@
         PC9nPg0KPC9zdmc+Cw==
 </value>
   </data>
-  <data name="bBI_PaymentDelete.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_PaymentDelete.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAHkLAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iLTIgLTIg
@@ -392,9 +392,9 @@
         aWxsPSIjRDExQzFDIiBjbGFzcz0iUmVkIiAvPg0KICAgIDwvZz4NCiAgPC9nPg0KPC9zdmc+Cw==
 </value>
   </data>
-  <data name="bBI_CopyInvoice.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_CopyInvoice.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAADACAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -409,9 +409,9 @@
         QmxhY2siIC8+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="bBI_Whatsapp.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_Whatsapp.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAN0GAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -446,9 +446,9 @@
         ICA8L2c+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="BBI_EditInvoice.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_EditInvoice.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAB0DAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -467,9 +467,9 @@
         ICA8L2c+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="BBI_exportXLSX.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_exportXLSX.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAOsJAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -517,9 +517,9 @@
         ZXJfMiIgLz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="BBI_ImportExcel.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_ImportExcel.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAHYNAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -585,82 +585,82 @@
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
   <data name="addInvoiceWizard.ImageOptions.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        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
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAA10RVh0VGl0
+        bGUAV2l6YXJkO8klNwYAAAOASURBVDhPTdR9TNRlAMDxZ71tBgeKhCZrRZFrLaebDe3N/siKzKIMEV1O
+        G2srcxg0rehFa8sAC19axfI1EiWlGMglh4EcdCIBd3jCCQeoGAj3k+Pe73evv2/73fVHz/bd89fzebZn
+        z/MIQKgJIW6vahhsq9YOc1xrjddo5ZczQ7Gq1BrUBvm5fpDDp83tQoi7hPXTe2IJIe6sbrRA1AdhJ4Qk
+        oqFJlLAbJRpCUUBRlFhRReHI71fUXWcJhjPvuPXXXE1PzdIM/QUjBK4RdBjxjJ5k6PtsZIeZgNeG3+/G
+        L4fxyREiEYWfTg2oQIJQF4/snlc78m36b8NtZYSlOiab3uHS54u5uCUN/6QW2WnB75nA53PjkSOEIlF+
+        rDHHAbdxcepI+b11U7pSrBUrMRWlMXKogIjXhn5TEr6xwwRuteN3WPC6bbh8MsFwlO+O96lAovD+/fz8
+        8aqFO4f3ZaNEvITd/6AEJRR5nNaNs3Ff2Yl/ohb/dCce51VcHieBUJS9x4wqoBEM5KW7O5950/R+ajji
+        tBD1DhJ1mwldLUOqe5T2rfdh6/oYz4QWl70fp2saORil/GCPCiQJT/fKR4YPZJwYPbiWyNQpwtfLCfW9
+        QqB7GYHuLKT6Rfz5VirWhiIcUi92h4RXjrC7sksFksW1Ew/lmranBeWu5YRMT8UzxufrVUs4m6ehZWsm
+        l6vfxW4zMj0j4fGH+eKHzjjQvS3FaChIjh1Y68YkHLoswuZnGateSnublh1bVmHprEAaa2ZaGsI2M4PL
+        F+KzAxdUYLYYbXowfbJ92ZNW3YrN/YZ9dBRmMHNuOU3rk2OLj9Y2k5u/nr7ec9ycvMGU3YvDG6KkokMF
+        5gj9piTB4OYkw8lVSwwdOiTTfloK5tH83kLMhkrWrMtn76HT5ORuoKv3EmNTbuyuIB+W61UgRbRs0Ahd
+        bqIo2/74gv1HdMjOy/TX78JUVcTNsU56e/SsXpPPrj2VvJSzDkP3AFN2HyV7YsBcoVubKM6+nqC+BU3J
+        N+cJBJw4HeM47TdwuWxMz9gxmi1k5+RR/EkpL7z8Bl1GC782xq5yivjjtQRxZvXdKjCr8Eut/oPS8xSX
+        tlL8dSvbvmplR/l5arQDHK1pY8Vzr/J24UdkPf0ix2r0F2M38X/jNiGEKiXHDideyn+lCiHma5LnPHF/
+        5mOjDzy8SN19gfoF/Av1QZY42DMgNAAAAABJRU5ErkJggg==
 </value>
   </data>
   <data name="addInvoiceWizard.ImageOptions.LargeImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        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
+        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
 </value>
   </data>
   <metadata name="popupMenuPrinters.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>205, 17</value>
   </metadata>
-  <data name="BBI_ReportPrintFast.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_ReportPrintFast.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAADADAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -679,9 +679,9 @@
         MjYsMjIgIiBjbGFzcz0iWWVsbG93IiAvPg0KPC9zdmc+Cw==
 </value>
   </data>
-  <data name="btn_info.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="btn_info.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAABsDAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -700,9 +700,9 @@
         PC9nPg0KPC9zdmc+Cw==
 </value>
   </data>
-  <data name="BBI_picture.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_picture.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAANECAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -719,9 +719,9 @@
         MiwyNCAxOCwyMCAyMCwxOCAyNiwyNCAgIiBjbGFzcz0iR3JlZW4iIC8+DQogIDwvZz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="barButtonItem2.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="barButtonItem2.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAHMDAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -741,9 +741,9 @@
         LTEuOS0wLjVIMjEuNnoiIGNsYXNzPSJCbGFjayIgLz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="BBI_InvoiceExpenses.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_InvoiceExpenses.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAIMFAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -772,9 +772,9 @@
         PSJZZWxsb3ciIC8+DQogIDwvZz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="BSI_Reports.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BSI_Reports.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAHIEAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -798,9 +798,9 @@
         MTJ2MkgxMFYxNnoiIGNsYXNzPSJCbGFjayIgLz4NCiAgICA8L2c+DQogIDwvZz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="BBI_InstallmentGuarantorAdd.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_InstallmentGuarantorAdd.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAJkEAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -825,9 +825,9 @@
         IiBjbGFzcz0iR3JlZW4iIC8+DQogIDwvZz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="BBI_InvoiceDiscount.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_InvoiceDiscount.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAJwEAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -852,9 +852,9 @@
         LDI1LjQsMTYuMXoiIGNsYXNzPSJCbGFjayIgLz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="BBI_Salesman.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_Salesman.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAF0FAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iLTQgLTIg
@@ -882,9 +882,9 @@
         YXNzPSJSZWQiIC8+DQogICAgICA8L2c+DQogICAgPC9nPg0KICA8L2c+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="BBI_SumSameProducts.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_SumSameProducts.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAN4CAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -902,9 +902,9 @@
         IC8+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="BBI_CountingStock.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_CountingStock.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAMgCAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -921,9 +921,9 @@
         NFYyMHogTTI0LDIwaC00djRoNFYyMHoiIGNsYXNzPSJCbGFjayIgLz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="BBI_LoyaltyCardInput.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_LoyaltyCardInput.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAANcEAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -949,9 +949,9 @@
         Ljh6IiBjbGFzcz0iQmx1ZSIgLz4NCiAgPC9nPg0KPC9zdmc+Cw==
 </value>
   </data>
-  <data name="bBI_CampaignApply.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_CampaignApply.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAAsDAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iLTIgLTIg
@@ -969,9 +969,9 @@
         IGZpbGw9IiNEMTFDMUMiIGNsYXNzPSJSZWQiIC8+DQogICAgPC9nPg0KICA8L2c+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="bBI_CampaignLog.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_CampaignLog.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAMgHAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iLTIgLTIg
@@ -1010,9 +1010,9 @@
         Pg0KPC9zdmc+Cw==
 </value>
   </data>
-  <data name="BBI_PromoCodeCampaign.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BBI_PromoCodeCampaign.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAI8CAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -1028,9 +1028,9 @@
         IE0xMiwyMGg4djJoLThWMjB6IiBjbGFzcz0iQmxhY2siIC8+DQogIDwvZz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="bBI_CampaignDelete.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="bBI_CampaignDelete.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAAUIAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iMCAwIDMy
@@ -1070,9 +1070,9 @@
         Zz4NCjwvc3ZnPgs=
 </value>
   </data>
-  <data name="BSI_RelatedInvoices.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="BSI_RelatedInvoices.ImageOptions.SvgImage" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAABkDAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -1097,9 +1097,9 @@
   <metadata name="svgImageCollection1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>1223, 17</value>
   </metadata>
-  <data name="svgImageCollection1.DeleteInvoiceIS" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="svgImageCollection1.DeleteInvoiceIS" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAACINAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iLTIgLTIg
@@ -1160,9 +1160,9 @@
         OHoiIGZpbGw9IiNEMTFDMUMiIGNsYXNzPSJSZWQiIC8+DQogICAgPC9nPg0KICA8L2c+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="svgImageCollection1.DeletePayment" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="svgImageCollection1.DeletePayment" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAHkLAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iLTIgLTIg
@@ -1216,9 +1216,9 @@
         aWxsPSIjRDExQzFDIiBjbGFzcz0iUmVkIiAvPg0KICAgIDwvZz4NCiAgPC9nPg0KPC9zdmc+Cw==
 </value>
   </data>
-  <data name="svgImageCollection1.DeleteExpenses" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="svgImageCollection1.DeleteExpenses" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAANUIAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iLTIgLTIu
@@ -1261,9 +1261,9 @@
         YXNzPSJSZWQiIC8+DQogICAgPC9nPg0KICA8L2c+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="svgImageCollection1.DeleteInvoice" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="svgImageCollection1.DeleteInvoice" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAK8FAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgdmlld0JveD0iLTYgLTQg
@@ -1293,9 +1293,9 @@
         PC9nPg0KPC9zdmc+Cw==
 </value>
   </data>
-  <data name="svgImageCollection1.whatsapp_unsend" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="svgImageCollection1.whatsapp_unsend" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAN0GAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgeD0iMHB4IiB5PSIwcHgi
@@ -1330,9 +1330,9 @@
         ICA8L2c+DQo8L3N2Zz4L
 </value>
   </data>
-  <data name="svgImageCollection1.whatsapp_sent" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v24.2" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="svgImageCollection1.whatsapp_sent" type="DevExpress.Utils.Svg.SvgImage, DevExpress.Data.v26.1" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
-        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI0LjIsIFZlcnNpb249MjQuMi43
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFlEZXZFeHByZXNzLkRhdGEudjI2LjEsIFZlcnNpb249MjYuMS43
         LjAsIEN1bHR1cmU9bmV1dHJhbCwgUHVibGljS2V5VG9rZW49Yjg4ZDE3NTRkNzAwZTQ5YQUBAAAAHURl
         dkV4cHJlc3MuVXRpbHMuU3ZnLlN2Z0ltYWdlAQAAAAREYXRhBwICAAAACQMAAAAPAwAAAIYIAAAC77u/
         PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4NCjxzdmcgd2lkdGg9IjQwcHgiIGhl
