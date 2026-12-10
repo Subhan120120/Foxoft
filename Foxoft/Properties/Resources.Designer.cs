@@ -10353,6 +10353,15 @@ namespace Foxoft.Properties {
                 return ResourceManager.GetString("Form_CurrAcc_Question_AddToGoogleContacts", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up the confirmation to save an account before creating an employment contract.
+        /// </summary>
+        public static string Form_CurrAcc_ConfirmSaveForContract {
+            get {
+                return ResourceManager.GetString("Form_CurrAcc_ConfirmSaveForContract", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Edit Contact Detail.
@@ -21485,6 +21494,18 @@ namespace Foxoft.Properties {
         public static string Form_SalesBonusPlanEdit_ProductsGroup {
             get {
                 return ResourceManager.GetString("Form_SalesBonusPlanEdit_ProductsGroup", resourceCulture);
+            }
+        }
+
+        public static string Form_SalesBonusPlanEdit_AssignmentChanged {
+            get {
+                return ResourceManager.GetString("Form_SalesBonusPlanEdit_AssignmentChanged", resourceCulture);
+            }
+        }
+
+        public static string Form_SalesBonusPlanEdit_SalesPersonsGroup {
+            get {
+                return ResourceManager.GetString("Form_SalesBonusPlanEdit_SalesPersonsGroup", resourceCulture);
             }
         }
 

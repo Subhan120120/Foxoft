@@ -2235,6 +2235,9 @@
   <data name="Form_CurrAcc_Bar_SetPassword" xml:space="preserve">
     <value>Şifrə Təyini</value>
   </data>
+  <data name="Form_CurrAcc_ConfirmSaveForContract" xml:space="preserve">
+    <value>Yeni əmək müqaviləsi açmaq üçün əvvəlcə cari hesab yadda saxlanmalıdır. Hesabı yadda saxlayıb davam etmək istəyirsiniz?</value>
+  </data>
   <data name="Form_CurrAcc_Message_SaveFirst" xml:space="preserve">
     <value>Şifrə təyin etməzdən əvvəl cari hesabı yadda saxlayın.</value>
   </data>
@@ -7469,6 +7472,12 @@ Google hesabı: {1}</value>
   </data>
   <data name="Form_SalesBonusPlanEdit_ProductsGroup" xml:space="preserve">
     <value>Məhsul Filtri (boş = bütün məhsullar)</value>
+  </data>
+  <data name="Form_SalesBonusPlanEdit_AssignmentChanged" xml:space="preserve">
+    <value>{0} üçün təyinat dəyişib. Son versiyanı redaktə etmək üçün planı yenidən açın.</value>
+  </data>
+  <data name="Form_SalesBonusPlanEdit_SalesPersonsGroup" xml:space="preserve">
+    <value>Satıcılar (boş = bütün satıcılar)</value>
   </data>
   <data name="Form_SalesBonusPlanEdit_CategoriesGroup" xml:space="preserve">
     <value>Kateqoriya Filtri (boş = bütün kateqoriyalar)</value>

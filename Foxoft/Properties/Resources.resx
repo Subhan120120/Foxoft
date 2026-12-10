@@ -2235,6 +2235,9 @@
   <data name="Form_CurrAcc_Bar_SetPassword" xml:space="preserve">
     <value>Set Password</value>
   </data>
+  <data name="Form_CurrAcc_ConfirmSaveForContract" xml:space="preserve">
+    <value>The account must be saved before creating an employment contract. Save the account and continue?</value>
+  </data>
   <data name="Form_CurrAcc_Message_SaveFirst" xml:space="preserve">
     <value>Please save the current account first before setting a password.</value>
   </data>
@@ -7469,6 +7472,12 @@ Google account: {1}</value>
   </data>
   <data name="Form_SalesBonusPlanEdit_ProductsGroup" xml:space="preserve">
     <value>Product Filter (empty = all products)</value>
+  </data>
+  <data name="Form_SalesBonusPlanEdit_AssignmentChanged" xml:space="preserve">
+    <value>The assignment for {0} has changed. Reopen the plan to edit the latest version.</value>
+  </data>
+  <data name="Form_SalesBonusPlanEdit_SalesPersonsGroup" xml:space="preserve">
+    <value>Salespersons (empty = all salespersons)</value>
   </data>
   <data name="Form_SalesBonusPlanEdit_CategoriesGroup" xml:space="preserve">
     <value>Category Filter (empty = all categories)</value>

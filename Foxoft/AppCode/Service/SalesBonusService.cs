@@ -287,7 +287,7 @@ namespace Foxoft.AppCode.Service
             public readonly List<SalesBonusPreviewItem> PreviewItems = new();
 
             private readonly Dictionary<Guid, PlanContext> _plans = new();
-            private readonly Dictionary<string, List<(PlanContext Plan, TrSalesBonusAssignment Assignment)>> _assignments = new();
+            private readonly Dictionary<(string Seller, DateTime Date), List<Guid>> _sellerPlans = new();
             private readonly Dictionary<string, Dictionary<Guid, decimal>> _fifoByCustomer = new();
             private readonly HashSet<Guid> _visitedInvoices = new();
             private readonly HashSet<string> _doneKeys = new();
@@ -305,6 +305,8 @@ namespace Foxoft.AppCode.Service
             {
                 // Retry strategy eyni seansı təkrar icra edə bilər: yarımçıq qalan Added entity-lər təmizlənir.
                 Db.ChangeTracker.Clear();
+                _plans.Clear();
+                _sellerPlans.Clear();
                 Created.Clear();
                 Messages.Clear();
                 PreviewItems.Clear();
@@ -353,9 +355,7 @@ namespace Foxoft.AppCode.Service
 
                 foreach (string sp in salesPersons)
                 {
-                    List<(PlanContext Plan, TrSalesBonusAssignment Assignment)> active = GetActiveAssignments(sp, data.Header.DocumentDate);
-
-                    HashSet<Guid> planIds = active.Select(a => a.Plan.Plan.SalesBonusPlanId)
+                    HashSet<Guid> planIds = GetSellerPlanIds(sp, data.Header.DocumentDate)
                         .Concat(existing.Where(e => string.Equals(e.SalesPersonCode, sp, StringComparison.OrdinalIgnoreCase)).Select(e => e.SalesBonusPlanId))
                         .ToHashSet();
 
@@ -365,34 +365,31 @@ namespace Foxoft.AppCode.Service
                             continue;
 
                         PlanContext ctx = GetPlan(planId);
-                        TrSalesBonusAssignment? assignment = active.FirstOrDefault(a => a.Plan.Plan.SalesBonusPlanId == planId).Assignment;
-
                         if (ctx.Plan.TriggerType == BonusTriggerType.Manual && !Event.IsManual)
                             continue;
 
-                        if (assignment != null && !ctx.AppliesToProcess(data.Header.ProcessCode))
-                            assignment = null;
-
-                        SyncInvoiceForPlan(ctx, assignment, sp, data, confirmed, excludeInvoiceId);
+                        SyncInvoiceForPlan(ctx, sp, data, confirmed, excludeInvoiceId);
                     }
                 }
             }
 
-            private void SyncInvoiceForPlan(PlanContext ctx, TrSalesBonusAssignment? assignment, string sp, InvoiceData data, bool confirmed, Guid? excludeInvoiceId)
+            private void SyncInvoiceForPlan(PlanContext ctx, string sp, InvoiceData data, bool confirmed, Guid? excludeInvoiceId)
             {
+                var header = data.Header!;
+                (int year, int no) = PeriodOf(header.DocumentDate, ctx.Plan.PeriodType);
+                bool appliesToProcess = ctx.AppliesToProcess(header.ProcessCode);
+                var assignment = appliesToProcess ? ctx.FindAssignment(sp, header.DocumentDate, header.DocumentDate) : null;
                 if (IsPeriodScoped(ctx.Plan.CalcMethod))
                 {
-                    (int year, int no) = PeriodOf(data.Header!.DocumentDate, ctx.Plan.PeriodType);
-                    SyncPeriodKey(ctx, assignment, sp, year, no, data.Header, excludeInvoiceId);
+                    SyncPeriodKey(ctx, assignment, sp, year, no, header, excludeInvoiceId);
                     return;
                 }
 
-                CalcResult calc = confirmed && assignment != null
+                CalcResult calc = confirmed && appliesToProcess && ctx.CoversSeller(assignment)
                     ? ComputeInvoiceExpected(ctx, data, sp)
                     : CalcResult.Zero(confirmed ? "not assigned" : "not confirmed");
 
-                (int py, int pn) = PeriodOf(data.Header!.DocumentDate, ctx.Plan.PeriodType);
-                PostDelta(ctx, assignment, sp, isPeriodScope: false, calc, py, pn, data.Header);
+                PostDelta(ctx, assignment, sp, isPeriodScope: false, calc, year, no, header);
             }
 
             /// <summary>Faktura səviyyəli metodlar (satış %, mənfəət %, say, yığım %) üçün gözlənilən bonus.</summary>
@@ -479,9 +476,8 @@ namespace Foxoft.AppCode.Service
                 if (!_doneKeys.Add(key))
                     return;
 
-                PeriodAggregate agg = AggregatePeriodBase(ctx, sp, year, no, excludeInvoiceId);
-                CalcResult calc = assignment != null
-                    ? ComputePeriodExpected(ctx, assignment, agg, year, no)
+                CalcResult calc = ctx.CoversSeller(assignment)
+                    ? ComputePeriodExpected(ctx, assignment, AggregatePeriodBase(ctx, sp, year, no, excludeInvoiceId), year, no)
                     : CalcResult.Zero("not assigned");
 
                 PostDelta(ctx, assignment, sp, isPeriodScope: true, calc, year, no, trigger);
@@ -552,7 +548,7 @@ namespace Foxoft.AppCode.Service
                 return new PeriodAggregate(Round2(baseSum), count, traces);
             }
 
-            private CalcResult ComputePeriodExpected(PlanContext ctx, TrSalesBonusAssignment assignment, PeriodAggregate agg, int year, int no)
+            private CalcResult ComputePeriodExpected(PlanContext ctx, TrSalesBonusAssignment? assignment, PeriodAggregate agg, int year, int no)
             {
                 DcSalesBonusPlan plan = ctx.Plan;
                 decimal baseSum = agg.Base;
@@ -575,7 +571,7 @@ namespace Foxoft.AppCode.Service
                             amount = CalcTiered(baseSum, ctx.Tiers, plan.TierMode, tierTrace);
                             break;
                         case BonusCalcMethod.SalesTargetAchievement:
-                            target = assignment.TargetAmount ?? plan.TargetAmount;
+                            target = assignment?.TargetAmount ?? plan.TargetAmount;
                             amount = CalcTarget(baseSum, target, plan.TargetMinAchievementPercent, plan.Rate, plan.FixedAmount, ctx.Tiers, out achievement, tierTrace);
                             break;
                         case BonusCalcMethod.FixedAmount:
@@ -707,64 +703,72 @@ namespace Foxoft.AppCode.Service
 
                 Event = new SyncEvent(eventDate, Resources.SalesBonus_Note_Manual, Actor, IsManual: true);
 
-                IQueryable<TrSalesBonusAssignment> q = Db.TrSalesBonusAssignments.AsNoTracking()
-                    .Include(a => a.DcSalesBonusPlan)
-                    .Where(a => a.IsActive && a.DcSalesBonusPlan.IsActive
-                             && a.StartDate <= end && (a.EndDate == null || a.EndDate >= start));
-
-                if (!string.IsNullOrWhiteSpace(salesPersonCode))
-                    q = q.Where(a => a.SalesPersonCode == salesPersonCode);
+                var plans = Db.DcSalesBonusPlans.Where(p => p.IsActive);
                 if (planId.HasValue)
-                    q = q.Where(a => a.SalesBonusPlanId == planId.Value);
+                    plans = plans.Where(p => p.SalesBonusPlanId == planId.Value);
                 if (!includeAutomaticPlans)
-                    q = q.Where(a => a.DcSalesBonusPlan.TriggerType == BonusTriggerType.Manual);
+                    plans = plans.Where(p => p.TriggerType == BonusTriggerType.Manual);
 
-                List<TrSalesBonusAssignment> assignments = q.ToList();
+                foreach (Guid id in plans.Select(p => p.SalesBonusPlanId).ToList())
+                    RunManualPlan(GetPlan(id), start, end, salesPersonCode);
+            }
 
-                foreach (var group in assignments.GroupBy(a => new { a.SalesBonusPlanId, Sp = a.SalesPersonCode.ToUpperInvariant() }))
+            private void RunManualPlan(PlanContext ctx, DateTime start, DateTime end, string? salesPersonCode)
+            {
+                bool periodScoped = IsPeriodScoped(ctx.Plan.CalcMethod);
+                (int year, int no) = PeriodOf(start, ctx.Plan.PeriodType);
+                if (periodScoped && ctx.AllSalesPersons)
+                    (start, end) = PeriodRange(year, no, ctx.Plan.PeriodType);
+
+                Guid planId = ctx.Plan.SalesBonusPlanId;
+                var sales = Db.TrInvoiceLines.Where(l => l.SalesPersonCode != null && l.SalesPersonCode != ""
+                    && SalesProcessCodes.Contains(l.TrInvoiceHeader.ProcessCode)
+                    && l.TrInvoiceHeader.DocumentDate >= start && l.TrInvoiceHeader.DocumentDate <= end
+                    && (!l.TrInvoiceHeader.IsReturn || l.TrInvoiceHeader.RelatedInvoiceId == null));
+                var posted = Db.TrSalesBonusTxns.Where(t => t.SalesBonusPlanId == planId && t.TxnType != BonusTxnType.Adjust);
+                var assignedSellers = Db.TrSalesBonusAssignments.Where(a => a.SalesBonusPlanId == planId && a.IsActive
+                    && a.StartDate <= end && (a.EndDate == null || a.EndDate >= start)).Select(a => a.SalesPersonCode);
+                if (!string.IsNullOrWhiteSpace(salesPersonCode))
                 {
-                    PlanContext ctx = GetPlan(group.Key.SalesBonusPlanId);
-                    string sp = group.First().SalesPersonCode;
+                    sales = sales.Where(l => l.SalesPersonCode == salesPersonCode);
+                    assignedSellers = assignedSellers.Where(sp => sp == salesPersonCode);
+                    posted = posted.Where(t => t.SalesPersonCode == salesPersonCode);
+                }
 
-                    if (IsPeriodScoped(ctx.Plan.CalcMethod))
+                if (periodScoped)
+                {
+                    var sellers = ctx.AllSalesPersons ? sales.Select(l => l.SalesPersonCode!) : assignedSellers;
+                    var postedSellers = posted.Where(t => t.PeriodYear == year && t.PeriodNo == no).Select(t => t.SalesPersonCode);
+                    foreach (string sp in sellers.Union(postedSellers).ToList())
                     {
-                        (int py, int pn) = PeriodOf(start, ctx.Plan.PeriodType);
-                        (DateTime ps, DateTime pe) = PeriodRange(py, pn, ctx.Plan.PeriodType);
-                        TrSalesBonusAssignment? assignment = group
-                            .Where(a => a.StartDate <= pe && (a.EndDate == null || a.EndDate >= ps))
-                            .OrderByDescending(a => a.StartDate)
-                            .FirstOrDefault();
+                        var assignment = ctx.FindAssignment(sp, start, end);
+                        if (assignment == null && !ctx.AllSalesPersons)
+                        {
+                            // Eyni rübün və ya ilin başqa ayında qüvvədə olan təyinatın bonusunu geri alma.
+                            var (periodStart, periodEnd) = PeriodRange(year, no, ctx.Plan.PeriodType);
+                            if (ctx.FindAssignment(sp, periodStart, periodEnd) != null)
+                                continue;
+                        }
+                        SyncPeriodKey(ctx, assignment, sp, year, no, null, null);
+                    }
+                    return;
+                }
 
-                        SyncPeriodKey(ctx, assignment, sp, py, pn, null, null);
+                if (!ctx.AllSalesPersons)
+                    sales = sales.Where(l => assignedSellers.Contains(l.SalesPersonCode!));
+                var invoiceSellers = sales.Select(l => new { l.InvoiceHeaderId, SalesPersonCode = l.SalesPersonCode! })
+                    .Union(posted.Where(t => t.TrInvoiceHeader != null && t.TrInvoiceHeader.DocumentDate >= start && t.TrInvoiceHeader.DocumentDate <= end)
+                        .Select(t => new { InvoiceHeaderId = t.InvoiceHeaderId!.Value, t.SalesPersonCode }))
+                    .ToList();
+
+                foreach (var group in invoiceSellers.GroupBy(x => x.InvoiceHeaderId))
+                {
+                    InvoiceData data = LoadInvoiceData(group.Key, null);
+                    if (data.Header == null)
                         continue;
-                    }
-
-                    string[] processes = SalesProcessCodes;
-                    List<Guid> invoiceIds = Db.TrInvoiceHeaders.AsNoTracking()
-                        .Where(h => processes.Contains(h.ProcessCode)
-                                 && h.DocumentDate >= start && h.DocumentDate <= end
-                                 && (!h.IsReturn || h.RelatedInvoiceId == null)
-                                 && h.TrInvoiceLines.Any(l => l.SalesPersonCode == sp))
-                        .Select(h => h.InvoiceHeaderId)
-                        .ToList();
-
-                    foreach (Guid invoiceId in invoiceIds)
-                    {
-                        InvoiceData data = LoadInvoiceData(invoiceId, null);
-                        if (data.Header == null)
-                            continue;
-
-                        TrSalesBonusAssignment? assignment = group
-                            .Where(a => a.StartDate <= data.Header.DocumentDate && (a.EndDate == null || a.EndDate >= data.Header.DocumentDate))
-                            .OrderByDescending(a => a.StartDate)
-                            .FirstOrDefault();
-
-                        if (assignment != null && !ctx.AppliesToProcess(data.Header.ProcessCode))
-                            assignment = null;
-
-                        bool confirmed = data.Header.IsCompleted && !data.Header.IsSuspended;
-                        SyncInvoiceForPlan(ctx, assignment, sp, data, confirmed, null);
-                    }
+                    bool confirmed = data.Header.IsCompleted && !data.Header.IsSuspended;
+                    foreach (var seller in group)
+                        SyncInvoiceForPlan(ctx, seller.SalesPersonCode, data, confirmed, null);
                 }
             }
 
@@ -772,22 +776,16 @@ namespace Foxoft.AppCode.Service
 
             public void SyncCustomerInvoices(string currAccCode, bool force = false)
             {
-                DateTime? minStart = Db.TrSalesBonusAssignments.AsNoTracking()
-                    .Where(a => a.IsActive && a.DcSalesBonusPlan.IsActive && a.DcSalesBonusPlan.TriggerType == BonusTriggerType.OnCustomerPayment)
-                    .Min(a => (DateTime?)a.StartDate);
-
-                if (minStart == null)
-                    return;
-
                 // Fakturaya bağlı olmayan ödəniş yoxdursa yalnız bağlı faktura təsirlənir (artıq sinxronlaşdırılıb).
                 if (!force && GetUnlinkedPaidLoc(currAccCode) == 0m)
                     return;
 
                 string[] processes = SalesProcessCodes;
+                var paymentPlans = Db.DcSalesBonusPlans.Where(p => p.IsActive && p.TriggerType == BonusTriggerType.OnCustomerPayment);
                 List<Guid> ids = Db.TrInvoiceHeaders.AsNoTracking()
                     .Where(h => h.CurrAccCode == currAccCode && !h.IsReturn && h.IsCompleted
                              && processes.Contains(h.ProcessCode)
-                             && h.DocumentDate >= minStart.Value
+                             && paymentPlans.Any(p => !p.Assignments.Any() || p.Assignments.Any(a => a.IsActive && a.StartDate <= h.DocumentDate))
                              && h.TrInvoiceLines.Any(l => l.SalesPersonCode != null && l.SalesPersonCode != ""))
                     .Select(h => h.InvoiceHeaderId)
                     .ToList();
@@ -970,26 +968,19 @@ namespace Foxoft.AppCode.Service
                 };
             }
 
-            private List<(PlanContext Plan, TrSalesBonusAssignment Assignment)> GetActiveAssignments(string sp, DateTime date)
+            private List<Guid> GetSellerPlanIds(string sp, DateTime date)
             {
-                string key = $"{sp.ToUpperInvariant()}|{date:yyyyMMdd}";
-                if (_assignments.TryGetValue(key, out var cached))
+                var key = (sp.ToUpperInvariant(), date.Date);
+                if (_sellerPlans.TryGetValue(key, out var cached))
                     return cached;
 
-                DateTime d = date.Date;
-                List<TrSalesBonusAssignment> rows = Db.TrSalesBonusAssignments.AsNoTracking()
-                    .Include(a => a.DcSalesBonusPlan)
-                    .Where(a => a.SalesPersonCode == sp && a.IsActive && a.DcSalesBonusPlan.IsActive
-                             && a.StartDate <= d && (a.EndDate == null || a.EndDate >= d))
+                var result = Db.DcSalesBonusPlans
+                    .Where(p => p.IsActive && (!p.Assignments.Any() || p.Assignments.Any(a => a.IsActive && a.SalesPersonCode == sp
+                        && a.StartDate <= date.Date && (a.EndDate == null || a.EndDate >= date.Date))))
+                    .Select(p => p.SalesBonusPlanId)
                     .ToList();
 
-                List<(PlanContext, TrSalesBonusAssignment)> result = rows
-                    .GroupBy(a => a.SalesBonusPlanId)
-                    .Select(g => g.OrderByDescending(a => a.StartDate).First())
-                    .Select(a => (GetPlan(a.SalesBonusPlanId), a))
-                    .ToList();
-
-                _assignments[key] = result;
+                _sellerPlans[key] = result;
                 return result;
             }
 
@@ -999,6 +990,8 @@ namespace Foxoft.AppCode.Service
                     return ctx;
 
                 DcSalesBonusPlan plan = Db.DcSalesBonusPlans.AsNoTracking()
+                    .AsSplitQuery()
+                    .Include(p => p.Assignments)
                     .Include(p => p.Tiers)
                     .Include(p => p.Products)
                     .Include(p => p.Categories)
@@ -1071,10 +1064,14 @@ namespace Foxoft.AppCode.Service
             private readonly HashSet<string> _processCodes;
             private readonly Dictionary<string, decimal?> _productRates;
             private readonly Dictionary<string, decimal?> _categoryRates;
+            private readonly ILookup<string, TrSalesBonusAssignment> _assignmentsBySeller;
 
             public PlanContext(DcSalesBonusPlan plan, Dictionary<string, string?> hierarchyParents)
             {
                 Plan = plan;
+                _assignmentsBySeller = plan.Assignments.Where(a => a.IsActive)
+                    .OrderByDescending(a => a.StartDate)
+                    .ToLookup(a => a.SalesPersonCode, StringComparer.OrdinalIgnoreCase);
                 Tiers = plan.Tiers.OrderBy(t => t.FromValue).Select(t => new TierDef(t.FromValue, t.ToValue, t.Rate, t.FixedAmount)).ToList();
 
                 _processCodes = (plan.ProcessCodes ?? string.Empty)
@@ -1110,6 +1107,13 @@ namespace Foxoft.AppCode.Service
             }
 
             public bool HasFilter => _productRates.Count > 0 || _categoryRates.Count > 0;
+
+            public bool AllSalesPersons => Plan.Assignments.Count == 0;
+
+            public TrSalesBonusAssignment? FindAssignment(string sp, DateTime start, DateTime end) =>
+                _assignmentsBySeller[sp].FirstOrDefault(a => a.StartDate <= end.Date && (a.EndDate == null || a.EndDate >= start.Date));
+
+            public bool CoversSeller(TrSalesBonusAssignment? assignment) => Plan.IsActive && (AllSalesPersons || assignment != null);
 
             public bool AppliesToProcess(string processCode) => _processCodes.Count == 0 || _processCodes.Contains(processCode.ToUpperInvariant());
 

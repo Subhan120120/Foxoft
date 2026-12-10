@@ -13,6 +13,20 @@ namespace Foxoft
 {
     public partial class FormSalesBonusPlanEdit : XtraForm
     {
+        private sealed class SalesPersonRow
+        {
+            public TrSalesBonusAssignment? Original { get; init; }
+            public string SalesPersonCode { get; init; } = string.Empty;
+            public string SalesPerson { get; init; } = string.Empty;
+            public bool Selected { get; set; }
+            public DateTime StartDate { get; set; }
+            public DateTime? EndDate { get; set; }
+            public decimal? TargetAmount { get; set; }
+
+            public bool Changed => Original == null ? Selected :
+                !Selected || StartDate != Original.StartDate || EndDate != Original.EndDate || TargetAmount != Original.TargetAmount;
+        }
+
         private sealed class ProductRow
         {
             public string ProductCode { get; set; } = string.Empty;
@@ -34,6 +48,7 @@ namespace Foxoft
         private readonly BindingList<DcSalesBonusPlanTier> tiers = new();
         private readonly BindingList<ProductRow> products = new();
         private readonly BindingList<CategoryRow> categories = new();
+        private readonly List<SalesPersonRow> salesPersons = new();
 
         public FormSalesBonusPlanEdit(Guid? planId)
         {
@@ -76,6 +91,8 @@ namespace Foxoft
             else
             {
                 entity = db.DcSalesBonusPlans.AsNoTracking()
+                    .AsSplitQuery()
+                    .Include(x => x.Assignments)
                     .Include(x => x.Tiers)
                     .Include(x => x.Products).ThenInclude(x => x.DcProduct)
                     .Include(x => x.Categories).ThenInclude(x => x.DcHierarchy)
@@ -93,6 +110,7 @@ namespace Foxoft
                     categories.Add(new CategoryRow { HierarchyCode = c.HierarchyCode, HierarchyDesc = c.DcHierarchy?.HierarchyDesc ?? string.Empty, RateOverride = c.RateOverride });
             }
 
+            LoadSalesPersons(db);
             txtPlanName.Text = entity.PlanName;
             txtDescription.Text = entity.Description;
             lkpCalcMethod.EditValue = (byte)entity.CalcMethod;
@@ -116,6 +134,102 @@ namespace Foxoft
             viewCategories.BestFitColumns();
 
             ApplyMethodState();
+        }
+
+        private void LoadSalesPersons(subContext db)
+        {
+            var assignments = entity.Assignments.OrderBy(a => a.StartDate).ToLookup(a => a.SalesPersonCode, StringComparer.OrdinalIgnoreCase);
+            var assignedCodes = assignments.Select(g => g.Key).ToArray();
+            var personnel = db.DcCurrAccs
+                .Where(p => (p.CurrAccTypeCode == CurrAccType.Personnel && !p.IsDisabled) || assignedCodes.Contains(p.CurrAccCode))
+                .OrderBy(p => p.FirstName).ThenBy(p => p.LastName).ThenBy(p => p.CurrAccCode)
+                .Select(p => new { p.CurrAccCode, p.FirstName, p.LastName, p.CurrAccDesc })
+                .ToList();
+
+            DateTime today = DateTime.Today;
+            DateTime defaultStart = new(today.Year, today.Month, 1);
+            foreach (var person in personnel)
+            {
+                string name = $"{person.FirstName} {person.LastName}".Trim();
+                string label = $"{person.CurrAccCode}  {(name.Length > 0 ? name : person.CurrAccDesc)}".TrimEnd();
+                foreach (var assignment in assignments[person.CurrAccCode].DefaultIfEmpty())
+                {
+                    salesPersons.Add(new SalesPersonRow
+                    {
+                        Original = assignment,
+                        SalesPersonCode = person.CurrAccCode,
+                        SalesPerson = label,
+                        Selected = assignment != null,
+                        StartDate = assignment?.StartDate ?? defaultStart,
+                        EndDate = assignment?.EndDate,
+                        TargetAmount = assignment?.TargetAmount
+                    });
+                }
+            }
+            gridSalesPersons.DataSource = salesPersons;
+        }
+
+        private void ViewSalesPersons_ShowingEditor(object sender, CancelEventArgs e)
+        {
+            e.Cancel = viewSalesPersons.FocusedColumn.FieldName != nameof(SalesPersonRow.Selected)
+                && viewSalesPersons.GetFocusedRow() is SalesPersonRow { Selected: false };
+        }
+
+        private string? SaveSalesPersons(subContext db, DcSalesBonusPlan target)
+        {
+            var byId = target.Assignments.ToDictionary(a => a.SalesBonusAssignmentId);
+            var changedRanges = new List<TrSalesBonusAssignment>();
+            DateTime now = DateTime.Now;
+            foreach (var row in salesPersons.Where(r => r.Changed))
+            {
+                TrSalesBonusAssignment assignment;
+                if (row.Original is { } original)
+                {
+                    if (!byId.TryGetValue(original.SalesBonusAssignmentId, out var current) || current.LastUpdatedDate != original.LastUpdatedDate)
+                        return string.Format(Properties.Resources.Form_SalesBonusPlanEdit_AssignmentChanged, row.SalesPerson);
+
+                    if (!row.Selected)
+                    {
+                        db.TrSalesBonusAssignments.Remove(current);
+                        byId.Remove(current.SalesBonusAssignmentId);
+                        continue;
+                    }
+                    assignment = current;
+                }
+                else
+                {
+                    assignment = new TrSalesBonusAssignment
+                    {
+                        SalesBonusPlanId = target.SalesBonusPlanId,
+                        SalesPersonCode = row.SalesPersonCode,
+                        CreatedUserName = Authorization.CurrAccCode,
+                        CreatedDate = now
+                    };
+                    target.Assignments.Add(assignment);
+                    byId.Add(assignment.SalesBonusAssignmentId, assignment);
+                }
+
+                if (row.EndDate?.Date < row.StartDate.Date)
+                    return $"{row.SalesPerson} — {Properties.Resources.Validation_EndDateBeforeStartDate}";
+                if (assignment.IsActive && (row.Original == null || assignment.StartDate != row.StartDate.Date || assignment.EndDate != row.EndDate?.Date))
+                    changedRanges.Add(assignment);
+
+                assignment.StartDate = row.StartDate.Date;
+                assignment.EndDate = row.EndDate?.Date;
+                assignment.TargetAmount = row.TargetAmount;
+                assignment.LastUpdatedUserName = Authorization.CurrAccCode;
+                assignment.LastUpdatedDate = now;
+            }
+
+            var activeBySeller = byId.Values.Where(a => a.IsActive).ToLookup(a => a.SalesPersonCode, StringComparer.OrdinalIgnoreCase);
+            foreach (var assignment in changedRanges)
+            {
+                if (activeBySeller[assignment.SalesPersonCode].Any(a => a != assignment
+                    && (assignment.EndDate == null || a.StartDate <= assignment.EndDate)
+                    && (a.EndDate == null || a.EndDate >= assignment.StartDate)))
+                    return $"{assignment.SalesPersonCode} — {Properties.Resources.Form_SalesBonusAssignmentEdit_Overlap}";
+            }
+            return null;
         }
 
         private BonusCalcMethod SelectedMethod =>
@@ -195,6 +309,11 @@ namespace Foxoft
 
         private void Save()
         {
+            if (viewSalesPersons.ActiveEditor != null && !viewSalesPersons.PostEditor())
+                return;
+            viewSalesPersons.CloseEditor();
+            if (!viewSalesPersons.UpdateCurrentRow())
+                return;
             viewTiers.CloseEditor();
             viewTiers.UpdateCurrentRow();
             viewProducts.CloseEditor();
@@ -261,11 +380,14 @@ namespace Foxoft
                     target.Tiers.Clear();
                     target.Products.Clear();
                     target.Categories.Clear();
+                    target.Assignments.Clear();
                     db.DcSalesBonusPlans.Add(target);
                 }
                 else
                 {
                     target = db.DcSalesBonusPlans
+                        .AsSplitQuery()
+                        .Include(x => x.Assignments)
                         .Include(x => x.Tiers)
                         .Include(x => x.Products)
                         .Include(x => x.Categories)
@@ -329,6 +451,12 @@ namespace Foxoft
                     });
                 }
 
+                string? assignmentError = SaveSalesPersons(db, target);
+                if (assignmentError != null)
+                {
+                    XtraMessageBox.Show(this, assignmentError, Properties.Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
                 db.SaveChanges();
                 DialogResult = DialogResult.OK;
             }

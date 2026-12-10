@@ -32,6 +32,8 @@ namespace Foxoft
             this.spinMaxBonusAmount = new DevExpress.XtraEditors.SpinEdit();
             this.txtProcessCodes = new DevExpress.XtraEditors.TextEdit();
             this.chkIsActive = new DevExpress.XtraEditors.CheckEdit();
+            this.gridSalesPersons = new MyGridControl();
+            this.viewSalesPersons = new MyGridView();
             this.lblTierHint = new DevExpress.XtraEditors.LabelControl();
             this.gridTiers = new MyGridControl();
             this.viewTiers = new MyGridView();
@@ -74,6 +76,8 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)(this.spinMaxBonusAmount.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtProcessCodes.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.chkIsActive.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.gridSalesPersons)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.viewSalesPersons)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridTiers)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.viewTiers)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridProducts)).BeginInit();
@@ -322,6 +326,47 @@ namespace Foxoft
 
             var tabbed = root.AddTabbedGroup();
 
+            var tabSalesPersons = tabbed.AddTabPage();
+            tabSalesPersons.Text = Foxoft.Properties.Resources.Form_SalesBonusPlanEdit_SalesPersonsGroup;
+            this.gridSalesPersons.MainView = this.viewSalesPersons;
+            this.gridSalesPersons.ViewCollection.Add(this.viewSalesPersons);
+            this.viewSalesPersons.OptionsView.ShowGroupPanel = false;
+            this.viewSalesPersons.OptionsBehavior.AutoPopulateColumns = false;
+            this.viewSalesPersons.OptionsBehavior.EditorShowMode = DevExpress.Utils.EditorShowMode.MouseDown;
+            this.viewSalesPersons.ShowingEditor += ViewSalesPersons_ShowingEditor;
+
+            var selectedColumn = this.viewSalesPersons.Columns.AddVisible(nameof(SalesPersonRow.Selected), Foxoft.Properties.Resources.Common_Select);
+            selectedColumn.Width = 50;
+            var sellerColumn = this.viewSalesPersons.Columns.AddVisible(nameof(SalesPersonRow.SalesPerson), Foxoft.Properties.Resources.Entity_SalesBonusAssignment_SalesPersonCode);
+            sellerColumn.OptionsColumn.AllowEdit = false;
+            sellerColumn.Width = 230;
+
+            var startEditor = new DevExpress.XtraEditors.Repository.RepositoryItemDateEdit();
+            startEditor.AllowNullInput = DevExpress.Utils.DefaultBoolean.False;
+            var endEditor = new DevExpress.XtraEditors.Repository.RepositoryItemDateEdit();
+            endEditor.AllowNullInput = DevExpress.Utils.DefaultBoolean.True;
+            endEditor.NullText = "";
+            var targetEditor = new DevExpress.XtraEditors.Repository.RepositoryItemSpinEdit();
+            targetEditor.AllowNullInput = DevExpress.Utils.DefaultBoolean.True;
+            targetEditor.NullText = "";
+            targetEditor.MinValue = 0m;
+            targetEditor.MaxValue = 1000000000m;
+            targetEditor.Mask.EditMask = "n2";
+            this.gridSalesPersons.RepositoryItems.AddRange(new DevExpress.XtraEditors.Repository.RepositoryItem[] { startEditor, endEditor, targetEditor });
+
+            var startColumn = this.viewSalesPersons.Columns.AddVisible(nameof(SalesPersonRow.StartDate), Foxoft.Properties.Resources.Entity_SalesBonusAssignment_StartDate);
+            startColumn.ColumnEdit = startEditor;
+            startColumn.Width = 110;
+            var endColumn = this.viewSalesPersons.Columns.AddVisible(nameof(SalesPersonRow.EndDate), Foxoft.Properties.Resources.Entity_SalesBonusAssignment_EndDate);
+            endColumn.ColumnEdit = endEditor;
+            endColumn.Width = 110;
+            var targetColumn = this.viewSalesPersons.Columns.AddVisible(nameof(SalesPersonRow.TargetAmount), Foxoft.Properties.Resources.Entity_SalesBonusAssignment_TargetAmount);
+            targetColumn.ColumnEdit = targetEditor;
+            targetColumn.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            targetColumn.DisplayFormat.FormatString = "n2";
+            targetColumn.Width = 170;
+            tabSalesPersons.AddItem("", this.gridSalesPersons).TextVisible = false;
+
             var tabTiers = tabbed.AddTabPage();
             tabTiers.Text = Foxoft.Properties.Resources.Form_SalesBonusPlanEdit_TiersGroup;
             tabTiers.AddItem("", this.lblTierHint).TextVisible = false;
@@ -378,6 +423,8 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)(this.spinMaxBonusAmount.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtProcessCodes.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.chkIsActive.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.gridSalesPersons)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.viewSalesPersons)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridTiers)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.viewTiers)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridProducts)).EndInit();
@@ -404,6 +451,8 @@ namespace Foxoft
         private DevExpress.XtraEditors.SpinEdit spinMaxBonusAmount;
         private DevExpress.XtraEditors.TextEdit txtProcessCodes;
         private DevExpress.XtraEditors.CheckEdit chkIsActive;
+        private MyGridControl gridSalesPersons;
+        private MyGridView viewSalesPersons;
         private DevExpress.XtraEditors.LabelControl lblTierHint;
         private MyGridControl gridTiers;
         private MyGridView viewTiers;
