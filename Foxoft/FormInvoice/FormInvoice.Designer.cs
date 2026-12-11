@@ -1750,6 +1750,7 @@ namespace Foxoft
             // 
             colCashRegisterCode.Caption = "Cash Register";
             colCashRegisterCode.ColumnEdit = repoBtnEdit_CashRegisterCode;
+            colCashRegisterCode.FieldName = nameof(TrInvoiceLine.CashRegisterCode);
             colCashRegisterCode.Name = "colCashRegisterCode";
             colCashRegisterCode.Visible = true;
             colCashRegisterCode.VisibleIndex = 7;

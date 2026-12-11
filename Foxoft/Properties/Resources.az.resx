@@ -2241,6 +2241,9 @@
   <data name="Form_CurrAcc_Message_SaveFirst" xml:space="preserve">
     <value>Şifrə təyin etməzdən əvvəl cari hesabı yadda saxlayın.</value>
   </data>
+  <data name="Form_CurrAcc_SavePersonnelFirst" xml:space="preserve">
+    <value>Əmək müqavilələri ilə işləmək üçün əvvəlcə cari hesabı personal kimi yadda saxlayın.</value>
+  </data>
   <data name="Form_CurrAcc_OpenFileDialog_Title" xml:space="preserve">
     <value>Foxoft üçün şəkil seçin.</value>
   </data>

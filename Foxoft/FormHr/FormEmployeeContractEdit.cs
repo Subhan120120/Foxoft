@@ -12,13 +12,16 @@ namespace Foxoft
     {
         private readonly subContext db = new();
         private readonly Guid? id;
+        private readonly DcCurrAcc? employee;
         private TrEmployeeContract entity = null!;
         private bool validationRequested;
 
-        public FormEmployeeContractEdit(Guid? contractId)
+        public FormEmployeeContractEdit(Guid? contractId, DcCurrAcc? employee = null)
         {
             InitializeComponent();
             id = contractId;
+            this.employee = employee;
+            btnEmployee.Enabled = employee == null;
             Text = id.HasValue ? Resources.Form_EmployeeContractEdit_Caption_Edit : Resources.Form_EmployeeContractEdit_Caption_New;
             addendaGroup.Enabled = id.HasValue;
             viewAddenda.OptionsView.ShowViewCaption = !id.HasValue;
@@ -28,12 +31,25 @@ namespace Foxoft
         {
             if (id.HasValue)
             {
-                entity = db.TrEmployeeContracts.Include(x => x.DcCurrAcc).First(x => x.Id == id.Value);
+                var contracts = db.TrEmployeeContracts.Where(x => x.Id == id.Value);
+                if (employee != null)
+                    contracts = contracts.Where(x => x.CurrAccCode == employee.CurrAccCode);
+
+                var contract = contracts.Include(x => x.DcCurrAcc).SingleOrDefault();
+                if (contract == null)
+                {
+                    XtraMessageBox.Show(this, Resources.Common_NotFound, Resources.Form_EmployeeContractEdit_Caption_Edit);
+                    DialogResult = DialogResult.Cancel;
+                    return;
+                }
+                entity = contract;
                 SetEmployee(entity.DcCurrAcc);
             }
             else
             {
                 entity = new TrEmployeeContract { Id = Guid.NewGuid(), StartDate = DateTime.Today };
+                if (employee != null)
+                    SetEmployee(employee);
             }
 
             // An existing contract can still reference a type that has since been deactivated.

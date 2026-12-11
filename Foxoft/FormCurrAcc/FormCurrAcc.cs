@@ -28,6 +28,7 @@ namespace Foxoft
         bool isCustomer;
         public DcCurrAcc dcCurrAcc = new();
         private const string ChangeCurrAccCodeClaim = "ChangeCurrAccCode";
+        private readonly bool canManageEmployeeContracts;
         SettingStore? settingStore;
         string currAccFolder = string.Empty;
         string imageFilePath = string.Empty;
@@ -36,6 +37,7 @@ namespace Foxoft
         public FormCurrAcc()
         {
             InitializeComponent();
+            canManageEmployeeContracts = efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "EmployeeContracts");
 
             CurrAccTypeCodeLookUpEdit.Properties.DataSource = efMethods.SelectEntities<DcCurrAccType>();
             OfficeCodeLookUpEdit.Properties.DataSource = efMethods.SelectOffices();
@@ -467,15 +469,30 @@ namespace Foxoft
         {
             bool isPersonnel = CurrAccTypeCodeLookUpEdit.EditValue is CurrAccType.Personnel;
 
+            BBI_HumanResources.Visibility = isPersonnel && canManageEmployeeContracts
+                ? DevExpress.XtraBars.BarItemVisibility.Always
+                : DevExpress.XtraBars.BarItemVisibility.Never;
             PersonalTypeCodeLookUpEdit.Enabled = isPersonnel;
 
             if (!isPersonnel)
                 PersonalTypeCodeLookUpEdit.EditValue = null;
         }
 
-        private void BBI_HumanResources_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        private void BBI_EmployeeContracts_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
+            if (!canManageEmployeeContracts || CurrAccTypeCodeLookUpEdit.EditValue is not CurrAccType.Personnel)
+                return;
 
+            var account = dbContext.Entry(dcCurrAcc);
+            if (account.State == EntityState.Detached || account.Property(x => x.CurrAccTypeCode).OriginalValue != CurrAccType.Personnel)
+            {
+                XtraMessageBox.Show(this, Resources.Form_CurrAcc_SavePersonnelFirst, Resources.Common_Attention,
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using FormEmployeeContractList dialog = new(dcCurrAcc);
+            dialog.ShowDialog(this);
         }
 
         private void BBI_MergeCurrAcc_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)

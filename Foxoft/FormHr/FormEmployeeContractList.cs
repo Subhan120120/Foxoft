@@ -12,10 +12,19 @@ namespace Foxoft
     public partial class FormEmployeeContractList : RibbonForm
     {
         private readonly subContext db = new();
+        private readonly DcCurrAcc? employee;
 
-        public FormEmployeeContractList()
+        public FormEmployeeContractList() : this(null) { }
+
+        public FormEmployeeContractList(DcCurrAcc? employee)
         {
             InitializeComponent();
+            this.employee = employee;
+            if (employee != null)
+            {
+                btnDelete.Visibility = BarItemVisibility.Never;
+                btnAddAddendum.Visibility = BarItemVisibility.Never;
+            }
             Load += (_, __) => LoadData();
 
             btnNew.ItemClick += (_, __) => NewItem();
@@ -35,7 +44,11 @@ namespace Foxoft
 
         private void LoadData()
         {
-            var list = db.TrEmployeeContracts.AsNoTracking()
+            var contracts = db.TrEmployeeContracts.AsNoTracking();
+            if (employee != null)
+                contracts = contracts.Where(x => x.CurrAccCode == employee.CurrAccCode);
+
+            var list = contracts
                 .Include(x => x.DcCurrAcc)
                 .Include(x => x.EmploymentType)
                 .Include(x => x.Addenda)
@@ -83,7 +96,7 @@ namespace Foxoft
 
         private void NewItem()
         {
-            using var f = new FormEmployeeContractEdit(null);
+            using var f = new FormEmployeeContractEdit(null, employee);
             if (f.ShowDialog(this) == DialogResult.OK)
                 LoadData();
         }
@@ -93,7 +106,7 @@ namespace Foxoft
             var id = FocusedId();
             if (id == null) return;
 
-            using var f = new FormEmployeeContractEdit(id.Value);
+            using var f = new FormEmployeeContractEdit(id.Value, employee);
             if (f.ShowDialog(this) == DialogResult.OK)
                 LoadData();
         }

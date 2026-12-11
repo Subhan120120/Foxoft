@@ -68,7 +68,8 @@ namespace Foxoft
             barDockControlBottom = new DevExpress.XtraBars.BarDockControl();
             barDockControlLeft = new DevExpress.XtraBars.BarDockControl();
             barDockControlRight = new DevExpress.XtraBars.BarDockControl();
-            BBI_HumanResources = new DevExpress.XtraBars.BarButtonItem();
+            BBI_HumanResources = new DevExpress.XtraBars.BarSubItem();
+            BBI_EmployeeContracts = new DevExpress.XtraBars.BarButtonItem();
             pictureEdit = new DevExpress.XtraEditors.PictureEdit();
             ItemForOfficeCode = new DevExpress.XtraLayout.LayoutControlItem();
             Root = new DevExpress.XtraLayout.LayoutControlGroup();
@@ -458,8 +459,8 @@ namespace Foxoft
             barManager1.DockControls.Add(barDockControlLeft);
             barManager1.DockControls.Add(barDockControlRight);
             barManager1.Form = this;
-            barManager1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { BBI_CurrAccFeatures, BBI_ContactDetail, BBI_RelatedCurrAcc, BBI_HumanResources, BBI_MergeCurrAcc, BBI_Info });
-            barManager1.MaxItemId = 6;
+            barManager1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { BBI_CurrAccFeatures, BBI_ContactDetail, BBI_RelatedCurrAcc, BBI_HumanResources, BBI_MergeCurrAcc, BBI_Info, BBI_EmployeeContracts });
+            barManager1.MaxItemId = 8;
             barManager1.StatusBar = bar3;
             // 
             // bar1
@@ -469,7 +470,7 @@ namespace Foxoft
             bar1.DockRow = 1;
             bar1.DockStyle = DevExpress.XtraBars.BarDockStyle.Bottom;
             bar1.FloatLocation = new Point(80, 531);
-            bar1.LinksPersistInfo.AddRange(new DevExpress.XtraBars.LinkPersistInfo[] { new DevExpress.XtraBars.LinkPersistInfo(BBI_CurrAccFeatures), new DevExpress.XtraBars.LinkPersistInfo(BBI_ContactDetail), new DevExpress.XtraBars.LinkPersistInfo(BBI_RelatedCurrAcc), new DevExpress.XtraBars.LinkPersistInfo(BBI_MergeCurrAcc), new DevExpress.XtraBars.LinkPersistInfo(DevExpress.XtraBars.BarLinkUserDefines.None, BBI_Info, "", false, false, true, 0) });
+            bar1.LinksPersistInfo.AddRange(new DevExpress.XtraBars.LinkPersistInfo[] { new DevExpress.XtraBars.LinkPersistInfo(BBI_CurrAccFeatures), new DevExpress.XtraBars.LinkPersistInfo(BBI_ContactDetail), new DevExpress.XtraBars.LinkPersistInfo(BBI_RelatedCurrAcc), new DevExpress.XtraBars.LinkPersistInfo(BBI_HumanResources), new DevExpress.XtraBars.LinkPersistInfo(BBI_MergeCurrAcc), new DevExpress.XtraBars.LinkPersistInfo(DevExpress.XtraBars.BarLinkUserDefines.None, BBI_Info, "", false, false, true, 0) });
             bar1.Offset = 11;
             bar1.Text = "Tools";
             // 
@@ -571,12 +572,20 @@ namespace Foxoft
             // 
             // BBI_HumanResources
             // 
-            BBI_HumanResources.Caption = "Human Resources";
+            BBI_HumanResources.Caption = Resources.ERP_ACE_HumanResource;
             BBI_HumanResources.Id = 2;
             BBI_HumanResources.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("BBI_HumanResources.ImageOptions.SvgImage");
             BBI_HumanResources.Name = "BBI_HumanResources";
             BBI_HumanResources.PaintStyle = DevExpress.XtraBars.BarItemPaintStyle.CaptionGlyph;
-            BBI_HumanResources.ItemClick += BBI_HumanResources_ItemClick;
+            BBI_HumanResources.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
+            BBI_HumanResources.LinksPersistInfo.AddRange(new DevExpress.XtraBars.LinkPersistInfo[] { new DevExpress.XtraBars.LinkPersistInfo(BBI_EmployeeContracts) });
+            //
+            // BBI_EmployeeContracts
+            //
+            BBI_EmployeeContracts.Caption = Resources.Form_EmployeeContractList_Caption;
+            BBI_EmployeeContracts.Id = 7;
+            BBI_EmployeeContracts.Name = "BBI_EmployeeContracts";
+            BBI_EmployeeContracts.ItemClick += BBI_EmployeeContracts_ItemClick;
             // 
             // pictureEdit
             // 
@@ -981,7 +990,8 @@ namespace Foxoft
         private DevExpress.XtraLayout.LayoutControlItem ItemForPersonalTypeCode;
         private DevExpress.XtraEditors.PictureEdit pictureEdit;
         private DevExpress.XtraLayout.LayoutControlItem ItemForPicture;
-        private DevExpress.XtraBars.BarButtonItem BBI_HumanResources;
+        private DevExpress.XtraBars.BarSubItem BBI_HumanResources;
+        private DevExpress.XtraBars.BarButtonItem BBI_EmployeeContracts;
         private DevExpress.XtraBars.BarButtonItem BBI_Info;
     }
 }

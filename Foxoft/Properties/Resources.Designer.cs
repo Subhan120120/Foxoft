@@ -10182,6 +10182,15 @@ namespace Foxoft.Properties {
                 return ResourceManager.GetString("Form_CurrAcc_Bar_RelatedCurrAcc", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save this account as personnel before managing its employment contracts.
+        /// </summary>
+        public static string Form_CurrAcc_SavePersonnelFirst {
+            get {
+                return ResourceManager.GetString("Form_CurrAcc_SavePersonnelFirst", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Set Password.
