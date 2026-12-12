@@ -17,7 +17,6 @@ namespace Foxoft
 
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormSalesBonusTxnList));
             this.ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
             this.btnRefresh = new DevExpress.XtraBars.BarButtonItem();
             this.btnCalculate = new DevExpress.XtraBars.BarButtonItem();
@@ -105,7 +104,6 @@ namespace Foxoft
             this.btnDetails.Name = "btnDetails";
             this.bBI_gridOptions.Caption = Foxoft.Properties.Resources.Common_GridDesign;
             this.bBI_gridOptions.Id = 7;
-            this.bBI_gridOptions.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("bBI_gridOptions.ImageOptions.SvgImage");
             this.bBI_gridOptions.Name = "bBI_gridOptions";
             this.bBI_gridOptions.ItemClick += bBI_gridOptions_ItemClick;
             this.btnClose.Caption = Foxoft.Properties.Resources.Common_Close;
