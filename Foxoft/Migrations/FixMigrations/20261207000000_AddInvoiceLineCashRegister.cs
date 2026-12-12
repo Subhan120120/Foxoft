@@ -2,7 +2,7 @@ using Foxoft.Models;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-namespace Foxoft.Migrations
+namespace Foxoft.Migrations.FixMigrations
 {
     [DbContext(typeof(subContext))]
     [Migration("20261207000000_AddInvoiceLineCashRegister")]
