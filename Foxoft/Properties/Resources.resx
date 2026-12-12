@@ -7612,10 +7612,10 @@ Google account: {1}</value>
     <value>No differences found. Nothing to post.</value>
   </data>
   <data name="Form_SalesBonusCalc_PostConfirm" xml:space="preserve">
-    <value>{0} transactions with a total of {1:n2} will be posted. Continue?</value>
+    <value>{0} transactions with a total of {1:n4} will be posted. Continue?</value>
   </data>
   <data name="Form_SalesBonusCalc_PostDone" xml:space="preserve">
-    <value>{0} transactions posted (total {1:n2}).</value>
+    <value>{0} transactions posted (total {1:n4}).</value>
   </data>
   <data name="Form_SalesBonusCalc_Post" xml:space="preserve">
     <value>Post</value>

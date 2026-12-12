@@ -430,6 +430,12 @@ namespace Foxoft
                 LoadData();
         }
 
+        private void bBI_gridOptions_ItemClick(object sender, ItemClickEventArgs e)
+        {
+            using var options = new FormReportGridOptions(gridView1);
+            options.ShowDialog(this);
+        }
+
         private void BtnDelete_ItemClick(object sender, ItemClickEventArgs e)
         {
             if (!canCalculate)

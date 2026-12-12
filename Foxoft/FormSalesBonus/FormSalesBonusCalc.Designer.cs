@@ -121,7 +121,7 @@ namespace Foxoft
             this.colScope.VisibleIndex = 3;
 
             this.colBaseAmount.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_BaseAmount;
-            this.colBaseAmount.DisplayFormat.FormatString = "n2";
+            this.colBaseAmount.DisplayFormat.FormatString = "n4";
             this.colBaseAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             this.colBaseAmount.FieldName = "BaseAmount";
             this.colBaseAmount.Name = "colBaseAmount";
@@ -129,29 +129,29 @@ namespace Foxoft
             this.colBaseAmount.VisibleIndex = 4;
 
             this.colExpected.Caption = Foxoft.Properties.Resources.Form_SalesBonusCalc_Expected;
-            this.colExpected.DisplayFormat.FormatString = "n2";
+            this.colExpected.DisplayFormat.FormatString = "n4";
             this.colExpected.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             this.colExpected.FieldName = "Expected";
             this.colExpected.Name = "colExpected";
-            this.colExpected.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Expected", "{0:n2}") });
+            this.colExpected.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Expected", "{0:n4}") });
             this.colExpected.Visible = true;
             this.colExpected.VisibleIndex = 5;
 
             this.colPosted.Caption = Foxoft.Properties.Resources.Form_SalesBonusCalc_Posted;
-            this.colPosted.DisplayFormat.FormatString = "n2";
+            this.colPosted.DisplayFormat.FormatString = "n4";
             this.colPosted.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             this.colPosted.FieldName = "Posted";
             this.colPosted.Name = "colPosted";
-            this.colPosted.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Posted", "{0:n2}") });
+            this.colPosted.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Posted", "{0:n4}") });
             this.colPosted.Visible = true;
             this.colPosted.VisibleIndex = 6;
 
             this.colDelta.Caption = Foxoft.Properties.Resources.Form_SalesBonusCalc_Delta;
-            this.colDelta.DisplayFormat.FormatString = "n2";
+            this.colDelta.DisplayFormat.FormatString = "n4";
             this.colDelta.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             this.colDelta.FieldName = "Delta";
             this.colDelta.Name = "colDelta";
-            this.colDelta.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Delta", "{0:n2}") });
+            this.colDelta.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Delta", "{0:n4}") });
             this.colDelta.Visible = true;
             this.colDelta.VisibleIndex = 7;
 

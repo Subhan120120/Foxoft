@@ -7,7 +7,7 @@ namespace Foxoft.AppCode.Service
 {
     /// <summary>
     /// Satıcı bonusunun "təmiz" hesablama qaydaları (DB-dən asılı deyil).
-    /// Bütün məbləğlər yerli valyutada, nəticələr 2 onluq rəqəmə yuvarlaqlaşdırılır.
+    /// Bütün məbləğlər yerli valyutada, nəticələr 4 onluq rəqəmə yuvarlaqlaşdırılır.
     /// </summary>
     public static class SalesBonusCalculator
     {
@@ -17,7 +17,7 @@ namespace Foxoft.AppCode.Service
         /// <summary>Bir intervalın hesablama izi (audit üçün).</summary>
         public sealed record TierTrace(decimal From, decimal? To, decimal Rate, decimal FixedAmount, decimal Slice, decimal Amount);
 
-        public static decimal Round2(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
+        public static decimal RoundAmount(decimal value) => Math.Round(value, 4, MidpointRounding.AwayFromZero);
 
         public static bool IsPeriodScoped(BonusCalcMethod method) =>
             method is BonusCalcMethod.TieredSalesPercent
@@ -41,8 +41,8 @@ namespace Foxoft.AppCode.Service
             {
                 TierDef tier = ordered.LastOrDefault(t => baseAmount > t.From) ?? ordered[0];
                 amount = baseAmount * tier.Rate / 100m + tier.FixedAmount;
-                trace?.Add(new TierTrace(tier.From, tier.To, tier.Rate, tier.FixedAmount, baseAmount, Round2(amount)));
-                return Round2(amount);
+                trace?.Add(new TierTrace(tier.From, tier.To, tier.Rate, tier.FixedAmount, baseAmount, RoundAmount(amount)));
+                return RoundAmount(amount);
             }
 
             foreach (TierDef tier in ordered)
@@ -57,10 +57,10 @@ namespace Foxoft.AppCode.Service
 
                 decimal tierAmount = slice * tier.Rate / 100m + tier.FixedAmount;
                 amount += tierAmount;
-                trace?.Add(new TierTrace(tier.From, tier.To, tier.Rate, tier.FixedAmount, slice, Round2(tierAmount)));
+                trace?.Add(new TierTrace(tier.From, tier.To, tier.Rate, tier.FixedAmount, slice, RoundAmount(tierAmount)));
             }
 
-            return Round2(amount);
+            return RoundAmount(amount);
         }
 
         /// <summary>
@@ -85,19 +85,19 @@ namespace Foxoft.AppCode.Service
                     return 0m;
 
                 decimal bandAmount = baseAmount * band.Rate / 100m + band.FixedAmount;
-                trace?.Add(new TierTrace(band.From, band.To, band.Rate, band.FixedAmount, baseAmount, Round2(bandAmount)));
-                return Round2(bandAmount);
+                trace?.Add(new TierTrace(band.From, band.To, band.Rate, band.FixedAmount, baseAmount, RoundAmount(bandAmount)));
+                return RoundAmount(bandAmount);
             }
 
             if (achievementPercent < minAchievementPercent)
                 return 0m;
 
-            return Round2(baseAmount * rate / 100m + fixedAmount);
+            return RoundAmount(baseAmount * rate / 100m + fixedAmount);
         }
 
         /// <summary>Sabit bonus: dövrdə ən azı bir uyğun satış sənədi varsa sabit məbləğ.</summary>
         public static decimal CalcFixed(decimal fixedAmount, int qualifyingDocumentCount)
-            => qualifyingDocumentCount > 0 ? Round2(fixedAmount) : 0m;
+            => qualifyingDocumentCount > 0 ? RoundAmount(fixedAmount) : 0m;
 
         /// <summary>Limit (MaxBonusAmount) tətbiqi: |bonus| ≤ cap.</summary>
         public static decimal ApplyCap(decimal amount, decimal? cap)

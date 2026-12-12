@@ -7612,10 +7612,10 @@ Google hesabı: {1}</value>
     <value>Fərq tapılmadı. Yazılacaq əməliyyat yoxdur.</value>
   </data>
   <data name="Form_SalesBonusCalc_PostConfirm" xml:space="preserve">
-    <value>{0} əməliyyat, cəmi {1:n2} yazılacaq. Davam edilsin?</value>
+    <value>{0} əməliyyat, cəmi {1:n4} yazılacaq. Davam edilsin?</value>
   </data>
   <data name="Form_SalesBonusCalc_PostDone" xml:space="preserve">
-    <value>{0} əməliyyat yazıldı (cəmi {1:n2}).</value>
+    <value>{0} əməliyyat yazıldı (cəmi {1:n4}).</value>
   </data>
   <data name="Form_SalesBonusCalc_Post" xml:space="preserve">
     <value>Yaz</value>

@@ -17,12 +17,14 @@ namespace Foxoft
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormSalesBonusTxnList));
             this.ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
             this.btnRefresh = new DevExpress.XtraBars.BarButtonItem();
             this.btnCalculate = new DevExpress.XtraBars.BarButtonItem();
             this.btnAdjustment = new DevExpress.XtraBars.BarButtonItem();
             this.btnDelete = new DevExpress.XtraBars.BarButtonItem();
             this.btnDetails = new DevExpress.XtraBars.BarButtonItem();
+            this.bBI_gridOptions = new DevExpress.XtraBars.BarButtonItem();
             this.btnClose = new DevExpress.XtraBars.BarButtonItem();
             this.ribbonPage1 = new DevExpress.XtraBars.Ribbon.RibbonPage();
             this.ribbonPageGroup1 = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
@@ -74,9 +76,10 @@ namespace Foxoft
             this.btnAdjustment,
             this.btnDelete,
             this.btnDetails,
+            this.bBI_gridOptions,
             this.btnClose});
             this.ribbon.Location = new System.Drawing.Point(0, 0);
-            this.ribbon.MaxItemId = 7;
+            this.ribbon.MaxItemId = 8;
             this.ribbon.Name = "ribbon";
             this.ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] {
             this.ribbonPage1});
@@ -100,6 +103,11 @@ namespace Foxoft
             this.btnDetails.Caption = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Details;
             this.btnDetails.Id = 4;
             this.btnDetails.Name = "btnDetails";
+            this.bBI_gridOptions.Caption = Foxoft.Properties.Resources.Common_GridDesign;
+            this.bBI_gridOptions.Id = 7;
+            this.bBI_gridOptions.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("bBI_gridOptions.ImageOptions.SvgImage");
+            this.bBI_gridOptions.Name = "bBI_gridOptions";
+            this.bBI_gridOptions.ItemClick += bBI_gridOptions_ItemClick;
             this.btnClose.Caption = Foxoft.Properties.Resources.Common_Close;
             this.btnClose.Id = 5;
             this.btnClose.Name = "btnClose";
@@ -118,6 +126,7 @@ namespace Foxoft
             this.ribbonPageGroup1.ItemLinks.Add(this.btnAdjustment);
             this.ribbonPageGroup1.ItemLinks.Add(this.btnDetails);
             this.ribbonPageGroup1.ItemLinks.Add(this.btnDelete);
+            this.ribbonPageGroup1.ItemLinks.Add(this.bBI_gridOptions);
             this.ribbonPageGroup1.ItemLinks.Add(this.btnClose);
             this.ribbonPageGroup1.Name = "ribbonPageGroup1";
             this.ribbonPageGroup1.Text = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Caption;
@@ -251,7 +260,7 @@ namespace Foxoft
             this.colPeriod.Width = 80;
 
             this.colBaseAmount.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_BaseAmount;
-            this.colBaseAmount.DisplayFormat.FormatString = "n2";
+            this.colBaseAmount.DisplayFormat.FormatString = "n4";
             this.colBaseAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             this.colBaseAmount.FieldName = "BaseAmount";
             this.colBaseAmount.Name = "colBaseAmount";
@@ -269,11 +278,11 @@ namespace Foxoft
             this.colRate.Width = 80;
 
             this.colAmount.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_Amount;
-            this.colAmount.DisplayFormat.FormatString = "n2";
+            this.colAmount.DisplayFormat.FormatString = "n4";
             this.colAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
             this.colAmount.FieldName = "Amount";
             this.colAmount.Name = "colAmount";
-            this.colAmount.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Amount", "{0:n2}") });
+            this.colAmount.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Amount", "{0:n4}") });
             this.colAmount.Visible = true;
             this.colAmount.VisibleIndex = 8;
             this.colAmount.Width = 110;
@@ -358,6 +367,7 @@ namespace Foxoft
         private DevExpress.XtraBars.BarButtonItem btnAdjustment;
         private DevExpress.XtraBars.BarButtonItem btnDelete;
         private DevExpress.XtraBars.BarButtonItem btnDetails;
+        private DevExpress.XtraBars.BarButtonItem bBI_gridOptions;
         private DevExpress.XtraBars.BarButtonItem btnClose;
         private DevExpress.XtraBars.Ribbon.RibbonPage ribbonPage1;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup ribbonPageGroup1;

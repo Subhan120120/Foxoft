@@ -57,7 +57,7 @@ namespace Foxoft.Models
 
         /// <summary>Bonusun hesablandığı baza (xalis satış, mənfəət, say və ya yığılan məbləğ).</summary>
         [Display(Name = nameof(Resources.Entity_SalesBonusTxn_BaseAmount), ResourceType = typeof(Resources))]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "decimal(20,4)")]
         public decimal BaseAmount { get; set; }
 
         /// <summary>Tətbiq olunan effektiv dərəcə (faiz və ya vahid başına məbləğ).</summary>
@@ -67,7 +67,7 @@ namespace Foxoft.Models
 
         /// <summary>Bonus məbləği (+ qazanc, - ləğv). Yerli valyutada.</summary>
         [Display(Name = nameof(Resources.Entity_SalesBonusTxn_Amount), ResourceType = typeof(Resources))]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column(TypeName = "decimal(20,4)")]
         public decimal Amount { get; set; }
 
         [Display(Name = nameof(Resources.Entity_Currency_Code), ResourceType = typeof(Resources))]

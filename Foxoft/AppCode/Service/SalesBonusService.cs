@@ -189,9 +189,9 @@ namespace Foxoft.AppCode.Service
                 PeriodNo = no,
                 BaseAmount = 0m,
                 Rate = 0m,
-                Amount = Round2(amount),
+                Amount = RoundAmount(amount),
                 Note = note,
-                CalcDetails = JsonSerializer.Serialize(new { Type = "Adjust", Amount = Round2(amount), Note = note, Actor = actor }, JsonOptions),
+                CalcDetails = JsonSerializer.Serialize(new { Type = "Adjust", Amount = RoundAmount(amount), Note = note, Actor = actor }, JsonOptions),
                 CreatedUserName = actor,
                 CreatedDate = DateTime.Now,
                 LastUpdatedUserName = actor,
@@ -270,7 +270,7 @@ namespace Foxoft.AppCode.Service
                 tx.Commit();
             });
 
-            return new SalesBonusSyncResult(session.Created.Count, Round2(session.Created.Sum(t => t.Amount)), session.Messages);
+            return new SalesBonusSyncResult(session.Created.Count, session.Created.Sum(t => t.Amount), session.Messages);
         }
 
         private sealed record SyncEvent(DateTime Date, string Note, string Actor, Guid? PaymentHeaderId = null, string? PaymentDocumentNumber = null, bool IsManual = false);
@@ -426,7 +426,7 @@ namespace Foxoft.AppCode.Service
 
                     baseSum += lineBase;
                     amount += lineBonus;
-                    traces.Add(new { Doc = l.DocNum, Product = l.ProductCode, Qty = l.Qty, Net = Round2(l.NetLoc), Cost = l.Cost, Base = Round2(lineBase), Rate = rate.Value, Bonus = Round2(lineBonus) });
+                    traces.Add(new { Doc = l.DocNum, Product = l.ProductCode, Qty = l.Qty, Net = RoundAmount(l.NetLoc), Cost = l.Cost, Base = RoundAmount(lineBase), Rate = rate.Value, Bonus = RoundAmount(lineBonus) });
                 }
 
                 decimal ratio = 1m;
@@ -447,8 +447,8 @@ namespace Foxoft.AppCode.Service
                 if (!data.Header!.IsReturn)
                     amount = Math.Max(0m, amount);
 
-                amount = ApplyCap(Round2(amount), plan.MaxBonusAmount);
-                baseSum = Round2(baseSum);
+                amount = ApplyCap(RoundAmount(amount), plan.MaxBonusAmount);
+                baseSum = RoundAmount(baseSum);
 
                 decimal effRate = plan.CalcMethod == BonusCalcMethod.PerUnitSold
                     ? (baseSum != 0 ? Math.Round(amount / baseSum, 4) : plan.Rate)
@@ -460,7 +460,7 @@ namespace Foxoft.AppCode.Service
                     Invoice = data.Header.DocumentNumber,
                     PaidRatio = Math.Round(ratio, 4),
                     PaidLoc = data.PaidLoc,
-                    NetLocAfterReturns = Round2(data.NetLocTotal),
+                    NetLocAfterReturns = RoundAmount(data.NetLocTotal),
                     MinBase = plan.MinBaseAmount,
                     Cap = plan.MaxBonusAmount,
                     Remark = note,
@@ -542,10 +542,10 @@ namespace Foxoft.AppCode.Service
 
                     count++;
                     baseSum += invBase;
-                    traces.Add(new { Doc = h.DocumentNumber, Date = h.DocumentDate.ToString("yyyy-MM-dd"), Base = Round2(invBase), PaidRatio = Math.Round(ratio, 4) });
+                    traces.Add(new { Doc = h.DocumentNumber, Date = h.DocumentDate.ToString("yyyy-MM-dd"), Base = RoundAmount(invBase), PaidRatio = Math.Round(ratio, 4) });
                 }
 
-                return new PeriodAggregate(Round2(baseSum), count, traces);
+                return new PeriodAggregate(RoundAmount(baseSum), count, traces);
             }
 
             private CalcResult ComputePeriodExpected(PlanContext ctx, TrSalesBonusAssignment? assignment, PeriodAggregate agg, int year, int no)
@@ -622,7 +622,7 @@ namespace Foxoft.AppCode.Service
                                                             : t.InvoiceHeaderId == invoice!.InvoiceHeaderId))
                                  .Sum(t => t.Amount);
 
-                decimal delta = Round2(calc.Expected - posted);
+                decimal delta = RoundAmount(calc.Expected - posted);
 
                 if (PreviewOnly)
                 {
@@ -635,13 +635,13 @@ namespace Foxoft.AppCode.Service
                         Scope = isPeriodScope ? PeriodText(year, no, ctx.Plan.PeriodType) : (invoice?.DocumentNumber ?? string.Empty),
                         BaseAmount = calc.Base,
                         Expected = calc.Expected,
-                        Posted = Round2(posted),
+                        Posted = posted,
                         Delta = delta
                     });
                     return;
                 }
 
-                if (Math.Abs(delta) < 0.01m)
+                if (delta == 0m)
                     return;
 
                 Guid? relatedId = q.OrderByDescending(t => t.CreatedDate).Select(t => (Guid?)t.SalesBonusTxnId).FirstOrDefault();
@@ -653,7 +653,7 @@ namespace Foxoft.AppCode.Service
                     Event = Event.Note,
                     EventDate = Event.Date.ToString("yyyy-MM-dd"),
                     Expected = calc.Expected,
-                    Posted = Round2(posted),
+                    Posted = posted,
                     Delta = delta,
                     Base = calc.Base,
                     Rate = calc.Rate,
@@ -826,7 +826,7 @@ namespace Foxoft.AppCode.Service
                     map.TryGetValue(data.Header.InvoiceHeaderId, out fifo);
                 }
 
-                data.PaidLoc = Round2(linked + fifo);
+                data.PaidLoc = RoundAmount(linked + fifo);
                 data.PaidRatio = PaidRatio(data.NetLocTotal, linked + fifo);
                 return data.PaidRatio.Value;
             }

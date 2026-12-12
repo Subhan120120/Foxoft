@@ -91,7 +91,7 @@ namespace Foxoft
                 gridControl1.DataSource = preview;
                 gridView1.RefreshData();
                 gridView1.BestFitColumns();
-                btnPost.Enabled = preview.Any(x => Math.Abs(x.Delta) >= 0.01m);
+                btnPost.Enabled = preview.Any(x => x.Delta != 0m);
             }
             catch (Exception ex)
             {
@@ -105,7 +105,7 @@ namespace Foxoft
 
         private void Post()
         {
-            var changes = preview.Where(x => Math.Abs(x.Delta) >= 0.01m).ToList();
+            var changes = preview.Where(x => x.Delta != 0m).ToList();
             if (changes.Count == 0)
             {
                 XtraMessageBox.Show(this, Properties.Resources.Form_SalesBonusCalc_NoChanges, Properties.Resources.Common_Info, MessageBoxButtons.OK, MessageBoxIcon.Information);
