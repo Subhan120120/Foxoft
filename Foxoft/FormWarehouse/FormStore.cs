@@ -57,8 +57,7 @@ namespace Foxoft
         private void btn_ImageSettings_Click(object sender, EventArgs e)
         {
             var account = (DcCurrAcc)dcCurrAccsBindingSource.Current;
-            using var form = new FormBranding(dcCurrAcc.CurrAccCode, account.CurrAccDesc);
-            form.ShowDialog(this);
+            FormBranding.ShowEditor(this, account.SettingStore?.ImageFolder, dcCurrAcc.CurrAccCode, account.CurrAccDesc);
         }
 
         private void LoadCurrAcc()
@@ -119,6 +118,8 @@ namespace Foxoft
                     efMethods.InsertEntity(dcCurrAcc);
                 else
                     dbContext.SaveChanges();
+                if (dcCurrAcc.CurrAccCode == Authorization.StoreCode)
+                    BrandingImages.NotifyChanged();
                 DialogResult = DialogResult.OK;
             }
             else

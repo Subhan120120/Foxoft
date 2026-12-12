@@ -93,16 +93,23 @@ namespace Foxoft
             brandingBackground?.Dispose();
             brandingBackground = null;
 
-            string backgroundPath = BrandingImages.GeneralBackground;
-            if (BrandingImages.IsStoreCodeValid(Authorization.StoreCode))
+            string? imageFolder = efMethods.SelectSettingStore(Authorization.StoreCode)?.ImageFolder;
+            string backgroundPath = string.Empty;
+            if (!string.IsNullOrWhiteSpace(imageFolder))
             {
-                string storeBackgroundPath = BrandingImages.StoreBackground(Authorization.StoreCode);
-                brandingBackground = BrandingImages.TryRead(storeBackgroundPath);
-                if (brandingBackground is not null)
-                    backgroundPath = storeBackgroundPath;
+                if (BrandingImages.IsStoreCodeValid(Authorization.StoreCode))
+                {
+                    backgroundPath = BrandingImages.StoreBackground(imageFolder, Authorization.StoreCode);
+                    brandingBackground = BrandingImages.TryRead(backgroundPath);
+                }
+
+                if (brandingBackground is null)
+                {
+                    backgroundPath = BrandingImages.GeneralBackground(imageFolder);
+                    brandingBackground = BrandingImages.TryRead(backgroundPath);
+                }
             }
 
-            brandingBackground ??= BrandingImages.TryRead(backgroundPath);
             if (brandingBackground is null)
             {
                 backgroundPath = Path.Combine(AppContext.BaseDirectory, $"backgroundImage-{Settings.Default.CompanyCode}.png");

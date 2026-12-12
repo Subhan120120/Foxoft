@@ -18,11 +18,19 @@ public partial class FormBranding : XtraForm
 
     private readonly List<ImageEdit> edits = new();
 
-    public FormBranding() : this(null, null)
+    internal static void ShowEditor(IWin32Window owner, string? imageFolder, string? storeCode = null, string? storeName = null)
     {
+        if (string.IsNullOrWhiteSpace(imageFolder))
+        {
+            XtraMessageBox.Show(owner, Resources.Form_Store_SelectImageFolder);
+            return;
+        }
+
+        using var form = new FormBranding(imageFolder, storeCode, storeName);
+        form.ShowDialog(owner);
     }
 
-    internal FormBranding(string? storeCode, string? storeName)
+    private FormBranding(string imageFolder, string? storeCode, string? storeName)
     {
         InitializeComponent();
 
@@ -32,14 +40,14 @@ public partial class FormBranding : XtraForm
             imageTabs.ShowTabHeader = DevExpress.Utils.DefaultBoolean.False;
             Text = Resources.Form_Branding_GeneralBackground;
             backgroundPage.Text = Resources.Form_Branding_GeneralBackground;
-            AddImage(backgroundPage, BrandingImages.GeneralBackground);
+            AddImage(backgroundPage, BrandingImages.GeneralBackground(imageFolder));
         }
         else
         {
             Text = string.Format(Resources.Form_Branding_StoreTitle, storeCode, storeName);
             backgroundPage.Preview.Properties.NullText = Resources.Form_Branding_UseGeneral;
-            AddImage(backgroundPage, BrandingImages.StoreBackground(storeCode));
-            AddImage(logoPage, BrandingImages.StoreLogo(storeCode));
+            AddImage(backgroundPage, BrandingImages.StoreBackground(imageFolder, storeCode));
+            AddImage(logoPage, BrandingImages.StoreLogo(imageFolder, storeCode));
         }
     }
 

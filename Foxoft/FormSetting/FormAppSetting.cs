@@ -37,8 +37,8 @@ namespace Foxoft
 
         private void btn_GeneralBackground_Click(object sender, EventArgs e)
         {
-            using var form = new FormBranding();
-            form.ShowDialog(this);
+            var settingStore = new EfMethods().SelectSettingStore(Authorization.StoreCode);
+            FormBranding.ShowEditor(this, settingStore?.ImageFolder);
         }
 
 

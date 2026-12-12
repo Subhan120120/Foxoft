@@ -8,13 +8,12 @@ namespace Foxoft.AppCode;
 
 internal static class BrandingImages
 {
-    private const string ImageDirectory = @"C:\Foxoft\Image Files";
     private const string BackgroundFile = "BackgroundImage.png";
     internal const int DefaultOpacity = 100;
 
-    internal static string GeneralBackground => Path.Combine(ImageDirectory, BackgroundFile);
-    internal static string StoreBackground(string storeCode) => Path.Combine(ImageDirectory, storeCode, BackgroundFile);
-    internal static string StoreLogo(string storeCode) => Path.Combine(ImageDirectory, storeCode, "StoreLogo.png");
+    internal static string GeneralBackground(string imageFolder) => Path.Combine(imageFolder, BackgroundFile);
+    internal static string StoreBackground(string imageFolder, string storeCode) => Path.Combine(imageFolder, storeCode, BackgroundFile);
+    internal static string StoreLogo(string imageFolder, string storeCode) => Path.Combine(imageFolder, storeCode, "StoreLogo.png");
 
     internal static event EventHandler? Changed;
 
