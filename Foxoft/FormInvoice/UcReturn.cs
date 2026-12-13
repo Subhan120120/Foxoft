@@ -918,7 +918,7 @@ namespace Foxoft
 
             if (isSuccess)
             {
-                // Satıcı bonusu: qaytarma əsas fakturaya netləşdirilir, fərq mənfi sətir kimi yazılır (tranzaksiya commit-dən sonra).
+                // Tranzaksiya təsdiqləndikdən sonra mənfi bonus qaytarma sənədinə yazılır.
                 try
                 {
                     new SalesBonusService().SyncInvoice(returnHeaderIdForBonus, Authorization.CurrAccCode);

@@ -36,12 +36,13 @@ namespace Foxoft.AppCode.Service
     /// Prinsip: "gözlənilən − yazılmış = fərq" (delta accrual).
     /// Hər açar üçün (plan, satıcı, faktura) və ya (plan, satıcı, dövr) cari məlumatlara görə gözlənilən bonus hesablanır,
     /// jurnalda artıq yazılmış cəmlə müqayisə edilir və yalnız fərq yeni sətir kimi yazılır. Mövcud sətirlər heç vaxt silinmir:
-    /// qaytarma / düzəliş / ləğv həmişə mənfi (Reverse) sətir yaradır. Beləliklə jurnal tam audit edilə biləndir.
+    /// müsbət fərq Earn, mənfi fərq Reverse kimi yazılır.
     ///
     /// Biznes qaydaları:
     ///  - Bonus endirimdən sonrakı xalis məbləğ (NetAmountLoc) əsasında hesablanır.
     ///  - Mənfəət üçün maya dəyəri satış anındakı TrInvoiceLine.ProductCost-dan götürülür (sonradan dəyişmir).
-    ///  - Qaytarma sənədləri (RelatedInvoiceId) əsas fakturaya "netləşdirilir": tam qaytarmada bonus 0-a enir, fərq mənfi yazılır.
+    ///  - Qaytarmanın mənfi bonusu öz sənədinə yazılır. Satışın məbləği dəyişmir.
+    ///  - Dövr planı satış və qaytarma cəmlərinə ayrı tətbiq edilir. Qaytarmaların payı məbləğlərinə mütənasibdir.
     ///  - "Müştəri ödəniş etdikdə" rejimində bonus ödənilmiş hissəyə mütənasib açılır (10.000-in 4.000-i ödənilib → 2% × 4.000 = 80).
     ///  - Manual rejimli planlar yalnız manual hesablama ilə işlənir.
     /// </summary>
@@ -69,7 +70,7 @@ namespace Foxoft.AppCode.Service
         }
 
         /// <summary>
-        /// Faktura saxlanılanda / təsdiqlənəndə çağırılır. Qaytarma sənədi verilərsə əsas fakturaya yönləndirilir.
+        /// Satış və ya qaytarma fakturası saxlanılanda / təsdiqlənəndə çağırılır.
         /// </summary>
         public SalesBonusSyncResult SyncInvoice(Guid invoiceHeaderId, string actor)
         {
@@ -92,8 +93,7 @@ namespace Foxoft.AppCode.Service
         }
 
         /// <summary>
-        /// Faktura silinməzdən ƏVVƏL çağırılır: həmin fakturaya aid bonuslar mənfi sətirlərlə ləğv edilir.
-        /// Faktura silindikdən sonra FK avtomatik NULL olur, sənəd nömrəsi mətn kimi jurnalda qalır.
+        /// Faktura silinməzdən əvvəl həmin sənədə aid bonuslar əks işarəli sətirlərlə ləğv edilir.
         /// </summary>
         public SalesBonusSyncResult ReverseInvoiceBeforeDelete(Guid invoiceHeaderId, string actor)
         {
@@ -104,8 +104,7 @@ namespace Foxoft.AppCode.Service
                     return;
 
                 bool anyTxn = s.Db.TrSalesBonusTxns.Any(t => t.InvoiceHeaderId == invoiceHeaderId);
-                bool isFoldedReturn = inv.IsReturn && inv.RelatedInvoiceId.HasValue;
-                if (!anyTxn && !isFoldedReturn && !AnyActivePlans())
+                if (!anyTxn && !AnyActivePlans())
                     return;
 
                 s.Event = new SyncEvent(DateTime.Today, string.Format(Resources.SalesBonus_Note_InvoiceDeleted, inv.DocumentNumber), actor);
@@ -318,25 +317,11 @@ namespace Foxoft.AppCode.Service
 
             public void SyncInvoice(Guid invoiceHeaderId, Guid? excludeInvoiceId, Guid? onlyPlanId)
             {
-                TrInvoiceHeader? inv = Db.TrInvoiceHeaders.AsNoTracking().FirstOrDefault(h => h.InvoiceHeaderId == invoiceHeaderId);
-                if (inv == null)
-                    return;
-
-                // Qaytarma sənədi əsas fakturaya netləşdirilir.
-                if (inv.IsReturn && inv.RelatedInvoiceId.HasValue)
-                {
-                    SyncInvoice(inv.RelatedInvoiceId.Value, excludeInvoiceId, onlyPlanId);
-                    return;
-                }
-
-                if (!SalesProcessCodes.Contains(inv.ProcessCode))
-                    return;
-
                 if (!_visitedInvoices.Add(invoiceHeaderId))
                     return;
 
-                InvoiceData data = LoadInvoiceData(invoiceHeaderId, excludeInvoiceId);
-                if (data.Header == null)
+                InvoiceData? data = LoadInvoiceData(invoiceHeaderId);
+                if (data == null || !SalesProcessCodes.Contains(data.Header.ProcessCode))
                     return;
 
                 bool confirmed = data.Header.IsCompleted && !data.Header.IsSuspended && data.Header.InvoiceHeaderId != excludeInvoiceId;
@@ -375,7 +360,7 @@ namespace Foxoft.AppCode.Service
 
             private void SyncInvoiceForPlan(PlanContext ctx, string sp, InvoiceData data, bool confirmed, Guid? excludeInvoiceId)
             {
-                var header = data.Header!;
+                var header = data.Header;
                 (int year, int no) = PeriodOf(header.DocumentDate, ctx.Plan.PeriodType);
                 bool appliesToProcess = ctx.AppliesToProcess(header.ProcessCode);
                 var assignment = appliesToProcess ? ctx.FindAssignment(sp, header.DocumentDate, header.DocumentDate) : null;
@@ -426,7 +411,7 @@ namespace Foxoft.AppCode.Service
 
                     baseSum += lineBase;
                     amount += lineBonus;
-                    traces.Add(new { Doc = l.DocNum, Product = l.ProductCode, Qty = l.Qty, Net = RoundAmount(l.NetLoc), Cost = l.Cost, Base = RoundAmount(lineBase), Rate = rate.Value, Bonus = RoundAmount(lineBonus) });
+                    traces.Add(new { Doc = data.Header.DocumentNumber, Product = l.ProductCode, Qty = l.Qty, Net = RoundAmount(l.NetLoc), Cost = l.Cost, Base = RoundAmount(lineBase), Rate = rate.Value, Bonus = RoundAmount(lineBonus) });
                 }
 
                 decimal ratio = 1m;
@@ -438,14 +423,14 @@ namespace Foxoft.AppCode.Service
                 }
 
                 string? note = null;
-                if (plan.MinBaseAmount > 0 && baseSum < plan.MinBaseAmount)
+                bool isReturn = data.Header.IsReturn;
+                if (plan.MinBaseAmount > 0 && (isReturn ? -baseSum : baseSum) < plan.MinBaseAmount)
                 {
                     amount = 0m;
                     note = "below MinBaseAmount";
                 }
 
-                if (!data.Header!.IsReturn)
-                    amount = Math.Max(0m, amount);
+                amount = isReturn ? Math.Min(0m, amount) : Math.Max(0m, amount);
 
                 amount = ApplyCap(RoundAmount(amount), plan.MaxBonusAmount);
                 baseSum = RoundAmount(baseSum);
@@ -460,7 +445,7 @@ namespace Foxoft.AppCode.Service
                     Invoice = data.Header.DocumentNumber,
                     PaidRatio = Math.Round(ratio, 4),
                     PaidLoc = data.PaidLoc,
-                    NetLocAfterReturns = RoundAmount(data.NetLocTotal),
+                    NetLoc = RoundAmount(data.NetLocTotal),
                     MinBase = plan.MinBaseAmount,
                     Cap = plan.MaxBonusAmount,
                     Remark = note,
@@ -472,86 +457,90 @@ namespace Foxoft.AppCode.Service
 
             private void SyncPeriodKey(PlanContext ctx, TrSalesBonusAssignment? assignment, string sp, int year, int no, TrInvoiceHeader? trigger, Guid? excludeInvoiceId)
             {
-                string key = $"{ctx.Plan.SalesBonusPlanId}|{sp}|{year}|{no}";
+                string key = $"{ctx.Plan.SalesBonusPlanId}|{sp}|{year}|{no}|{trigger?.IsReturn}";
                 if (!_doneKeys.Add(key))
                     return;
 
-                CalcResult calc = ctx.CoversSeller(assignment)
-                    ? ComputePeriodExpected(ctx, assignment, AggregatePeriodBase(ctx, sp, year, no, excludeInvoiceId), year, no)
-                    : CalcResult.Zero("not assigned");
+                var documents = ctx.CoversSeller(assignment)
+                    ? GetPeriodInvoices(ctx, sp, year, no, trigger?.IsReturn, excludeInvoiceId)
+                    : new List<PeriodInvoice>();
 
-                PostDelta(ctx, assignment, sp, isPeriodScope: true, calc, year, no, trigger);
-            }
-
-            private PeriodAggregate AggregatePeriodBase(PlanContext ctx, string sp, int year, int no, Guid? excludeInvoiceId)
-            {
-                (DateTime start, DateTime end) = PeriodRange(year, no, ctx.Plan.PeriodType);
-                string[] processes = SalesProcessCodes;
-
-                List<TrInvoiceHeader> headers = Db.TrInvoiceHeaders.AsNoTracking()
-                    .Include(h => h.TrInvoiceLines).ThenInclude(l => l.DcProduct)
-                    .Where(h => h.IsCompleted && !h.IsSuspended
-                             && processes.Contains(h.ProcessCode)
-                             && h.DocumentDate >= start && h.DocumentDate <= end
-                             && (!h.IsReturn || h.RelatedInvoiceId == null)
-                             && h.InvoiceHeaderId != excludeInvoiceId
-                             && h.TrInvoiceLines.Any(l => l.SalesPersonCode == sp))
-                    .ToList();
-
-                List<Guid> ids = headers.Select(h => h.InvoiceHeaderId).ToList();
-                Dictionary<Guid, List<TrInvoiceHeader>> returnsByInvoice = LoadReturns(ids, excludeInvoiceId);
-
-                decimal baseSum = 0m;
-                int count = 0;
-                List<object> traces = new();
-
-                foreach (TrInvoiceHeader h in headers)
+                if (trigger?.IsReturn != true)
                 {
-                    if (!ctx.AppliesToProcess(h.ProcessCode))
-                        continue;
-
-                    returnsByInvoice.TryGetValue(h.InvoiceHeaderId, out List<TrInvoiceHeader>? returns);
-                    InvoiceData data = BuildInvoiceData(h, returns ?? new List<TrInvoiceHeader>());
-
-                    decimal invBase = 0m;
-                    bool any = false;
-                    foreach (EffLine l in data.Lines.Where(x => string.Equals(x.SalesPersonCode, sp, StringComparison.OrdinalIgnoreCase)))
-                    {
-                        decimal? rate = ctx.RateFor(l.ProductCode, l.HierarchyCode);
-                        if (rate == null)
-                            continue;
-
-                        any = true;
-                        invBase += ctx.Plan.CalcMethod switch
-                        {
-                            BonusCalcMethod.GrossProfitPercent => l.NetLoc - l.Qty * l.Cost,
-                            BonusCalcMethod.PerUnitSold => l.Qty,
-                            _ => l.NetLoc
-                        };
-                    }
-
-                    if (!any)
-                        continue;
-
-                    decimal ratio = 1m;
-                    if (ctx.Plan.TriggerType == BonusTriggerType.OnCustomerPayment)
-                    {
-                        ratio = GetPaidRatio(data);
-                        invBase *= ratio;
-                    }
-
-                    count++;
-                    baseSum += invBase;
-                    traces.Add(new { Doc = h.DocumentNumber, Date = h.DocumentDate.ToString("yyyy-MM-dd"), Base = RoundAmount(invBase), PaidRatio = Math.Round(ratio, 4) });
+                    var sales = documents.Where(d => !d.Header.IsReturn).ToList();
+                    CalcResult calc = ComputePeriodExpected(ctx, assignment, sales, year, no);
+                    PostDelta(ctx, assignment, sp, isPeriodScope: true, calc, year, no, trigger);
                 }
 
-                return new PeriodAggregate(RoundAmount(baseSum), count, traces);
+                if (trigger?.IsReturn == false)
+                    return;
+
+                var returns = documents.Where(d => d.Header.IsReturn && d.Base < 0m)
+                    .OrderBy(d => d.Header.DocumentDate).ThenBy(d => d.Header.InvoiceHeaderId).ToList();
+                var previous = Db.TrSalesBonusTxns.AsNoTracking()
+                    .Where(t => t.SalesBonusPlanId == ctx.Plan.SalesBonusPlanId && t.SalesPersonCode == sp
+                             && t.PeriodYear == year && t.PeriodNo == no && t.TxnType != BonusTxnType.Adjust
+                             && t.TrInvoiceHeader != null && t.TrInvoiceHeader.IsReturn)
+                    .GroupBy(t => new { Id = t.InvoiceHeaderId!.Value, t.TrInvoiceHeader!.DocumentNumber })
+                    .Select(g => new { g.Key.Id, g.Key.DocumentNumber, Amount = g.Sum(t => t.Amount) })
+                    .ToDictionary(t => t.Id);
+
+                if (returns.Count > 0)
+                {
+                    CalcResult total = ComputePeriodExpected(ctx, assignment, returns, year, no);
+                    decimal returnBase = -returns.Sum(d => d.Base);
+                    // Cəmi yuvarlaqlaşdırırıq ki, payların cəmi dövrün bonusuna bərabər olsun.
+                    decimal cumulative = 0m, allocated = 0m;
+                    foreach (var doc in returns)
+                    {
+                        previous.Remove(doc.Header.InvoiceHeaderId, out var posted);
+                        cumulative -= doc.Base;
+                        decimal share = RoundAmount(total.Expected * cumulative / returnBase);
+                        var reversal = new CalcResult(allocated - share, RoundAmount(doc.Base), total.Rate,
+                            new { Scope = "Return", Invoice = doc.Header.DocumentNumber, PeriodBase = total.Base, PeriodBonus = total.Expected });
+                        PostDelta(ctx, assignment, sp, isPeriodScope: false, reversal, year, no, doc.Header, posted?.Amount ?? 0m);
+                        allocated = share;
+                    }
+                }
+
+                foreach (var row in previous.Values.Where(t => t.Amount != 0m))
+                {
+                    var header = new TrInvoiceHeader { InvoiceHeaderId = row.Id, DocumentNumber = row.DocumentNumber };
+                    PostDelta(ctx, assignment, sp, isPeriodScope: false, CalcResult.Zero("no longer eligible"), year, no, header, row.Amount);
+                }
             }
 
-            private CalcResult ComputePeriodExpected(PlanContext ctx, TrSalesBonusAssignment? assignment, PeriodAggregate agg, int year, int no)
+            private List<PeriodInvoice> GetPeriodInvoices(PlanContext ctx, string sp, int year, int no, bool? isReturn, Guid? excludeInvoiceId)
+            {
+                (DateTime start, DateTime end) = PeriodRange(year, no, ctx.Plan.PeriodType);
+                var invoiceIds = BonusLines(Db.TrInvoiceLines).Where(l => l.SalesPersonCode == sp).Select(l => l.InvoiceHeaderId);
+                var headers = Db.TrInvoiceHeaders.Where(h => h.IsCompleted && !h.IsSuspended
+                    && SalesProcessCodes.Contains(h.ProcessCode) && h.DocumentDate >= start && h.DocumentDate <= end
+                    && h.InvoiceHeaderId != excludeInvoiceId && invoiceIds.Contains(h.InvoiceHeaderId));
+                if (isReturn.HasValue)
+                    headers = headers.Where(h => h.IsReturn == isReturn.Value);
+
+                List<PeriodInvoice> documents = new();
+                foreach (InvoiceData data in InvoiceQuery(headers).ToList())
+                {
+                    if (!ctx.AppliesToProcess(data.Header.ProcessCode))
+                        continue;
+
+                    var lines = data.Lines.Where(l => string.Equals(l.SalesPersonCode, sp, StringComparison.OrdinalIgnoreCase)
+                        && ctx.RateFor(l.ProductCode, l.HierarchyCode).HasValue).ToList();
+                    if (lines.Count == 0)
+                        continue;
+
+                    decimal ratio = ctx.Plan.TriggerType == BonusTriggerType.OnCustomerPayment ? GetPaidRatio(data) : 1m;
+                    documents.Add(new PeriodInvoice(data.Header, lines.Sum(l => l.NetLoc) * ratio, ratio));
+                }
+                return documents;
+            }
+
+            private CalcResult ComputePeriodExpected(PlanContext ctx, TrSalesBonusAssignment? assignment, List<PeriodInvoice> documents, int year, int no)
             {
                 DcSalesBonusPlan plan = ctx.Plan;
-                decimal baseSum = agg.Base;
+                decimal baseSum = RoundAmount(documents.Sum(d => d.Header.IsReturn ? -d.Base : d.Base));
                 List<TierTrace> tierTrace = new();
                 decimal amount;
                 decimal achievement = 0m;
@@ -575,7 +564,7 @@ namespace Foxoft.AppCode.Service
                             amount = CalcTarget(baseSum, target, plan.TargetMinAchievementPercent, plan.Rate, plan.FixedAmount, ctx.Tiers, out achievement, tierTrace);
                             break;
                         case BonusCalcMethod.FixedAmount:
-                            amount = CalcFixed(plan.FixedAmount, agg.Count);
+                            amount = CalcFixed(plan.FixedAmount, documents.Count);
                             break;
                         default:
                             amount = 0m;
@@ -593,34 +582,32 @@ namespace Foxoft.AppCode.Service
                     TierMode = plan.CalcMethod == BonusCalcMethod.TieredSalesPercent ? plan.TierMode.ToString() : null,
                     Target = target,
                     Achievement = achievement,
-                    DocumentCount = agg.Count,
+                    DocumentCount = documents.Count,
                     MinBase = plan.MinBaseAmount,
                     Cap = plan.MaxBonusAmount,
                     Remark = remark,
                     Tiers = tierTrace,
-                    Invoices = agg.Traces
+                    Invoices = documents.Select(d => new { Doc = d.Header.DocumentNumber, Date = d.Header.DocumentDate.ToString("yyyy-MM-dd"), Base = RoundAmount(d.Base), PaidRatio = Math.Round(d.PaidRatio, 4) })
                 });
             }
 
             // ---------- Posting ----------
 
-            private void PostDelta(PlanContext ctx, TrSalesBonusAssignment? assignment, string sp, bool isPeriodScope, CalcResult calc, int year, int no, TrInvoiceHeader? invoice)
+            private void PostDelta(PlanContext ctx, TrSalesBonusAssignment? assignment, string sp, bool isPeriodScope, CalcResult calc, int year, int no, TrInvoiceHeader? invoice, decimal? periodReturnPosted = null)
             {
                 Guid planId = ctx.Plan.SalesBonusPlanId;
                 IQueryable<TrSalesBonusTxn> q = Db.TrSalesBonusTxns
                     .Where(t => t.SalesBonusPlanId == planId && t.SalesPersonCode == sp && t.TxnType != BonusTxnType.Adjust);
 
                 q = isPeriodScope
-                    ? q.Where(t => t.PeriodYear == year && t.PeriodNo == no)
+                    ? q.Where(t => t.PeriodYear == year && t.PeriodNo == no && (t.TrInvoiceHeader == null || !t.TrInvoiceHeader.IsReturn))
                     : q.Where(t => t.InvoiceHeaderId == invoice!.InvoiceHeaderId);
 
-                decimal posted = q.Sum(t => (decimal?)t.Amount) ?? 0m;
-
-                posted += Created.Where(t => t.SalesBonusPlanId == planId
-                                          && string.Equals(t.SalesPersonCode, sp, StringComparison.OrdinalIgnoreCase)
-                                          && (isPeriodScope ? (t.PeriodYear == year && t.PeriodNo == no)
-                                                            : t.InvoiceHeaderId == invoice!.InvoiceHeaderId))
-                                 .Sum(t => t.Amount);
+                decimal posted = periodReturnPosted ?? q.Sum(t => (decimal?)t.Amount) ?? 0m;
+                if (!isPeriodScope && !periodReturnPosted.HasValue)
+                    posted += Created.Where(t => t.SalesBonusPlanId == planId && t.InvoiceHeaderId == invoice!.InvoiceHeaderId
+                                              && string.Equals(t.SalesPersonCode, sp, StringComparison.OrdinalIgnoreCase))
+                                     .Sum(t => t.Amount);
 
                 decimal delta = RoundAmount(calc.Expected - posted);
 
@@ -721,10 +708,9 @@ namespace Foxoft.AppCode.Service
                     (start, end) = PeriodRange(year, no, ctx.Plan.PeriodType);
 
                 Guid planId = ctx.Plan.SalesBonusPlanId;
-                var sales = Db.TrInvoiceLines.Where(l => l.SalesPersonCode != null && l.SalesPersonCode != ""
-                    && SalesProcessCodes.Contains(l.TrInvoiceHeader.ProcessCode)
-                    && l.TrInvoiceHeader.DocumentDate >= start && l.TrInvoiceHeader.DocumentDate <= end
-                    && (!l.TrInvoiceHeader.IsReturn || l.TrInvoiceHeader.RelatedInvoiceId == null));
+                var sales = BonusLines(Db.TrInvoiceLines.Where(l => SalesProcessCodes.Contains(l.TrInvoiceHeader.ProcessCode)
+                    && l.TrInvoiceHeader.DocumentDate >= start && l.TrInvoiceHeader.DocumentDate <= end))
+                    .Where(l => l.SalesPersonCode != null && l.SalesPersonCode != "");
                 var posted = Db.TrSalesBonusTxns.Where(t => t.SalesBonusPlanId == planId && t.TxnType != BonusTxnType.Adjust);
                 var assignedSellers = Db.TrSalesBonusAssignments.Where(a => a.SalesBonusPlanId == planId && a.IsActive
                     && a.StartDate <= end && (a.EndDate == null || a.EndDate >= start)).Select(a => a.SalesPersonCode);
@@ -763,8 +749,8 @@ namespace Foxoft.AppCode.Service
 
                 foreach (var group in invoiceSellers.GroupBy(x => x.InvoiceHeaderId))
                 {
-                    InvoiceData data = LoadInvoiceData(group.Key, null);
-                    if (data.Header == null)
+                    InvoiceData? data = LoadInvoiceData(group.Key);
+                    if (data == null)
                         continue;
                     bool confirmed = data.Header.IsCompleted && !data.Header.IsSuspended;
                     foreach (var seller in group)
@@ -804,7 +790,7 @@ namespace Foxoft.AppCode.Service
             }
 
             /// <summary>
-            /// Ödənilmiş hissənin nisbəti: fakturaya (və onun qaytarmalarına) bağlı ödənişlər + müştərinin bağlı olmayan
+            /// Ödənilmiş hissənin nisbəti: yalnız həmin fakturaya bağlı ödənişlər + müştərinin bağlı olmayan
             /// ödənişlərinin FIFO (ən köhnə fakturadan) bölüşdürülməsi.
             /// </summary>
             private decimal GetPaidRatio(InvoiceData data)
@@ -812,15 +798,12 @@ namespace Foxoft.AppCode.Service
                 if (data.PaidRatio.HasValue)
                     return data.PaidRatio.Value;
 
-                List<Guid> ids = new() { data.Header!.InvoiceHeaderId };
-                ids.AddRange(data.ReturnIds);
-
                 decimal linked = Db.TrPaymentLines.AsNoTracking()
-                    .Where(l => l.TrPaymentHeader.InvoiceHeaderId != null && ids.Contains(l.TrPaymentHeader.InvoiceHeaderId.Value))
+                    .Where(l => l.TrPaymentHeader.InvoiceHeaderId == data.Header.InvoiceHeaderId)
                     .Sum(l => (decimal?)l.PaymentLoc) ?? 0m;
 
                 decimal fifo = 0m;
-                if (!string.IsNullOrWhiteSpace(data.Header.CurrAccCode))
+                if (!data.Header.IsReturn && !string.IsNullOrWhiteSpace(data.Header.CurrAccCode))
                 {
                     Dictionary<Guid, decimal> map = GetFifoAllocation(data.Header.CurrAccCode);
                     map.TryGetValue(data.Header.InvoiceHeaderId, out fifo);
@@ -853,29 +836,11 @@ namespace Foxoft.AppCode.Service
 
                 List<Guid> invoiceIds = invoices.Select(i => i.InvoiceHeaderId).ToList();
 
-                var returnMap = Db.TrInvoiceHeaders.AsNoTracking()
-                    .Where(h => h.IsReturn && h.RelatedInvoiceId != null && invoiceIds.Contains(h.RelatedInvoiceId.Value) && h.IsCompleted)
-                    .Select(h => new { h.InvoiceHeaderId, Original = h.RelatedInvoiceId!.Value, Net = h.TrInvoiceLines.Sum(l => (decimal?)l.NetAmountLoc) ?? 0m })
-                    .ToList();
-
-                Dictionary<Guid, Guid> returnToOriginal = returnMap.ToDictionary(r => r.InvoiceHeaderId, r => r.Original);
-                Dictionary<Guid, decimal> netAfterReturns = invoices.ToDictionary(i => i.InvoiceHeaderId, i => i.Net);
-                foreach (var r in returnMap)
-                    netAfterReturns[r.Original] = netAfterReturns.GetValueOrDefault(r.Original) + r.Net;
-
-                List<Guid> allIds = invoiceIds.Concat(returnToOriginal.Keys).ToList();
-                var linkedRaw = Db.TrPaymentLines.AsNoTracking()
-                    .Where(l => l.TrPaymentHeader.InvoiceHeaderId != null && allIds.Contains(l.TrPaymentHeader.InvoiceHeaderId.Value))
+                var linkedPaid = Db.TrPaymentLines.AsNoTracking()
+                    .Where(l => l.TrPaymentHeader.InvoiceHeaderId != null && invoiceIds.Contains(l.TrPaymentHeader.InvoiceHeaderId.Value))
                     .GroupBy(l => l.TrPaymentHeader.InvoiceHeaderId!.Value)
                     .Select(g => new { InvoiceId = g.Key, Paid = g.Sum(l => l.PaymentLoc) })
-                    .ToList();
-
-                Dictionary<Guid, decimal> linkedPaid = new();
-                foreach (var lp in linkedRaw)
-                {
-                    Guid target = returnToOriginal.TryGetValue(lp.InvoiceId, out Guid orig) ? orig : lp.InvoiceId;
-                    linkedPaid[target] = linkedPaid.GetValueOrDefault(target) + lp.Paid;
-                }
+                    .ToDictionary(lp => lp.InvoiceId, lp => lp.Paid);
 
                 decimal remaining = unlinked;
                 foreach (var inv in invoices)
@@ -883,7 +848,7 @@ namespace Foxoft.AppCode.Service
                     if (remaining <= 0m)
                         break;
 
-                    decimal due = netAfterReturns.GetValueOrDefault(inv.InvoiceHeaderId) - linkedPaid.GetValueOrDefault(inv.InvoiceHeaderId);
+                    decimal due = inv.Net - linkedPaid.GetValueOrDefault(inv.InvoiceHeaderId);
                     if (due <= 0m)
                         continue;
 
@@ -897,76 +862,34 @@ namespace Foxoft.AppCode.Service
 
             // ---------- Loading helpers ----------
 
-            private InvoiceData LoadInvoiceData(Guid invoiceHeaderId, Guid? excludeInvoiceId)
+            private static IQueryable<EffLine> BonusLines(IQueryable<TrInvoiceLine> lines)
             {
-                TrInvoiceHeader? header = Db.TrInvoiceHeaders.AsNoTracking()
-                    .Include(h => h.TrInvoiceLines).ThenInclude(l => l.DcProduct)
-                    .FirstOrDefault(h => h.InvoiceHeaderId == invoiceHeaderId);
-
-                if (header == null)
-                    return new InvoiceData();
-
-                Dictionary<Guid, List<TrInvoiceHeader>> returns = LoadReturns(new List<Guid> { invoiceHeaderId }, excludeInvoiceId);
-                returns.TryGetValue(invoiceHeaderId, out List<TrInvoiceHeader>? list);
-                return BuildInvoiceData(header, list ?? new List<TrInvoiceHeader>());
-            }
-
-            private Dictionary<Guid, List<TrInvoiceHeader>> LoadReturns(List<Guid> originalIds, Guid? excludeInvoiceId)
-            {
-                if (originalIds.Count == 0)
-                    return new Dictionary<Guid, List<TrInvoiceHeader>>();
-
-                List<TrInvoiceHeader> returns = Db.TrInvoiceHeaders.AsNoTracking()
-                    .Include(h => h.TrInvoiceLines).ThenInclude(l => l.DcProduct)
-                    .Where(h => h.IsReturn && h.RelatedInvoiceId != null && originalIds.Contains(h.RelatedInvoiceId.Value)
-                             && h.IsCompleted && !h.IsSuspended
-                             && h.InvoiceHeaderId != excludeInvoiceId)
-                    .ToList();
-
-                return returns.GroupBy(r => r.RelatedInvoiceId!.Value).ToDictionary(g => g.Key, g => g.ToList());
-            }
-
-            private InvoiceData BuildInvoiceData(TrInvoiceHeader header, List<TrInvoiceHeader> returns)
-            {
-                InvoiceData data = new() { Header = header };
-                Dictionary<Guid, TrInvoiceLine> originalLines = header.TrInvoiceLines.ToDictionary(l => l.InvoiceLineId);
-
-                foreach (TrInvoiceLine l in header.TrInvoiceLines)
-                    data.Lines.Add(ToEffLine(l, header.DocumentNumber, l.SalesPersonCode));
-
-                foreach (TrInvoiceHeader r in returns)
+                return lines.Select(l => new EffLine
                 {
-                    data.ReturnIds.Add(r.InvoiceHeaderId);
-                    foreach (TrInvoiceLine l in r.TrInvoiceLines)
-                    {
-                        string? sp = l.SalesPersonCode;
-                        if (string.IsNullOrWhiteSpace(sp) && l.RelatedLineId.HasValue && originalLines.TryGetValue(l.RelatedLineId.Value, out TrInvoiceLine? orig))
-                            sp = orig.SalesPersonCode;
-
-                        data.Lines.Add(ToEffLine(l, r.DocumentNumber, sp));
-                    }
-                }
-
-                data.NetLocTotal = data.Lines.Sum(l => l.NetLoc);
-                return data;
-            }
-
-            private static EffLine ToEffLine(TrInvoiceLine l, string docNum, string? salesPersonCode)
-            {
-                decimal qty = l.QtyIn + l.QtyOut;
-                decimal cost = l.ProductCost ?? l.DcProduct?.PurchasePrice ?? 0m;
-                return new EffLine
-                {
-                    LineId = l.InvoiceLineId,
+                    InvoiceHeaderId = l.InvoiceHeaderId,
                     ProductCode = l.ProductCode,
-                    HierarchyCode = l.DcProduct?.HierarchyCode,
-                    Qty = qty,
+                    HierarchyCode = l.DcProduct.HierarchyCode,
+                    Qty = l.QtyIn + l.QtyOut,
                     NetLoc = l.NetAmountLoc,
-                    Cost = cost,
-                    SalesPersonCode = salesPersonCode,
-                    DocNum = docNum
-                };
+                    Cost = l.ProductCost ?? l.DcProduct.PurchasePrice,
+                    SalesPersonCode = l.TrInvoiceHeader.IsReturn && string.IsNullOrWhiteSpace(l.SalesPersonCode)
+                        && l.RelatedLineId.HasValue && l.RelatedLine.InvoiceHeaderId == l.TrInvoiceHeader.RelatedInvoiceId
+                        ? l.RelatedLine.SalesPersonCode : l.SalesPersonCode
+                });
             }
+
+            private IQueryable<InvoiceData> InvoiceQuery(IQueryable<TrInvoiceHeader> headers)
+            {
+                var lines = BonusLines(Db.TrInvoiceLines);
+                return headers.AsNoTracking().Select(h => new InvoiceData
+                {
+                    Header = h,
+                    Lines = lines.Where(l => l.InvoiceHeaderId == h.InvoiceHeaderId).ToList()
+                });
+            }
+
+            private InvoiceData? LoadInvoiceData(Guid invoiceHeaderId) =>
+                InvoiceQuery(Db.TrInvoiceHeaders.Where(h => h.InvoiceHeaderId == invoiceHeaderId)).FirstOrDefault();
 
             private List<Guid> GetSellerPlanIds(string sp, DateTime date)
             {
@@ -1032,26 +955,24 @@ namespace Foxoft.AppCode.Service
             public static CalcResult Zero(string reason) => new(0m, 0m, 0m, new { Reason = reason });
         }
 
-        private sealed record PeriodAggregate(decimal Base, int Count, List<object> Traces);
+        private sealed record PeriodInvoice(TrInvoiceHeader Header, decimal Base, decimal PaidRatio);
 
         private sealed class EffLine
         {
-            public Guid LineId;
+            public Guid InvoiceHeaderId;
             public string ProductCode = string.Empty;
             public string? HierarchyCode;
             public decimal Qty;
             public decimal NetLoc;
             public decimal Cost;
             public string? SalesPersonCode;
-            public string DocNum = string.Empty;
         }
 
         private sealed class InvoiceData
         {
-            public TrInvoiceHeader? Header;
-            public readonly List<EffLine> Lines = new();
-            public readonly List<Guid> ReturnIds = new();
-            public decimal NetLocTotal;
+            public required TrInvoiceHeader Header;
+            public required List<EffLine> Lines;
+            public decimal NetLocTotal => Lines.Sum(l => l.NetLoc);
             public decimal? PaidRatio;
             public decimal PaidLoc;
         }
