@@ -762,6 +762,8 @@ namespace Foxoft
                 string printerName = GetPrinterName(trInvoiceHeader?.DcTerminal?.PrinterName ?? efMethods.SelectEntityById<DcTerminal>(Settings.Default.TerminalId)?.PrinterName);
 
                 trInvoiceHeader.IsCompleted = true;
+                trInvoiceHeader.IsSuspended = false;
+                dbContext.Entry(trInvoiceHeader).Property(x => x.IsSuspended).IsModified = true;
                 dbContext.SaveChanges();
 
                 SyncSalesBonusSafe(completedInvoiceId);
@@ -1275,8 +1277,8 @@ namespace Foxoft
 
         void ParentForm_FormClosing(object sender, FormClosingEventArgs e) // Parent Form Closing event
         {
-            if (efMethods.EntityExists<TrInvoiceHeader>(trInvoiceHeader.InvoiceHeaderId))
-                efMethods.UpdateInvoiceIsSuspended(trInvoiceHeader.InvoiceHeaderId, true);
+            if (trInvoiceHeader is not null)
+                efMethods.SuspendIncompleteInvoice(trInvoiceHeader.InvoiceHeaderId);
 
             _lockHeartbeatTimer?.Stop();
             _lockHeartbeatTimer?.Dispose();

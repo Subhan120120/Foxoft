@@ -1895,21 +1895,23 @@ END
         {
             using subContext db = new();
 
-            if (EntityExists<TrInvoiceHeader>(invoiceHeaderId))
-            {
-                TrInvoiceHeader trInvoiceHeader = new() { InvoiceHeaderId = invoiceHeaderId, IsCompleted = true };
-                db.Entry(trInvoiceHeader).Property(x => x.IsCompleted).IsModified = true;
-                return db.SaveChanges();
-            }
-            else return 0;
+            return db.TrInvoiceHeaders
+                .Where(x => x.InvoiceHeaderId == invoiceHeaderId)
+                .ExecuteUpdate(s => s
+                    .SetProperty(x => x.IsCompleted, true)
+                    .SetProperty(x => x.IsSuspended, x => x.ProcessCode == "RS" ? false : x.IsSuspended)
+                    .SetProperty(x => x.LastUpdatedDate, DateTime.Now));
         }
 
-        public int UpdateInvoiceIsSuspended(Guid invoiceHeaderId, bool isSuspended)
+        public int SuspendIncompleteInvoice(Guid invoiceHeaderId)
         {
             using subContext db = new();
-            TrInvoiceHeader trInvoiceHeader = new() { InvoiceHeaderId = invoiceHeaderId, IsSuspended = isSuspended };
-            db.Entry(trInvoiceHeader).Property(x => x.IsSuspended).IsModified = true;
-            return db.SaveChanges();
+
+            return db.TrInvoiceHeaders
+                .Where(x => x.InvoiceHeaderId == invoiceHeaderId && !x.IsCompleted && !x.IsSuspended)
+                .ExecuteUpdate(s => s
+                    .SetProperty(x => x.IsSuspended, true)
+                    .SetProperty(x => x.LastUpdatedDate, DateTime.Now));
         }
 
         public int UpdateInvoiceIsLocked(Guid invoiceHeaderId, bool isLocked)
