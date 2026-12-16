@@ -47,6 +47,7 @@ namespace Foxoft
             txtEdit_Cashless = new DevExpress.XtraEditors.TextEdit();
             txtEdit_Bonus = new DevExpress.XtraEditors.TextEdit();
             txtEdit_LoyaltyBalance = new DevExpress.XtraEditors.TextEdit();
+            lbl_Overpayment = new DevExpress.XtraEditors.LabelControl();
             btn_Cancel = new DevExpress.XtraEditors.SimpleButton();
             btn_Ok = new DevExpress.XtraEditors.SimpleButton();
             lUE_cashCurrency = new DevExpress.XtraEditors.LookUpEdit();
@@ -69,7 +70,7 @@ namespace Foxoft
             lCI_LoyaltyBalance = new DevExpress.XtraLayout.LayoutControlItem();
             lCI_Cancel = new DevExpress.XtraLayout.LayoutControlItem();
             lCI_Ok = new DevExpress.XtraLayout.LayoutControlItem();
-            emptySpaceItem1 = new DevExpress.XtraLayout.EmptySpaceItem();
+            lCI_Overpayment = new DevExpress.XtraLayout.LayoutControlItem();
             LCG_InputPad = new DevExpress.XtraLayout.LayoutControlGroup();
             LCI_InpudPad = new DevExpress.XtraLayout.LayoutControlItem();
             lCI_Date = new DevExpress.XtraLayout.LayoutControlItem();
@@ -110,7 +111,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)lCI_LoyaltyBalance).BeginInit();
             ((System.ComponentModel.ISupportInitialize)lCI_Cancel).BeginInit();
             ((System.ComponentModel.ISupportInitialize)lCI_Ok).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)emptySpaceItem1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)lCI_Overpayment).BeginInit();
             ((System.ComponentModel.ISupportInitialize)LCG_InputPad).BeginInit();
             ((System.ComponentModel.ISupportInitialize)LCI_InpudPad).BeginInit();
             ((System.ComponentModel.ISupportInitialize)lCI_Date).BeginInit();
@@ -132,6 +133,7 @@ namespace Foxoft
             lC_Root.Controls.Add(txtEdit_Cashless);
             lC_Root.Controls.Add(txtEdit_Bonus);
             lC_Root.Controls.Add(txtEdit_LoyaltyBalance);
+            lC_Root.Controls.Add(lbl_Overpayment);
             lC_Root.Controls.Add(btn_Cancel);
             lC_Root.Controls.Add(btn_Ok);
             lC_Root.Controls.Add(lUE_cashCurrency);
@@ -298,6 +300,21 @@ namespace Foxoft
             txtEdit_LoyaltyBalance.Size = new Size(201, 32);
             txtEdit_LoyaltyBalance.StyleController = lC_Root;
             txtEdit_LoyaltyBalance.TabIndex = 13;
+            //
+            // lbl_Overpayment
+            //
+            lbl_Overpayment.Appearance.Font = new Font("Tahoma", 16F, FontStyle.Bold);
+            lbl_Overpayment.Appearance.ForeColor = DevExpress.LookAndFeel.DXSkinColors.ForeColors.Critical;
+            lbl_Overpayment.Appearance.Options.UseFont = true;
+            lbl_Overpayment.Appearance.Options.UseForeColor = false;
+            lbl_Overpayment.Appearance.Options.UseTextOptions = true;
+            lbl_Overpayment.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
+            lbl_Overpayment.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
+            lbl_Overpayment.Location = new Point(145, 423);
+            lbl_Overpayment.Name = "lbl_Overpayment";
+            lbl_Overpayment.Size = new Size(401, 77);
+            lbl_Overpayment.StyleController = lC_Root;
+            lbl_Overpayment.TabStop = false;
             // 
             // btn_Cancel
             // 
@@ -373,7 +390,7 @@ namespace Foxoft
             // 
             lCG_Root.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
             lCG_Root.GroupBordersVisible = false;
-            lCG_Root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { lCG_Cash, lCG_Cashless, lCG_CustomerBonus, lCI_Cancel, lCI_Ok, emptySpaceItem1, LCG_InputPad, lCI_Date, LCI_LineDescription, emptySpaceItem2 });
+            lCG_Root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { lCG_Cash, lCG_Cashless, lCG_CustomerBonus, lCI_Cancel, lCI_Ok, lCI_Overpayment, LCG_InputPad, lCI_Date, LCI_LineDescription, emptySpaceItem2 });
             lCG_Root.Name = "Root";
             lCG_Root.Size = new Size(761, 512);
             lCG_Root.TextVisible = false;
@@ -529,11 +546,19 @@ namespace Foxoft
             lCI_Ok.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             lCI_Ok.TextVisible = false;
             // 
-            // emptySpaceItem1
+            // lCI_Overpayment
             // 
-            emptySpaceItem1.Location = new Point(0, 411);
-            emptySpaceItem1.Name = "emptySpaceItem1";
-            emptySpaceItem1.Size = new Size(538, 81);
+            lCI_Overpayment.AppearanceItemCaption.Font = new Font("Tahoma", 14F);
+            lCI_Overpayment.AppearanceItemCaption.Options.UseFont = true;
+            lCI_Overpayment.Control = lbl_Overpayment;
+            lCI_Overpayment.Location = new Point(0, 411);
+            lCI_Overpayment.MinSize = new Size(260, 36);
+            lCI_Overpayment.Name = "lCI_Overpayment";
+            lCI_Overpayment.Size = new Size(538, 81);
+            lCI_Overpayment.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            lCI_Overpayment.Text = Resources.Form_Payment_Label_Overpayment;
+            lCI_Overpayment.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.AutoSize;
+            lCI_Overpayment.TextToControlDistance = 12;
             // 
             // LCG_InputPad
             // 
@@ -632,7 +657,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)lCI_LoyaltyBalance).EndInit();
             ((System.ComponentModel.ISupportInitialize)lCI_Cancel).EndInit();
             ((System.ComponentModel.ISupportInitialize)lCI_Ok).EndInit();
-            ((System.ComponentModel.ISupportInitialize)emptySpaceItem1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)lCI_Overpayment).EndInit();
             ((System.ComponentModel.ISupportInitialize)LCG_InputPad).EndInit();
             ((System.ComponentModel.ISupportInitialize)LCI_InpudPad).EndInit();
             ((System.ComponentModel.ISupportInitialize)lCI_Date).EndInit();
@@ -652,7 +677,8 @@ namespace Foxoft
         private DevExpress.XtraLayout.LayoutControlItem lCI_Cash;
         private DevExpress.XtraLayout.LayoutControlItem lCI_Cashless;
         private DevExpress.XtraLayout.LayoutControlItem lCI_CustomerBonus;
-        private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem1;
+        private DevExpress.XtraEditors.LabelControl lbl_Overpayment;
+        private DevExpress.XtraLayout.LayoutControlItem lCI_Overpayment;
         private DevExpress.XtraLayout.LayoutControlItem lCI_LoyaltyBalance;
         private DevExpress.XtraEditors.SimpleButton btn_Cancel;
         private DevExpress.XtraEditors.SimpleButton btn_Ok;

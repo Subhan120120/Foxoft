@@ -3134,6 +3134,9 @@
   <data name="Form_Payment_Label_Cash" xml:space="preserve">
     <value>Nağd</value>
   </data>
+  <data name="Form_Payment_Label_Overpayment" xml:space="preserve">
+    <value>Artıq ödəniş</value>
+  </data>
   <data name="Form_Payment_CashRegister" xml:space="preserve">
     <value>Kassa Hesabı</value>
   </data>

@@ -14920,6 +14920,15 @@ namespace Foxoft.Properties {
                 return ResourceManager.GetString("Form_Payment_Label_Cash", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Overpayment.
+        /// </summary>
+        public static string Form_Payment_Label_Overpayment {
+            get {
+                return ResourceManager.GetString("Form_Payment_Label_Overpayment", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Payment Method.

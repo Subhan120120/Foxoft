@@ -3134,6 +3134,9 @@
   <data name="Form_Payment_Label_Cash" xml:space="preserve">
     <value>Cash</value>
   </data>
+  <data name="Form_Payment_Label_Overpayment" xml:space="preserve">
+    <value>Overpayment</value>
+  </data>
   <data name="Form_Payment_CashRegister" xml:space="preserve">
     <value>Cash Register Account</value>
   </data>

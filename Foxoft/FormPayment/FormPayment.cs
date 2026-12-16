@@ -27,6 +27,7 @@ namespace Foxoft
 
         private decimal availableBonus = 0m;
         private decimal expectedPayLoc = 0m;
+        private decimal _displayDueLoc;
 
         private const decimal PayTolerance = 0.01m;
         private bool isNegativ = false;
@@ -37,6 +38,7 @@ namespace Foxoft
 
         private readonly List<int>? _allowedPaymentMethodIds;
         private List<PaymentType>? _allowedPaymentTypes;
+        private readonly bool _canUseBonus;
         private bool _paymentLoaded;
 
         public FormPayment()
@@ -44,6 +46,8 @@ namespace Foxoft
             InitializeComponent();
 
             _loyalty = new LoyaltyService(_db);
+            _canUseBonus = Settings.Default.AppSetting?.UseLoyalty == true
+                && efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusPayment");
 
             Name = "PaymentDetail";
             AcceptButton = btn_Ok;
@@ -60,10 +64,8 @@ namespace Foxoft
             trInvoiceHeader = invoiceHeader;
             expectedPayLoc = Math.Abs(pay);
 
-            if (trInvoiceHeader.InvoiceHeaderId != null && HasInvoice())
+            if (_canUseBonus && HasInvoice() && trInvoiceHeader.LoyaltyCardId.HasValue)
                 availableBonus = efMethods.SelectLoyaltyBalanceExceptInvoice(trInvoiceHeader.LoyaltyCardId, trInvoiceHeader.InvoiceHeaderId);
-
-            txtEdit_LoyaltyBalance.EditValue = availableBonus;
 
             PaymentDefaults(invoiceHeader);
 
@@ -94,25 +96,18 @@ namespace Foxoft
 
         private void ApplyAllowedPaymentTypeState()
         {
-            bool hasBonusPaymentClaim = efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusPayment");
-
             bool onlyCash = _allowedPaymentTypes?.Count == 1 && _allowedPaymentTypes.Contains(PaymentType.Cash);
             bool onlyCashless = _allowedPaymentTypes?.Count == 1 && _allowedPaymentTypes.Contains(PaymentType.Cashless);
             bool onlyBonus = _allowedPaymentTypes.Contains(PaymentType.Bonus);
 
-            if (!hasBonusPaymentClaim)
+            if (onlyBonus && !_canUseBonus)
             {
-                txtEdit_Bonus.EditValue = 0m;
-                trPaymentLineBonus.Payment = 0m;
-                lCG_CustomerBonus.Visibility = LayoutVisibility.Never;
-                lCG_CustomerBonus.Enabled = false;
-
-                if (onlyBonus)
-                {
-                    onlyBonus = false;
-                    onlyCash = true;
-                }
+                onlyBonus = false;
+                onlyCash = true;
             }
+
+            lCG_CustomerBonus.Visibility = _canUseBonus ? LayoutVisibility.Always : LayoutVisibility.Never;
+            lCG_CustomerBonus.Enabled = _canUseBonus && !onlyCash && !onlyCashless;
 
             if (onlyCash)
             {
@@ -130,7 +125,6 @@ namespace Foxoft
 
                 lCG_Cashless.Enabled = false;
                 lCG_Cash.Enabled = true;
-                lCG_CustomerBonus.Enabled = false; // Disable Bonus
             }
             else if (onlyCashless)
             {
@@ -141,19 +135,16 @@ namespace Foxoft
 
                 lCG_Cash.Enabled = false;
                 lCG_Cashless.Enabled = true;
-                lCG_CustomerBonus.Enabled = false; // Disable Bonus
             }
-            else if (onlyBonus && hasBonusPaymentClaim)
+            else if (onlyBonus)
             {
                 lCG_Cash.Enabled = false;
                 lCG_Cashless.Enabled = false;
-                lCG_CustomerBonus.Enabled = true; // Enable Bonus
             }
             else
             {
                 lCG_Cash.Enabled = true;
                 lCG_Cashless.Enabled = true;
-                lCG_CustomerBonus.Enabled = hasBonusPaymentClaim; // Enable Bonus if both are available
             }
         }
 
@@ -167,6 +158,7 @@ namespace Foxoft
             switch (paymentType)
             {
                 case PaymentType.Cash:
+                case PaymentType.Bonus when !_canUseBonus:
                     trPaymentLineCash.Payment = absPay;
                     break;
 
@@ -175,11 +167,6 @@ namespace Foxoft
                     break;
 
                 case PaymentType.Bonus:
-                    if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusPayment"))
-                    {
-                        trPaymentLineCash.Payment = absPay;
-                        break;
-                    }
                     var bonusToUse = Math.Min(absPay, availableBonus);
                     var remaining = absPay - bonusToUse;
                     trPaymentLineBonus.Payment = bonusToUse;
@@ -254,7 +241,9 @@ namespace Foxoft
         private void FormPayment_Load(object sender, EventArgs e)
         {
             FillControls();
+            _displayDueLoc = ResolveDueLoc();
             _paymentLoaded = true;
+            UpdateOverpayment();
         }
 
         private void FillControls()
@@ -268,7 +257,11 @@ namespace Foxoft
             txtEdit_Cashless.EditValue = trPaymentLineCashless.PaymentLoc;
             lUE_CashlessCurrency.EditValue = trPaymentLineCashless.CurrencyCode;
 
-            txtEdit_Bonus.EditValue = trPaymentLineBonus.PaymentLoc;
+            if (_canUseBonus)
+            {
+                txtEdit_LoyaltyBalance.EditValue = availableBonus;
+                txtEdit_Bonus.EditValue = trPaymentLineBonus.PaymentLoc;
+            }
 
             var currencies = efMethods.SelectEntities<DcCurrency>();
             lUE_cashCurrency.Properties.DataSource = currencies;
@@ -314,6 +307,7 @@ namespace Foxoft
         {
             trPaymentLineCash.Payment = TryGetDecimal(txtEdit_Cash.EditValue);
             txtEdit_Cash.DoValidate();
+            UpdateOverpayment();
         }
 
         private void txtEdit_Cash_Validating(object sender, CancelEventArgs e)
@@ -339,6 +333,8 @@ namespace Foxoft
             var rateObj = lUE_cashCurrency.GetColumnValue(nameof(DcCurrency.ExchangeRate));
             if (rateObj != null && float.TryParse(rateObj.ToString(), out var rate))
                 trPaymentLineCash.ExchangeRate = rate;
+
+            UpdateOverpayment();
         }
 
         private void lUE_PaymentMethod_EditValueChanged(object sender, EventArgs e)
@@ -394,6 +390,7 @@ namespace Foxoft
             trPaymentLineCashless.Payment = TryGetDecimal(txtEdit_Cashless.EditValue);
             txtEdit_Cashless.DoValidate();
             RecalcCashlessCommission();
+            UpdateOverpayment();
         }
         private void textEditCashless_Validating(object sender, CancelEventArgs e)
         {
@@ -415,6 +412,7 @@ namespace Foxoft
                 trPaymentLineCashless.ExchangeRate = rate;
 
             RecalcCashlessCommission();
+            UpdateOverpayment();
         }
 
         private void btnEdit_BankAccout_ButtonClick(object sender, ButtonPressedEventArgs e)
@@ -433,13 +431,16 @@ namespace Foxoft
 
         private void textEditBonus_EditValueChanged(object sender, EventArgs e)
         {
+            if (!_canUseBonus) return;
+
             trPaymentLineBonus.Payment = TryGetDecimal(txtEdit_Bonus.EditValue);
             txtEdit_Bonus.DoValidate();
+            UpdateOverpayment();
         }
 
         private void textEditBonus_Validating(object sender, CancelEventArgs e)
         {
-            if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusPayment")) { e.Cancel = true; return; }
+            if (!_canUseBonus) { e.Cancel = true; return; }
             if (trInvoiceHeader.LoyaltyCardId is null) { e.Cancel = true; return; }
             if (trPaymentLineBonus.Payment < 0) { e.Cancel = true; return; }
 
@@ -764,15 +765,28 @@ namespace Foxoft
             return invoiceSum > 0 ? invoiceSum : 0m;
         }
 
+        private decimal GetOverpaymentLoc(decimal dueLoc)
+        {
+            if (dueLoc <= 0) return 0m;
+
+            var overLoc = TotalPaidLoc() - dueLoc;
+            return overLoc > PayTolerance ? overLoc : 0m;
+        }
+
+        private void UpdateOverpayment()
+        {
+            if (!_paymentLoaded) return;
+
+            var overpayment = GetOverpaymentLoc(_displayDueLoc);
+            lbl_Overpayment.Appearance.Options.UseForeColor = overpayment > 0m;
+            lbl_Overpayment.Text = $"{overpayment:N2} {Settings.Default.AppSetting.LocalCurrencyCode}";
+        }
+
         private bool ApplyOverpaymentMode()
         {
             var dueLoc = ResolveDueLoc();
-            if (dueLoc <= 0) return true;
-
-            var paidLoc = TotalPaidLoc();
-            if (paidLoc <= dueLoc + PayTolerance) return true;
-
-            var overLoc = paidLoc - dueLoc;
+            var overLoc = GetOverpaymentLoc(dueLoc);
+            if (overLoc == 0m) return true;
 
             var mode = (OverpaymentMode)Settings.Default.AppSetting.OverpaymentMode;
 
