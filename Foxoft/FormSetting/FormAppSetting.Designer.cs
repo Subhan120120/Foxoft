@@ -68,7 +68,7 @@ namespace Foxoft
                         TransferAutoApproveCheckEdit = new DevExpress.XtraEditors.CheckEdit();
             layoutControlGroupOpenAi = new DevExpress.XtraLayout.LayoutControlGroup();
             ItemForOpenAIApiKey = new DevExpress.XtraLayout.LayoutControlItem();
-            txtOpenAIApiKey = new DevExpress.XtraEditors.ButtonEdit();
+            txtOpenAIApiKey = new DevExpress.XtraEditors.TextEdit();
             ItemForOpenAIModel = new DevExpress.XtraLayout.LayoutControlItem();
             cbeOpenAIModel = new DevExpress.XtraEditors.ComboBoxEdit();
             ItemForTestOpenAI = new DevExpress.XtraLayout.LayoutControlItem();
@@ -737,16 +737,12 @@ namespace Foxoft
                         // 
             // txtOpenAIApiKey
             // 
-            txtOpenAIApiKey.DataBindings.Add(new Binding("EditValue", appSettingBindingSource, "OpenAIApiKey", true));
             txtOpenAIApiKey.Location = new Point(164, 310);
             txtOpenAIApiKey.Name = "txtOpenAIApiKey";
-            txtOpenAIApiKey.Properties.UseSystemPasswordChar = true;
-            txtOpenAIApiKey.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Glyph) { Caption = "Göstər" }});
+            txtOpenAIApiKey.Properties.PasswordChar = '*';
             txtOpenAIApiKey.Size = new Size(209, 20);
             txtOpenAIApiKey.StyleController = dataLayoutControl1;
             txtOpenAIApiKey.TabIndex = 28;
-            txtOpenAIApiKey.ButtonClick += txtOpenAIApiKey_ButtonClick;
             // 
             // cbeOpenAIModel
             // 
@@ -1288,7 +1284,7 @@ namespace Foxoft
                 private DevExpress.XtraLayout.LayoutControlGroup layoutControlGroupSystem;
         private DevExpress.XtraLayout.LayoutControlGroup layoutControlGroupOpenAi;
         private DevExpress.XtraLayout.LayoutControlItem ItemForOpenAIApiKey;
-        private DevExpress.XtraEditors.ButtonEdit txtOpenAIApiKey;
+        private DevExpress.XtraEditors.TextEdit txtOpenAIApiKey;
         private DevExpress.XtraLayout.LayoutControlItem ItemForOpenAIModel;
         private DevExpress.XtraEditors.ComboBoxEdit cbeOpenAIModel;
         private DevExpress.XtraLayout.LayoutControlItem ItemForTestOpenAI;

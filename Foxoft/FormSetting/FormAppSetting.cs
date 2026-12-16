@@ -105,6 +105,7 @@ namespace Foxoft
 
             OverpaymentModeImageComboBoxEdit.EditValue = (int)AppSetting.OverpaymentMode;
             SetSelectedIdsManual(AppSetting.POSFindProductBy);
+            ResetApiKeyEditor();
             LoadNumberFormatFromSetting();
         }
 
@@ -135,7 +136,21 @@ namespace Foxoft
                 if (ucMessagingSetting1.IsLoaded)
                     ucMessagingSetting1.SaveMessagingSettings();
 
-                dbContext.SaveChanges();
+                string newKey = txtOpenAIApiKey.Text.Trim();
+                string previousKey = AppSetting.OpenAIApiKey;
+                if (newKey.Length > 0)
+                    AppSetting.OpenAIApiKey = newKey;
+
+                try
+                {
+                    dbContext.SaveChanges();
+                }
+                catch
+                {
+                    AppSetting.OpenAIApiKey = previousKey;
+                    throw;
+                }
+                ResetApiKeyEditor();
 
                 Settings.Default.AppSetting = AppSetting;
                 Settings.Default.Save();
@@ -352,15 +367,17 @@ namespace Foxoft
             GC.WaitForPendingFinalizers();
         }
 
-        private void txtOpenAIApiKey_ButtonClick(object sender, ButtonPressedEventArgs e)
+        private void ResetApiKeyEditor()
         {
-            txtOpenAIApiKey.Properties.UseSystemPasswordChar = !txtOpenAIApiKey.Properties.UseSystemPasswordChar;
-            e.Button.Caption = txtOpenAIApiKey.Properties.UseSystemPasswordChar ? "Göstər" : "Gizlət";
+            txtOpenAIApiKey.EditValue = null;
+            txtOpenAIApiKey.Properties.NullValuePrompt = string.IsNullOrWhiteSpace(AppSetting.OpenAIApiKey) ? string.Empty : "********";
         }
 
         private async void btn_TestOpenAI_Click(object sender, EventArgs e)
         {
             string apiKey = txtOpenAIApiKey.Text.Trim();
+            if (apiKey.Length == 0)
+                apiKey = AppSetting.OpenAIApiKey;
             if (string.IsNullOrWhiteSpace(apiKey))
             {
                 XtraMessageBox.Show(Resources.Form_InvoiceWizard_ApiKeyRequired, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -373,11 +390,11 @@ namespace Foxoft
                 InvoiceOcrService ocrService = new();
                 string model = string.IsNullOrWhiteSpace(cbeOpenAIModel.Text) ? "gpt-4o" : cbeOpenAIModel.Text.Trim();
                 var (success, message) = await ocrService.TestConnectionAsync(apiKey, model);
-                XtraMessageBox.Show(message, success ? Resources.Common_Info : Resources.Common_Error, MessageBoxButtons.OK, success ? MessageBoxIcon.Information : MessageBoxIcon.Error);
+                XtraMessageBox.Show(success ? message : string.Format(Resources.Form_InvoiceWizard_ConnectionFailed, Resources.Common_Error), success ? Resources.Common_Info : Resources.Common_Error, MessageBoxButtons.OK, success ? MessageBoxIcon.Information : MessageBoxIcon.Error);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                XtraMessageBox.Show(ex.Message, Resources.Common_Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(string.Format(Resources.Form_InvoiceWizard_ConnectionFailed, Resources.Common_Error), Resources.Common_Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
