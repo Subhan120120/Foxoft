@@ -1,3 +1,4 @@
+using DevExpress.Utils.Animation;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraLayout.Utils;
@@ -36,6 +37,7 @@ namespace Foxoft
 
         private readonly List<int>? _allowedPaymentMethodIds;
         private List<PaymentType>? _allowedPaymentTypes;
+        private bool _paymentLoaded;
 
         public FormPayment()
         {
@@ -249,7 +251,11 @@ namespace Foxoft
             line.CreatedUserName = Authorization.CurrAccCode;
         }
 
-        private void FormPayment_Load(object sender, EventArgs e) => FillControls();
+        private void FormPayment_Load(object sender, EventArgs e)
+        {
+            FillControls();
+            _paymentLoaded = true;
+        }
 
         private void FillControls()
         {
@@ -344,8 +350,6 @@ namespace Foxoft
 
             var isRedirected = dcPaymentMethod.IsRedirected;
 
-            LayoutControlAnimator.SetVisibilityWithAnimation(lCI_BankCurrAcc, isRedirected ? LayoutVisibility.Never : LayoutVisibility.Always);
-
             if (isRedirected)
             {
                 btnEdit_BankAccout.EditValue = null;
@@ -371,10 +375,18 @@ namespace Foxoft
             LUE_PaymentPlan.Properties.DataSource = paymentPlans;
             LUE_PaymentPlan.EditValue = hasPlans ? efMethods.SelectPaymentPlanDefault(dcPaymentMethod.PaymentMethodId)?.PaymentPlanCode : null;
 
-            LayoutControlAnimator.SetVisibilityWithAnimation(LCI_PaymentPlan, hasPlans ? LayoutVisibility.Always : LayoutVisibility.Never);
-            LayoutControlAnimator.SetVisibilityWithAnimation(LCI_CashlessCommission, hasPlans ? LayoutVisibility.Always : LayoutVisibility.Never);
-
             RecalcCashlessCommission();
+
+            var planVisibility = hasPlans ? LayoutVisibility.Always : LayoutVisibility.Never;
+            lC_Root.SetVisibilityWithAnimation(paymentTransitionManager, _paymentLoaded,
+                (lCI_BankCurrAcc, isRedirected ? LayoutVisibility.Never : LayoutVisibility.Always),
+                (LCI_PaymentPlan, planVisibility),
+                (LCI_CashlessCommission, planVisibility));
+        }
+
+        private void paymentTransitionManager_CustomTransition(ITransition transition, CustomTransitionEventArgs e)
+        {
+            e.Regions = [Rectangle.FromLTRB(0, lUE_PaymentMethod.Bottom, ucNumberPad.Left, btn_Ok.Top)];
         }
 
         private void textEditCashless_EditValueChanged(object sender, EventArgs e)

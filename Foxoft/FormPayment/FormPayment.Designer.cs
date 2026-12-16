@@ -33,6 +33,8 @@ namespace Foxoft
         {
             components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormPayment));
+            DevExpress.Utils.Animation.Transition paymentTransition = new DevExpress.Utils.Animation.Transition();
+            DevExpress.Utils.Animation.FadeTransition paymentFade = new DevExpress.Utils.Animation.FadeTransition();
             lC_Root = new DevExpress.XtraLayout.LayoutControl();
             ucNumberPad = new UCNumberPad();
             txt_CashlessCommission = new DevExpress.XtraEditors.TextEdit();
@@ -74,6 +76,7 @@ namespace Foxoft
             LCI_LineDescription = new DevExpress.XtraLayout.LayoutControlItem();
             emptySpaceItem2 = new DevExpress.XtraLayout.EmptySpaceItem();
             dxErrorProvider1 = new DevExpress.XtraEditors.DXErrorProvider.DXErrorProvider(components);
+            paymentTransitionManager = new DevExpress.Utils.Animation.TransitionManager(components);
             ((System.ComponentModel.ISupportInitialize)lC_Root).BeginInit();
             lC_Root.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)txt_CashlessCommission.Properties).BeginInit();
@@ -576,6 +579,15 @@ namespace Foxoft
             // dxErrorProvider1
             // 
             dxErrorProvider1.ContainerControl = this;
+            //
+            // paymentTransitionManager
+            //
+            paymentTransitionManager.FrameCount = 160;
+            paymentTransitionManager.ShowWaitingIndicator = false;
+            paymentTransition.Control = lC_Root;
+            paymentTransition.TransitionType = paymentFade;
+            paymentTransitionManager.Transitions.Add(paymentTransition);
+            paymentTransitionManager.CustomTransition += paymentTransitionManager_CustomTransition;
             // 
             // FormPayment
             // 
@@ -662,6 +674,7 @@ namespace Foxoft
         private DevExpress.XtraEditors.LookUpEdit lUE_PaymentMethod;
         private DevExpress.XtraLayout.LayoutControlItem lCI_PaymentMethod;
         private DevExpress.XtraEditors.DXErrorProvider.DXErrorProvider dxErrorProvider1;
+        private DevExpress.Utils.Animation.TransitionManager paymentTransitionManager;
         private DevExpress.XtraEditors.LookUpEdit LUE_PaymentPlan;
         private DevExpress.XtraLayout.LayoutControlItem LCI_PaymentPlan;
         private DevExpress.XtraLayout.LayoutControlItem LCI_CashlessCommission;
