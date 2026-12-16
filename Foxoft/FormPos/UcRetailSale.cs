@@ -3,6 +3,7 @@ using DevExpress.Mvvm.Native;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Views.Base;
 using DevExpress.XtraGrid.Views.Grid;
+using DevExpress.XtraLayout.Utils;
 using DevExpress.XtraReports.UI;
 using DevExpress.XtraSplashScreen;
 using Foxoft.AppCode;
@@ -52,6 +53,14 @@ namespace Foxoft
             => Settings.Default.AppSetting != null
             && Settings.Default.AppSetting.UseCampaign;
 
+        private bool CanPayWithBonus
+            => Settings.Default.AppSetting?.UseLoyalty == true
+            && efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusPayment");
+
+        private bool CanEarnBonus
+            => Settings.Default.AppSetting?.UseLoyalty == true
+            && efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusEarn");
+
         private CampaignService _campaignService = null!;
         private string? _promoCode = null;
         private bool _cashOnlyCampaignApplied = false;
@@ -95,11 +104,9 @@ namespace Foxoft
 
             InitializeResourseName();
 
-            LoadShortcuts();
-
             LoadLayout();
 
-            ApplyPosButtonSettings();
+            LoadShortcuts();
         }
 
         private void LoadShortcuts()
@@ -137,7 +144,7 @@ namespace Foxoft
 
             foreach (var kvp in shortcuts)
             {
-                if (buttonMap.TryGetValue(kvp.Key, out var mapping))
+                if (buttonMap.TryGetValue(kvp.Key, out var mapping) && mapping.button.Enabled)
                 {
                     shortcutActions[kvp.Value] = mapping.action;
 
@@ -184,26 +191,31 @@ namespace Foxoft
                 "PosNewInvoice");
 
             if (currAccHasClaims)
-                LCI_NewInvoice.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+                LCI_NewInvoice.Visibility = LayoutVisibility.Always;
 
-            bool currAccHasBonusPayment = efMethods.CurrAccHasClaims(
-                Authorization.CurrAccCode,
-                "BonusPayment");
+            ApplyCampaignVisibility();
+            ApplyPosButtonSettings();
 
-            if (!currAccHasBonusPayment)
+            if (!CanPayWithBonus)
             {
-                lCI_CustomerBonus.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                lCI_CustomerBonus.Visibility = LayoutVisibility.Never;
                 btn_CustomerBonus.Enabled = false;
             }
 
-            ApplyCampaignVisibility();
+            if (!CanEarnBonus)
+            {
+                lCI_LoyaltyCard.Visibility = LayoutVisibility.Never;
+                btn_LoyaltyCard.Enabled = false;
+                ItemForBonusCardNum.Visibility = LayoutVisibility.Never;
+                LCI_LoyaltyEarn.Visibility = LayoutVisibility.Never;
+            }
         }
 
         private void ApplyCampaignVisibility()
         {
             var visible = IsCampaignEnabled
-                ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
-                : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                ? LayoutVisibility.Always
+                : LayoutVisibility.Never;
 
             LCI_CampaignApply.Visibility = visible;
             LCI_CampaignDelete.Visibility = visible;
@@ -286,13 +298,13 @@ namespace Foxoft
 
                     if (isCampaignButton && !IsCampaignEnabled)
                     {
-                        layoutItem.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                        layoutItem.Visibility = LayoutVisibility.Never;
                     }
                     else
                     {
                         layoutItem.Visibility = posBtn.IsVisible
-                            ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always
-                            : DevExpress.XtraLayout.Utils.LayoutVisibility.OnlyInCustomization;
+                            ? LayoutVisibility.Always
+                            : LayoutVisibility.OnlyInCustomization;
                     }
 
                     // BackColor
@@ -302,16 +314,6 @@ namespace Foxoft
                     // ForeColor
                     if (posBtn.ForeColorArgb.HasValue)
                         button.ForeColor = Color.FromArgb(posBtn.ForeColorArgb.Value);
-                }
-
-                bool currAccHasBonusEarn = efMethods.CurrAccHasClaims(
-                    Authorization.CurrAccCode,
-                    "BonusEarn");
-
-                if (!currAccHasBonusEarn)
-                {
-                    lCI_LoyaltyCard.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
-                    btn_LoyaltyCard.Enabled = false;
                 }
             }
             catch
@@ -447,8 +449,7 @@ namespace Foxoft
             LoadCurrAcc();
             LoadCampaignHeader();
             CalcPaidAmount();
-            txt_LoyaltyEarned.EditValue = 0m;
-
+            UpdateLoyaltyEarned(null);
 
             if (IsCampaignEnabled)
             {
@@ -687,6 +688,16 @@ namespace Foxoft
             if (trInvoiceHeader is null)
                 return;
 
+            if (sender == btn_CustomerBonus && !CanPayWithBonus)
+            {
+                XtraMessageBox.Show(
+                    Resources.Common_NoPermission,
+                    Resources.Common_Attention,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
             gV_InvoiceLine.CloseEditor();
             gV_InvoiceLine.UpdateCurrentRow();
             trInvoiceLinesBindingSource.EndEdit();
@@ -701,18 +712,7 @@ namespace Foxoft
             if (sender == btn_Cashless)
                 paymentType = PaymentType.Cashless;
             else if (sender == btn_CustomerBonus)
-            {
-                if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusPayment"))
-                {
-                    XtraMessageBox.Show(
-                        Resources.Common_NoPermission,
-                        Resources.Common_Attention,
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                    return;
-                }
                 paymentType = PaymentType.Bonus;
-            }
 
             IEnumerable<int>? allowedPaymentMethodIds = null;
 
@@ -1160,7 +1160,7 @@ namespace Foxoft
                 trInvoiceLinesBindingSource.DataSource = dbContext.TrInvoiceLines.Local.ToBindingList();
 
                 LoadCurrAcc();
-                txt_LoyaltyEarned.EditValue = efMethods.SelectLoyalityTxnAmount(InvoiceHeaderId);
+                UpdateLoyaltyEarned(InvoiceHeaderId);
 
                 InitCampaignService();
                 _cashOnlyCampaignApplied = _campaignService.HasCashOnlyCampaignApplied(InvoiceHeaderId);
@@ -1843,13 +1843,13 @@ namespace Foxoft
             {
                 if (form.ShowDialog(this) == DialogResult.OK)
                 {
-                    DcLoyaltyCard dcLoyaltyCard = efMethods.SelectEntityById<DcLoyaltyCard>(trInvoiceHeader.LoyaltyCardId);
-
-                    if (dcLoyaltyCard != null &&
+                    if (trInvoiceHeader.LoyaltyCardId is Guid cardId &&
+                        efMethods.SelectEntityById<DcLoyaltyCard>(cardId) is DcLoyaltyCard dcLoyaltyCard &&
                         !string.Equals(dcLoyaltyCard.CurrAccCode, form.dcCurrAcc.CurrAccCode, StringComparison.OrdinalIgnoreCase))
                     {
                         loyaltyService.DetachCard(trInvoiceHeader);
-                        XtraMessageBox.Show(Properties.Resources.BonusCard_Cancelled, Properties.Resources.Common_Info, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        if (CanEarnBonus)
+                            XtraMessageBox.Show(Properties.Resources.BonusCard_Cancelled, Properties.Resources.Common_Info, MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
 
                     trInvoiceHeader.CurrAccCode = form.dcCurrAcc.CurrAccCode;
@@ -2370,10 +2370,7 @@ namespace Foxoft
             if (trInvoiceHeader != null)
                 loyaltyService.SyncInvoiceEarn(trInvoiceHeader);
 
-            // 4. UI refresh
-            txt_LoyaltyEarned.EditValue = trInvoiceHeader == null
-                ? 0
-                : loyaltyService.GetInvoiceEarnAmount(trInvoiceHeader.InvoiceHeaderId);
+            UpdateLoyaltyEarned(trInvoiceHeader?.InvoiceHeaderId);
 
             if (IsCampaignEnabled && trInvoiceHeader?.IsReturn != true)
             {
@@ -2446,6 +2443,12 @@ namespace Foxoft
             }
         }
 
+        private void UpdateLoyaltyEarned(Guid? invoiceId)
+        {
+            if (LCI_LoyaltyEarn.Visibility == LayoutVisibility.Always)
+                txt_LoyaltyEarned.EditValue = invoiceId.HasValue ? loyaltyService.GetInvoiceEarnAmount(invoiceId.Value) : 0m;
+        }
+
         private void CalcPaidAmount()
         {
             if (trInvoiceHeader == null)
@@ -2513,7 +2516,7 @@ namespace Foxoft
                 return;
             }
 
-            if (!efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusEarn"))
+            if (!CanEarnBonus)
             {
                 XtraMessageBox.Show(
                     Resources.Common_NoPermission,
