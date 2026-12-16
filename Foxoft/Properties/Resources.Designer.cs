@@ -15982,6 +15982,12 @@ namespace Foxoft.Properties {
                 return ResourceManager.GetString("Form_PayrollWizard_WhatsAppWebBulkWarning", resourceCulture);
             }
         }
+
+        public static string Form_PayrollWizard_WhatsAppWebPrepared {
+            get {
+                return ResourceManager.GetString("Form_PayrollWizard_WhatsAppWebPrepared", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Expenses.

@@ -4,6 +4,7 @@ using Foxoft;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -13,6 +14,32 @@ namespace Foxoft.AppCode.Service
 {
     public static class MessageLogService
     {
+        private static IQueryable<TrMessageLog> WhatsAppDocumentLogs(subContext db)
+        {
+            // Text notifications also carry the invoice ID, but use a notification type code.
+            return db.TrMessageLogs.Where(log =>
+                log.DocumentHeaderId.HasValue &&
+                log.ChannelCode == NotificationChannels.WhatsApp &&
+                !db.DcNotificationTypes.Any(type => type.NotificationTypeCode == log.MessageType));
+        }
+
+        public static bool IsWhatsAppDocumentSent(Guid documentHeaderId)
+        {
+            if (documentHeaderId == Guid.Empty)
+                return false;
+
+            try
+            {
+                using var db = new subContext();
+                return WhatsAppDocumentLogs(db).Any(log => log.DocumentHeaderId == documentHeaderId && log.IsSuccessful);
+            }
+            catch (Exception ex)
+            {
+                Debug.Print($"WhatsApp document status error: {ex.Message}");
+                return false;
+            }
+        }
+
         public static async Task ResendAsync(Guid messageLogId, CancellationToken ct = default)
         {
             using var db = new subContext();
@@ -42,7 +69,7 @@ namespace Foxoft.AppCode.Service
                     if (!CreditService.HasEnoughWhatsAppBalance(db))
                         throw new InvalidOperationException(Resources.Common_InsufficientBalance);
 
-                    await SendLoggedWhatsAppMessageAsync(apiSetting!, log, ct);
+                    await SendLoggedWhatsAppMessageAsync(db, apiSetting!, log, ct);
 
                     log.IsSuccessful = true;
                     log.LastError = null;
@@ -196,7 +223,7 @@ namespace Foxoft.AppCode.Service
                             continue;
                         }
 
-                        await SendLoggedWhatsAppMessageAsync(waSetting!, log, ct);
+                        await SendLoggedWhatsAppMessageAsync(db, waSetting!, log, ct);
 
                         log.IsSuccessful = true;
                         log.LastError = null;
@@ -284,7 +311,8 @@ namespace Foxoft.AppCode.Service
                 || ex is FormatException;
         }
 
-        public static async Task SendLoggedWhatsAppMessageAsync(
+        private static async Task SendLoggedWhatsAppMessageAsync(
+            subContext db,
             DcWhatsAppProviderSetting apiSetting,
             TrMessageLog log,
             CancellationToken ct = default)
@@ -325,6 +353,10 @@ namespace Foxoft.AppCode.Service
                 await client.SendImageBase64Async(log.ReceiverPhoneNumber, stream, caption: log.Message, ct: ct);
                 return;
             }
+
+            // Sending just the caption on retry would incorrectly mark the document as sent.
+            if (log.DocumentHeaderId.HasValue && await WhatsAppDocumentLogs(db).AnyAsync(x => x.MessageLogId == log.MessageLogId, ct))
+                throw new FileNotFoundException(Resources.Form_MessageLog_ImageFileNotFound);
 
             if (string.IsNullOrWhiteSpace(log.Message))
                 throw new InvalidOperationException(Resources.Form_MessageLog_MessageRequired);

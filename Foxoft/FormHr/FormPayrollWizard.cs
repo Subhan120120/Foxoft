@@ -1236,6 +1236,7 @@ namespace Foxoft
             }
 
             string periodName = lkpPeriod.Text;
+            string? imageFolder = isApiMode ? efMethods.SelectSettingStore(Authorization.StoreCode)?.ImageFolder : null;
             int successCount = 0;
             int failCount = 0;
 
@@ -1246,20 +1247,20 @@ namespace Foxoft
             {
                 foreach (var emp in targetEmployees)
                 {
-                    if (!emp.ExistingPayrollHeaderId.HasValue)
+                    if (emp.ExistingPayrollHeaderId is not Guid payrollHeaderId)
                     {
                         failCount++;
                         continue;
                     }
 
                     List<string> phoneNums = efMethods.SelectCurrAccWhatsappRecipients(emp.CurrAccCode);
-                    if (phoneNums == null || phoneNums.Count == 0)
+                    if (phoneNums.Count == 0)
                     {
                         failCount++;
                         continue;
                     }
 
-                    using MemoryStream? memoryStream = PayrollReportService.GetPayrollReportImg(emp.ExistingPayrollHeaderId.Value);
+                    using MemoryStream? memoryStream = PayrollReportService.GetPayrollReportImg(payrollHeaderId);
                     if (memoryStream == null)
                     {
                         failCount++;
@@ -1270,19 +1271,12 @@ namespace Foxoft
 
                     if (isApiMode)
                     {
+                        var document = new WhatsAppDocumentService(payrollHeaderId, emp.CurrAccCode, "Payroll", imageFolder);
                         bool anySent = false;
                         foreach (string phoneNum in phoneNums)
                         {
-                            bool sent = await PayrollReportService.SendWhatsAppViaEvolutionApiAsync(
-                                emp.ExistingPayrollHeaderId.Value,
-                                emp.CurrAccCode,
-                                phoneNum,
-                                memoryStream,
-                                caption,
-                                this,
-                                alertControl1);
-
-                            if (sent) anySent = true;
+                            if (await document.SendViaApiAsync(phoneNum, memoryStream, caption))
+                                anySent = true;
                             await Task.Delay(300);
                         }
 
@@ -1298,7 +1292,6 @@ namespace Foxoft
                             PayrollReportService.SendWhatsAppWeb(phoneNum, caption, memoryStream);
                             await Task.Delay(1000);
                         }
-                        successCount++;
                     }
                 }
             }
@@ -1307,7 +1300,9 @@ namespace Foxoft
                 Cursor.Current = prevCursor;
             }
 
-            string completedMsg = string.Format(Properties.Resources.Form_PayrollWizard_SendWhatsappCompleted, successCount, failCount);
+            string completedMsg = isApiMode
+                ? string.Format(Properties.Resources.Form_PayrollWizard_SendWhatsappCompleted, successCount, failCount)
+                : string.Format(Properties.Resources.Form_PayrollWizard_WhatsAppWebPrepared, targetEmployees.Count - failCount, failCount);
             XtraMessageBox.Show(this, completedMsg, Properties.Resources.Common_Info, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 

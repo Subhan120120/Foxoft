@@ -6498,6 +6498,10 @@ Failed / No phone: {1}</value>
   <data name="Form_PayrollWizard_WhatsAppWebBulkWarning" xml:space="preserve">
     <value>Bulk sending via WhatsApp Web will open multiple browser tabs. Using WhatsApp API is recommended. Do you want to continue?</value>
   </data>
+  <data name="Form_PayrollWizard_WhatsAppWebPrepared" xml:space="preserve">
+    <value>Prepared {0} salary slips for WhatsApp Web. Skipped {1}.
+Send each slip in the browser. Foxoft cannot verify whether you sent it.</value>
+  </data>
   <data name="Entity_User" xml:space="preserve">
     <value>User</value>
   </data>

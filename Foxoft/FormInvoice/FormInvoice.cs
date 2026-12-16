@@ -532,7 +532,7 @@ namespace Foxoft
 
             SetLayoutGroupReadOnly(LCG_Invoice, trInvoiceHeader.IsLocked);
 
-            UpdateWhatsAppIcon(trInvoiceHeader.InvoiceHeaderId, trInvoiceHeader.DocumentNumber);
+            UpdateWhatsAppIcon(Guid.Empty);
         }
 
         private void ClearInstallmentGarantorsAddNew()
@@ -819,7 +819,7 @@ namespace Foxoft
 
                 PopulateRelatedInvoicesMenu();
 
-                UpdateWhatsAppIcon(invoiceHeaderId, trInvoiceHeader?.DocumentNumber);
+                UpdateWhatsAppIcon(invoiceHeaderId);
             }
             finally
             {
@@ -2120,6 +2120,9 @@ namespace Foxoft
             if (new[] { "IS" }.Contains(trInvoiceHeader.ProcessCode) && !string.IsNullOrEmpty(trInvoiceHeader.CurrAccCode))
             {
                 string currAccCode = trInvoiceHeader.CurrAccCode;
+                Guid invoiceId = trInvoiceHeader.InvoiceHeaderId;
+                string storeCode = trInvoiceHeader.StoreCode;
+                string documentNumber = trInvoiceHeader.DocumentNumber;
                 List<string> phoneNums = efMethods.SelectCurrAccWhatsappRecipients(currAccCode);
 
                 if (phoneNums.Count > 0)
@@ -2132,7 +2135,7 @@ namespace Foxoft
                             Foxoft.AppCode.Service.NotificationService notificationService = new(notifyDb);
 
                             var customer = notifyDb.DcCurrAccs.FirstOrDefault(c => c.CurrAccCode == currAccCode);
-                            var store = customer != null ? notifyDb.DcCurrAccs.FirstOrDefault(c => c.CurrAccCode == trInvoiceHeader.StoreCode || c.CurrAccCode == customer.StoreCode) : null;
+                            var store = customer != null ? notifyDb.DcCurrAccs.FirstOrDefault(c => c.CurrAccCode == storeCode || c.CurrAccCode == customer.StoreCode) : null;
                             if (store == null)
                                 store = notifyDb.DcCurrAccs.FirstOrDefault(c => c.CurrAccCode == Authorization.StoreCode);
 
@@ -2148,21 +2151,21 @@ namespace Foxoft
                                     ["CurrAccCode"] = currAccCode,
                                     ["CurrAccDesc"] = customer?.CurrAccDesc ?? string.Empty,
                                     ["PhoneNum"] = customer?.PhoneNum ?? string.Empty,
-                                    ["StoreCode"] = trInvoiceHeader.StoreCode ?? string.Empty,
-                                    ["StoreDesc"] = store?.CurrAccDesc ?? trInvoiceHeader.StoreCode ?? string.Empty,
+                                    ["StoreCode"] = storeCode,
+                                    ["StoreDesc"] = store?.CurrAccDesc ?? storeCode,
                                     ["StorePhone"] = store?.PhoneNum ?? string.Empty,
-                                    ["DocumentNumber"] = trInvoiceHeader.DocumentNumber ?? string.Empty
+                                    ["DocumentNumber"] = documentNumber
                                 };
 
-                                string notificationKey = $"{NotificationTypeCodes.ProductPurchase}:Invoice:{trInvoiceHeader.InvoiceHeaderId}";
+                                string notificationKey = $"{NotificationTypeCodes.ProductPurchase}:Invoice:{invoiceId}";
 
                                 await notificationService.CreateOrUpdateAsync(new NotificationCreateRequest(
                                     NotificationTypeCode: NotificationTypeCodes.ProductPurchase,
                                     NotificationKey: notificationKey,
                                     Severity: NotificationSeverities.Info,
                                     EntityType: NotificationEntityTypes.Invoice,
-                                    EntityKey: trInvoiceHeader.InvoiceHeaderId.ToString(),
-                                    StoreCode: trInvoiceHeader.StoreCode,
+                                    EntityKey: invoiceId.ToString(),
+                                    StoreCode: storeCode,
                                     Placeholders: placeholders,
                                     ChannelReceivers: receivers
                                 ));
@@ -2786,17 +2789,18 @@ namespace Foxoft
 
         private void bBI_CopyInvoice_ItemClick(object sender, ItemClickEventArgs e)
         {
-            Image image = Image.FromStream(GetInvoiceReportImg());
+            using MemoryStream stream = GetInvoiceReportImg(trInvoiceHeader.InvoiceHeaderId);
+            using Image image = Image.FromStream(stream);
             Clipboard.SetImage(image);
         }
 
-        private MemoryStream GetInvoiceReportImg()
+        private MemoryStream GetInvoiceReportImg(Guid invoiceHeaderId)
         {
             DcReport dcReport = efMethods.SelectReportByName("Report_Embedded_InvoiceReport");
 
             foreach (var item in dcReport.DcReportVariables)
                 if (item.VariableProperty == nameof(TrInvoiceHeader.InvoiceHeaderId))
-                    item.VariableValue = trInvoiceHeader.InvoiceHeaderId.ToString();
+                    item.VariableValue = invoiceHeaderId.ToString();
 
             SqlParameter[] sqlParameters;
             dcReport.ReportQuery = reportClass.ApplyFilter(dcReport, dcReport.ReportQuery, "", out sqlParameters);
@@ -2804,164 +2808,54 @@ namespace Foxoft
             CustomSqlQuery mainQuery = new("Main", dcReport.ReportQuery);
             mainQuery.Parameters.AddRange(qryParams);
             List<CustomSqlQuery> sqlQueries = new(new[] { mainQuery });
-            XtraReport xtraReport = reportClass.GetReport(dcReport.ReportName, dcReport.ReportName + ".repx", sqlQueries);
+            using XtraReport xtraReport = reportClass.GetReport(dcReport.ReportName, dcReport.ReportName + ".repx", sqlQueries);
 
             MemoryStream ms = new();
             xtraReport.ExportToImage(ms, new ImageExportOptions() { Format = ImageFormat.Png, PageRange = "1", ExportMode = ImageExportMode.SingleFile, Resolution = 240 });
-
+            ms.Position = 0;
             return ms;
         }
 
         private async void bBI_Whatsapp_ItemClick(object sender, ItemClickEventArgs e)
         {
-            List<string> phoneNums = efMethods.SelectCurrAccWhatsappRecipients(trInvoiceHeader.CurrAccCode);
+            Guid invoiceHeaderId = trInvoiceHeader.InvoiceHeaderId;
+            string? currAccCode = trInvoiceHeader.CurrAccCode;
+            List<string> phoneNums = efMethods.SelectCurrAccWhatsappRecipients(currAccCode);
             if (phoneNums.Count == 0)
             {
                 MessageBox.Show(Resources.Form_Invoice_Whatsapp_NumberNotEntered);
                 return;
             }
 
-            MemoryStream memoryStream = GetInvoiceReportImg();
+            string caption = string.IsNullOrEmpty(trInvoiceHeader.DocumentNumber)
+                ? Resources.FormInvoice_WhatsAppCaptionDefault
+                : string.Format(Resources.FormInvoice_WhatsAppCaption, trInvoiceHeader.DocumentNumber);
+            using MemoryStream memoryStream = GetInvoiceReportImg(invoiceHeaderId);
 
             if (Settings.Default.AppSetting.WhatsAppProvider == WhatsAppProvider.API)
             {
+                var document = new WhatsAppDocumentService(invoiceHeaderId, currAccCode, dcProcess.ProcessDesc, settingStore.ImageFolder);
                 foreach (string phoneNum in phoneNums)
-                    await SendWhatsAppViaEvolutionApi(phoneNum, memoryStream, trInvoiceHeader.DocumentNumber);
+                    await document.SendViaApiAsync(phoneNum, memoryStream, caption);
+
+                if (!IsDisposed && trInvoiceHeader?.InvoiceHeaderId == invoiceHeaderId)
+                    UpdateWhatsAppIcon(invoiceHeaderId);
             }
             else
             {
-                if (memoryStream.CanSeek) memoryStream.Position = 0;
-                Clipboard.SetImage(Image.FromStream(memoryStream));
+                using Image image = Image.FromStream(memoryStream);
+                Clipboard.SetImage(image);
 
                 foreach (string phoneNum in phoneNums)
-                {
-                    SendWhatsApp(phoneNum, $"Faktura No: {trInvoiceHeader.DocumentNumber}");
-                    SaveWhatsAppLog(trInvoiceHeader.InvoiceHeaderId, phoneNum, memoryStream, $"Faktura No: {trInvoiceHeader.DocumentNumber}", isSuccessful: true);
-                }
-            }
-
-            UpdateWhatsAppIcon(trInvoiceHeader.InvoiceHeaderId, trInvoiceHeader.DocumentNumber);
-        }
-
-        private async Task SendWhatsAppViaEvolutionApi(string number, MemoryStream memoryStream, string documentNumber = null)
-        {
-            if (string.IsNullOrEmpty(number))
-            {
-                MessageBox.Show(Resources.Form_Invoice_Whatsapp_NumberNotEntered);
-                return;
-            }
-
-            var apiSetting = efMethods.SelectEntityById<DcWhatsAppProviderSetting>(1);
-            if (apiSetting == null || string.IsNullOrEmpty(apiSetting.ServerUrl) || string.IsNullOrEmpty(apiSetting.InstanceName) || string.IsNullOrEmpty(apiSetting.ApiKey))
-            {
-                XtraMessageBox.Show(Resources.Payment_ApiSettingsIncomplete);
-                return;
-            }
-
-            string formattedNumber = number.Trim().Replace("+", "").Replace(" ", "");
-            string caption = string.IsNullOrEmpty(documentNumber)
-                ? Resources.FormInvoice_WhatsAppCaptionDefault
-                : string.Format(Resources.FormInvoice_WhatsAppCaption, documentNumber);
-
-            Guid messageLogId = Guid.NewGuid();
-
-            if (!CreditService.HasEnoughWhatsAppBalance())
-            {
-                SaveWhatsAppLog(trInvoiceHeader.InvoiceHeaderId, formattedNumber, memoryStream, caption, isSuccessful: false, errorMessage: Resources.Common_InsufficientBalance, messageLogId: messageLogId);
-                MessageToastService.ShowUnsentToast(NotificationChannels.WhatsApp, formattedNumber, Resources.Common_InsufficientBalance, messageLogId);
-                return;
-            }
-
-            try
-            {
-                using var client = new Foxoft.AppCode.EvolutionApiClient(apiSetting.ServerUrl, apiSetting.InstanceName, apiSetting.ApiKey);
-
-                await client.SendImageBase64Async(formattedNumber, memoryStream, caption: caption);
-
-                SaveWhatsAppLog(trInvoiceHeader.InvoiceHeaderId, formattedNumber, memoryStream, caption, isSuccessful: true, messageLogId: messageLogId);
-
-                MessageToastService.ShowSentToast(NotificationChannels.WhatsApp, formattedNumber, caption, messageLogId);
-            }
-            catch (Exception ex)
-            {
-                SaveWhatsAppLog(trInvoiceHeader.InvoiceHeaderId, formattedNumber, memoryStream, caption, isSuccessful: false, errorMessage: ex.Message, messageLogId: messageLogId);
-                MessageToastService.ShowUnsentToast(NotificationChannels.WhatsApp, formattedNumber, ex.Message, messageLogId);
+                    SendWhatsApp(phoneNum, caption);
             }
         }
 
-        private void SaveWhatsAppLog(Guid documentHeaderId, string receiverPhone, MemoryStream? imageStream = null,
-            string? message = null, bool isSuccessful = false, string? errorMessage = null, Guid? messageLogId = null)
+        private void UpdateWhatsAppIcon(Guid invoiceHeaderId)
         {
             try
             {
-                string? imageFileName = null;
-
-                if (imageStream != null && imageStream.Length > 0)
-                {
-                    imageFileName = SaveWhatsAppImageToDisk(imageStream);
-                }
-
-                using var ctx = new subContext();
-
-                ctx.TrMessageLogs.Add(new TrMessageLog
-                {
-                    MessageLogId = messageLogId ?? Guid.NewGuid(),
-                    DocumentHeaderId = documentHeaderId,
-                    ReceiverPhoneNumber = receiverPhone,
-                    ChannelCode = NotificationChannels.WhatsApp,
-                    MessageType = dcProcess?.ProcessDesc,
-                    Message = message,
-                    Sender = Authorization.UserName,
-                    CurrAccCode = trInvoiceHeader?.CurrAccCode,
-                    ImageFileName = imageFileName,
-                    IsSuccessful = isSuccessful,
-                    LastError = errorMessage,
-                    LastTryDate = DateTime.Now
-                });
-
-                if (isSuccessful)
-                    ctx.TrCredits.Add(CreditService.CreateWhatsAppUsage(dcProcess?.ProcessDesc, receiverPhone));
-
-                ctx.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                Debug.Print($"WhatsApp log save error: {ex.Message}");
-            }
-        }
-
-        private string? SaveWhatsAppImageToDisk(MemoryStream imageStream)
-        {
-            try
-            {
-                string whatsAppFolder = CustomExtensions.CombinePath(settingStore?.ImageFolder, "WhatsApp");
-                if (string.IsNullOrWhiteSpace(whatsAppFolder))
-                    return null;
-
-                if (!Directory.Exists(whatsAppFolder))
-                    Directory.CreateDirectory(whatsAppFolder);
-
-                string fileName = $"{Guid.NewGuid()}.png";
-                string filePath = Path.Combine(whatsAppFolder, fileName);
-
-                if (imageStream.CanSeek) imageStream.Position = 0;
-                File.WriteAllBytes(filePath, imageStream.ToArray());
-
-                return fileName;
-            }
-            catch (Exception ex)
-            {
-                Debug.Print($"WhatsApp Image save error: {ex.Message}");
-                return null;
-            }
-        }
-
-        private void UpdateWhatsAppIcon(Guid invoiceHeaderId, string? documentNumber = null)
-        {
-            try
-            {
-                string? docNum = documentNumber ?? trInvoiceHeader?.DocumentNumber;
-                bool isSent = efMethods.IsWhatsAppSentForInvoice(invoiceHeaderId, docNum);
+                bool isSent = MessageLogService.IsWhatsAppDocumentSent(invoiceHeaderId);
 
                 string svgKey = isSent ? "whatsapp_sent" : "whatsapp_unsend";
                 bBI_Whatsapp.ImageOptions.SvgImage = svgImageCollection1[svgKey];

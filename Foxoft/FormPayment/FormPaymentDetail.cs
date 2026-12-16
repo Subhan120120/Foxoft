@@ -115,7 +115,7 @@ namespace Foxoft
 
             gV_PaymentLine.Focus();
 
-            UpdateWhatsAppIcon(paymentHeaderId, trPaymentHeader?.DocumentNumber);
+            UpdateWhatsAppIcon(Guid.Empty);
         }
 
         private void trPaymentHeadersBindingSource_AddingNew(object sender, AddingNewEventArgs e)
@@ -275,7 +275,7 @@ namespace Foxoft
 
             PopulateRelatedDocumentsMenu();
 
-            UpdateWhatsAppIcon(paymentHeaderId, trPaymentHeader?.DocumentNumber);
+            UpdateWhatsAppIcon(paymentHeaderId);
         }
 
         private bool IsPaymentGracePeriodExpired()
@@ -519,40 +519,43 @@ namespace Foxoft
 
         private async void bBI_SendWhatsapp_ItemClick(object sender, ItemClickEventArgs e)
         {
-            if (String.IsNullOrEmpty(trPaymentHeader.CurrAccCode))
+            TrPaymentHeader payment = trPaymentHeader;
+            if (string.IsNullOrEmpty(payment.CurrAccCode))
             {
                 MessageBox.Show(Resources.Form_Payment_CurrAccNotSelected);
                 return;
             }
 
-            List<string> phoneNums = efMethods.SelectCurrAccWhatsappRecipients(trPaymentHeader.CurrAccCode);
+            List<string> phoneNums = efMethods.SelectCurrAccWhatsappRecipients(payment.CurrAccCode);
             if (phoneNums.Count == 0)
             {
                 MessageBox.Show(Resources.Form_PaymentDetail_PhoneNotFound);
                 return;
             }
 
-            MemoryStream? memoryStream = GetPaymentReportImg();
+            using MemoryStream? memoryStream = GetPaymentReportImg(payment.PaymentHeaderId);
             if (memoryStream == null) return;
 
+            string caption = string.Format(Resources.Form_PaymentDetail_WhatsAppCaption, payment.DocumentNumber);
             if (Settings.Default.AppSetting.WhatsAppProvider == WhatsAppProvider.API)
             {
+                var document = new WhatsAppDocumentService(payment.PaymentHeaderId, payment.CurrAccCode, payment.DcProcess?.ProcessDesc, settingStore.ImageFolder);
                 foreach (string phoneNum in phoneNums)
-                    await SendWhatsAppViaEvolutionApi(phoneNum, memoryStream);
+                    await document.SendViaApiAsync(phoneNum, memoryStream, caption);
+
+                if (!IsDisposed && trPaymentHeader?.PaymentHeaderId == payment.PaymentHeaderId)
+                    UpdateWhatsAppIcon(payment.PaymentHeaderId);
             }
             else
             {
                 if (memoryStream.CanSeek) memoryStream.Position = 0;
-                Clipboard.SetImage(Image.FromStream(memoryStream));
+                using Image image = Image.FromStream(memoryStream);
+                Clipboard.SetImage(image);
 
+                // Opening WhatsApp Web only prepares a draft. It does not confirm a send.
                 foreach (string phoneNum in phoneNums)
-                {
-                    sendWhatsApp(phoneNum, $"Ödəniş No: {trPaymentHeader.DocumentNumber}");
-                    SaveWhatsAppLog(trPaymentHeader.PaymentHeaderId, phoneNum, memoryStream, $"Ödəniş No: {trPaymentHeader.DocumentNumber}", isSuccessful: true);
-                }
+                    sendWhatsApp(phoneNum, caption);
             }
-
-            UpdateWhatsAppIcon(trPaymentHeader.PaymentHeaderId, trPaymentHeader.DocumentNumber);
         }
 
         private string PaymentText(string newLine)
@@ -662,9 +665,9 @@ namespace Foxoft
             form.Show();
         }
 
-        private MemoryStream? GetPaymentReportImg()
+        private MemoryStream? GetPaymentReportImg(Guid paymentHeaderId)
         {
-            XtraReport? xtraReport = GetPaymentReport(trPaymentHeader.PaymentHeaderId);
+            XtraReport? xtraReport = GetPaymentReport(paymentHeaderId);
 
             if (xtraReport == null)
                 return null;
@@ -707,123 +710,11 @@ namespace Foxoft
                 : printerName;
         }
 
-        private async Task SendWhatsAppViaEvolutionApi(string number, MemoryStream memoryStream)
-        {
-            if (string.IsNullOrEmpty(number))
-            {
-                MessageBox.Show(Resources.Form_PaymentDetail_PhoneNotFound);
-                return;
-            }
-
-            var apiSetting = efMethods.SelectEntityById<DcWhatsAppProviderSetting>(1);
-            if (apiSetting == null || string.IsNullOrEmpty(apiSetting.ServerUrl) || string.IsNullOrEmpty(apiSetting.InstanceName) || string.IsNullOrEmpty(apiSetting.ApiKey))
-            {
-                XtraMessageBox.Show(Properties.Resources.Payment_ApiSettingsIncomplete);
-                return;
-            }
-
-            string formattedNumber = number.Trim().Replace("+", "").Replace(" ", "");
-            string caption = string.Format(Resources.Form_PaymentDetail_WhatsAppCaption, trPaymentHeader.DocumentNumber);
-
-            Guid messageLogId = Guid.NewGuid();
-
-            if (!CreditService.HasEnoughWhatsAppBalance())
-            {
-                SaveWhatsAppLog(trPaymentHeader.PaymentHeaderId, formattedNumber, memoryStream, caption, isSuccessful: false, errorMessage: Properties.Resources.Common_InsufficientBalance, messageLogId: messageLogId);
-                MessageToastService.ShowUnsentToast(NotificationChannels.WhatsApp, formattedNumber, Properties.Resources.Common_InsufficientBalance, messageLogId);
-                return;
-            }
-
-            try
-            {
-                using var client = new Foxoft.AppCode.EvolutionApiClient(apiSetting.ServerUrl, apiSetting.InstanceName, apiSetting.ApiKey);
-
-                string response = await client.SendImageBase64Async(formattedNumber, memoryStream, caption: caption);
-
-                SaveWhatsAppLog(trPaymentHeader.PaymentHeaderId, formattedNumber, memoryStream, caption, isSuccessful: true, messageLogId: messageLogId);
-
-                MessageToastService.ShowSentToast(NotificationChannels.WhatsApp, formattedNumber, caption, messageLogId);
-            }
-            catch (Exception ex)
-            {
-                SaveWhatsAppLog(trPaymentHeader.PaymentHeaderId, formattedNumber, memoryStream, caption, isSuccessful: false, errorMessage: ex.Message, messageLogId: messageLogId);
-                MessageToastService.ShowUnsentToast(NotificationChannels.WhatsApp, formattedNumber, ex.Message, messageLogId);
-            }
-        }
-
-        private void SaveWhatsAppLog(Guid documentHeaderId, string receiverPhone, MemoryStream? imageStream = null,
-            string? message = null, bool isSuccessful = false, string? errorMessage = null, Guid? messageLogId = null)
+        private void UpdateWhatsAppIcon(Guid paymentHeaderId)
         {
             try
             {
-                string? imageFileName = null;
-
-                if (imageStream != null && imageStream.Length > 0)
-                {
-                    imageFileName = SaveWhatsAppImageToDisk(imageStream);
-                }
-
-                using var ctx = new subContext();
-
-                ctx.TrMessageLogs.Add(new TrMessageLog
-                {
-                    MessageLogId = messageLogId ?? Guid.NewGuid(),
-                    DocumentHeaderId = documentHeaderId,
-                    ReceiverPhoneNumber = receiverPhone,
-                    ChannelCode = NotificationChannels.WhatsApp,
-                    MessageType = trPaymentHeader?.DcProcess?.ProcessDesc,
-                    Message = message,
-                    Sender = Authorization.UserName,
-                    CurrAccCode = trPaymentHeader?.CurrAccCode,
-                    ImageFileName = imageFileName,
-                    IsSuccessful = isSuccessful,
-                    LastError = errorMessage,
-                    LastTryDate = DateTime.Now
-                });
-
-                if (isSuccessful)
-                    ctx.TrCredits.Add(CreditService.CreateWhatsAppUsage(trPaymentHeader?.DcProcess?.ProcessDesc, receiverPhone));
-
-                ctx.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                Debug.Print($"WhatsApp log save error: {ex.Message}");
-            }
-        }
-
-        private string? SaveWhatsAppImageToDisk(MemoryStream imageStream)
-        {
-            try
-            {
-                string whatsAppFolder = CustomExtensions.CombinePath(settingStore?.ImageFolder, "WhatsApp");
-                if (string.IsNullOrWhiteSpace(whatsAppFolder))
-                    return null;
-
-                if (!Directory.Exists(whatsAppFolder))
-                    Directory.CreateDirectory(whatsAppFolder);
-
-                string fileName = $"{Guid.NewGuid()}.png";
-                string filePath = Path.Combine(whatsAppFolder, fileName);
-
-                if (imageStream.CanSeek) imageStream.Position = 0;
-                File.WriteAllBytes(filePath, imageStream.ToArray());
-
-                return fileName;
-            }
-            catch (Exception ex)
-            {
-                Debug.Print($"WhatsApp image save error: {ex.Message}");
-                return null;
-            }
-        }
-
-        private void UpdateWhatsAppIcon(Guid paymentHeaderId, string? documentNumber = null)
-        {
-            try
-            {
-                string? docNum = documentNumber ?? trPaymentHeader?.DocumentNumber;
-                bool isSent = efMethods.IsWhatsAppSentForPayment(paymentHeaderId, docNum);
+                bool isSent = MessageLogService.IsWhatsAppDocumentSent(paymentHeaderId);
 
                 string svgKey = isSent ? "whatsapp_sent" : "whatsapp_unsend";
                 bBI_SendWhatsapp.ImageOptions.SvgImage = svgImageCollection1[svgKey];

@@ -397,7 +397,8 @@ namespace Foxoft
                 return;
             }
 
-            MemoryStream? memoryStream = PayrollReportService.GetPayrollReportImg(entity.Id);
+            Guid payrollHeaderId = entity.Id;
+            using MemoryStream? memoryStream = PayrollReportService.GetPayrollReportImg(payrollHeaderId);
             if (memoryStream == null)
             {
                 XtraMessageBox.Show(this, Properties.Resources.Report_NotFound, Properties.Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -410,34 +411,26 @@ namespace Foxoft
 
             if (Properties.Settings.Default.AppSetting?.WhatsAppProvider == WhatsAppProvider.API)
             {
+                string? imageFolder = efMethods.SelectSettingStore(Authorization.StoreCode)?.ImageFolder;
+                var document = new WhatsAppDocumentService(payrollHeaderId, entity.CurrAccCode, "Payroll", imageFolder);
                 foreach (string phoneNum in phoneNums)
-                {
-                    await PayrollReportService.SendWhatsAppViaEvolutionApiAsync(
-                        entity.Id,
-                        entity.CurrAccCode,
-                        phoneNum,
-                        memoryStream,
-                        caption,
-                        this,
-                        alertControl1);
-                }
+                    await document.SendViaApiAsync(phoneNum, memoryStream, caption);
+
+                if (!IsDisposed && entity.Id == payrollHeaderId)
+                    UpdateWhatsAppIcon(payrollHeaderId);
             }
             else
             {
                 foreach (string phoneNum in phoneNums)
-                {
                     PayrollReportService.SendWhatsAppWeb(phoneNum, caption, memoryStream);
-                }
             }
-
-            UpdateWhatsAppIcon(entity.Id);
         }
 
         private void UpdateWhatsAppIcon(Guid payrollHeaderId)
         {
             try
             {
-                bool isSent = PayrollReportService.IsWhatsAppSent(payrollHeaderId);
+                bool isSent = MessageLogService.IsWhatsAppDocumentSent(payrollHeaderId);
                 string svgKey = isSent ? "whatsapp_sent" : "whatsapp_unsend";
                 bBI_SendWhatsapp.ImageOptions.SvgImage = svgImageCollection1[svgKey];
             }
