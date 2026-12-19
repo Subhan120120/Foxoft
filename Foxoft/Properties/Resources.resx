@@ -6955,6 +6955,16 @@ Google account: {1}</value>
   <data name="Form_InvoiceWizard_StatusMatched" xml:space="preserve">
     <value>Matched</value>
   </data>
+  <data name="Form_InvoiceWizard_StatusReviewModel" xml:space="preserve">
+    <value>Check model</value>
+  </data>
+  <data name="Form_InvoiceWizard_ReviewModelWarning" xml:space="preserve">
+    <value>The base model matches, but the suffix differs or is missing on {0} line(s).
+
+{1}
+
+Add the suggested products to the invoice?</value>
+  </data>
   <data name="Form_InvoiceWizard_StatusUnmatched" xml:space="preserve">
     <value>Not Found</value>
   </data>

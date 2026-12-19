@@ -6955,6 +6955,16 @@ Google hesabı: {1}</value>
   <data name="Form_InvoiceWizard_StatusMatched" xml:space="preserve">
     <value>Uyğundur</value>
   </data>
+  <data name="Form_InvoiceWizard_StatusReviewModel" xml:space="preserve">
+    <value>Modeli yoxlayın</value>
+  </data>
+  <data name="Form_InvoiceWizard_ReviewModelWarning" xml:space="preserve">
+    <value>{0} sətirdə modelin əsas kodu uyğun gəlir, lakin sonluq fərqlidir və ya göstərilməyib.
+
+{1}
+
+Təklif olunan məhsulları qaiməyə əlavə etmək istəyirsiniz?</value>
+  </data>
   <data name="Form_InvoiceWizard_StatusUnmatched" xml:space="preserve">
     <value>Tapılmadı</value>
   </data>

@@ -146,6 +146,8 @@ namespace Foxoft.Models.ViewModel
             set => SetField(ref _isMatched, value);
         }
 
+        public bool RequiresModelReview { get; set; }
+
         public string MatchStatus
         {
             get => _matchStatus;

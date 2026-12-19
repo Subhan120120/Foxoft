@@ -123,7 +123,10 @@ JSON schema:
 
 Important rules:
 1. Extract EVERY table line item faithfully in the exact top-to-bottom sequence as they appear in the document. Ensure lineNumber reflects this 1-based sequential order.
-2. Clean and preserve barcodes if visible (digits only, e.g. EAN13).
+2. Transcribe the ENTIRE product name cell (e.g. Malın adı) into productName. Include any leading or trailing model/part number exactly as printed, preserving letters, digits, hyphens, dots and suffixes. Never shorten it to a generic description or move the model to lineDescription.
+   Use the separate article/SKU column for productCode. If there is no such column, also copy the model from productName to productCode. If neither is present, use null. Never guess a model or reuse it from another row.
+   Example: for ""AB-123XY.QR7 Washing machine"" return productName ""AB-123XY.QR7 Washing machine"" and productCode ""AB-123XY.QR7"".
+   Only put actual numeric barcodes in barcode. Never strip letters from a model to make a barcode.
 3. If unit price is missing but amount and quantity exist, calculate unitPrice = amount / qty.
 4. If amount is missing, calculate amount = qty * unitPrice.
 5. Provide dates in yyyy-MM-dd format.
@@ -179,7 +182,7 @@ Important rules:
             return ParseOpenAiResponse(responseString, effectiveModel);
         }
 
-        private static InvoiceOcrResult ParseOpenAiResponse(string responseJson, string fallbackModel = "gpt-4o")
+        internal static InvoiceOcrResult ParseOpenAiResponse(string responseJson, string fallbackModel = "gpt-4o")
         {
             using var doc = JsonDocument.Parse(responseJson);
             var root = doc.RootElement;
@@ -277,10 +280,11 @@ Important rules:
                         line.OcrBarcode = bcProp.GetString();
 
                     if (lineElem.TryGetProperty("productCode", out var codeProp) && codeProp.ValueKind == JsonValueKind.String)
-                        line.OcrProductCode = codeProp.GetString();
+                        line.OcrProductCode = codeProp.GetString()?.Trim();
 
-                    if (lineElem.TryGetProperty("productName", out var nameProp) && nameProp.ValueKind == JsonValueKind.String)
-                        line.OcrProductName = nameProp.GetString();
+                    string? name = lineElem.TryGetProperty("productName", out var nameProp) && nameProp.ValueKind == JsonValueKind.String
+                        ? nameProp.GetString()?.Trim() : null;
+                    line.OcrProductName = InvoiceProductModel.Resolve(name, line.OcrProductCode).Name;
 
                     if (lineElem.TryGetProperty("qty", out var qtyProp))
                         line.Qty = GetDecimal(qtyProp, 1m);

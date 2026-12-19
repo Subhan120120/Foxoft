@@ -11,6 +11,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="TestRunner" />
 		<Compile Remove="AppCode\CustomFunctions\**" />
 		<EmbeddedResource Remove="AppCode\CustomFunctions\**" />
 		<None Remove="AppCode\CustomFunctions\**" />

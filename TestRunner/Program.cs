@@ -40,8 +40,14 @@ class Program
         "XALADILNIK", "ХОЛОДИЛЬНИК", "СТИРАЛЬНАЯ", "ПОСУДОМОЕЧНАЯ"
     };
 
-    static void Main()
+    static void Main(string[] args)
     {
+        if (args.Contains("--invoice-ocr"))
+        {
+            InvoiceOcrTests.Run();
+            return;
+        }
+
         string connStr = "Data Source=.\\SUBSQL;Initial Catalog=Tokla;Persist Security Info=True;TrustServerCertificate=True;User ID=sa;Password=sql123_";
         var catalog = new List<ProductCatalogItem>();
 

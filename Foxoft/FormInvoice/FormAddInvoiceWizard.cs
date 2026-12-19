@@ -835,23 +835,24 @@ namespace Foxoft
 
         private void btnAutoMatch_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
-            InvoiceOcrProductMatcher.MatchLines(_linesList, _productTypeArr, vendorCode: _invoiceHeader?.CurrAccCode);
-            gridViewLines.RefreshData();
-            UpdateSummary();
+            RematchLines();
         }
 
         private void btnMatchSettings_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
             using FormProductMatchSetting form = new();
             if (form.ShowDialog(this) == DialogResult.OK)
-            {
-                InvoiceOcrProductMatcher.MatchLines(_linesList, _productTypeArr, form.Options, _invoiceHeader?.CurrAccCode);
-                gridViewLines.RefreshData();
-                UpdateSummary();
-            }
+                RematchLines(form.Options);
         }
 
-
+        private void RematchLines(ProductMatchOptions? options = null)
+        {
+            gridViewLines.CloseEditor();
+            gridViewLines.UpdateCurrentRow();
+            InvoiceOcrProductMatcher.MatchLines(_linesList, _productTypeArr, options, _invoiceHeader.CurrAccCode);
+            gridViewLines.RefreshData();
+            UpdateSummary();
+        }
 
         private void repoBtnEdit_ProductCode_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
         {
@@ -946,6 +947,18 @@ namespace Foxoft
                 InvoiceOcrProductMatcher.UpdateMatchedProduct(line, code);
                 gridViewLines.RefreshRow(e.RowHandle);
             }
+            else if (e.Column == colOcrProductName)
+            {
+                // A copied model in the hidden code field must not override a correction in the grid.
+                var previous = InvoiceProductModel.Find(e.OldValue as string);
+                var current = InvoiceProductModel.Find(e.Value as string);
+                if (previous?.Full != current?.Full)
+                {
+                    if (previous is { } oldModel && oldModel.Full == InvoiceProductModel.Find(line.OcrProductCode)?.Full)
+                        line.OcrProductCode = null;
+                    InvoiceOcrProductMatcher.UpdateMatchedProduct(line, string.Empty);
+                }
+            }
             else if (e.Column == colQty || e.Column == colPrice)
             {
                 line.UpdateAmount();
@@ -1031,6 +1044,20 @@ namespace Foxoft
                 {
                     return;
                 }
+            }
+
+            var reviewLines = selectedLines.Where(x => x.RequiresModelReview).ToList();
+            if (reviewLines.Count > 0)
+            {
+                const int previewLimit = 6;
+                string preview = string.Join(Environment.NewLine, reviewLines.Take(previewLimit).Select(x =>
+                    $"{x.LineNumber}. {InvoiceProductModel.Resolve(x.OcrProductName, x.OcrProductCode).Model?.Text} → {x.MatchedProductCode} ({x.MatchedProductName})"));
+                if (reviewLines.Count > previewLimit)
+                    preview += Environment.NewLine + "…";
+                string warning = string.Format(Resources.Form_InvoiceWizard_ReviewModelWarning, reviewLines.Count, preview);
+                if (XtraMessageBox.Show(this, warning, Resources.Common_Attention, MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                    return;
             }
 
             // Sync edited header values

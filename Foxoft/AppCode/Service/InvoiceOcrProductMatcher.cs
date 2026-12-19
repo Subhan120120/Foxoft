@@ -16,10 +16,9 @@ namespace Foxoft.AppCode.Service
             public DcProduct Product { get; set; } = null!;
             public string ProductCode { get; set; } = string.Empty;
             public string ProductDesc { get; set; } = string.Empty;
-            public HashSet<string> Barcodes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
             public HashSet<string> Tokens { get; set; } = new(StringComparer.OrdinalIgnoreCase);
-            public string NormalizedModel { get; set; } = string.Empty;
-            public string Brand { get; set; } = string.Empty;
+            public InvoiceProductModel? Model { get; set; }
+            public InvoiceProductModel? CodeModel { get; set; }
             public string NormalizedDesc { get; set; } = string.Empty;
             public bool IsVendorProduct { get; set; }
         }
@@ -33,10 +32,13 @@ namespace Foxoft.AppCode.Service
             if (lines == null)
                 return;
 
-            options ??= ProductMatchOptions.Load();
-
             using subContext db = new();
+            MatchLines(db, lines, options ?? ProductMatchOptions.Load(), productTypeArr, vendorCode);
+        }
 
+        internal static void MatchLines(subContext db, IEnumerable<InvoiceOcrLineVM> lines,
+            ProductMatchOptions options, byte[]? productTypeArr = null, string? vendorCode = null)
+        {
             var units = db.DcUnitOfMeasures.AsNoTracking().ToList();
 
             // Load products once into memory
@@ -108,20 +110,17 @@ namespace Foxoft.AppCode.Service
 
             foreach (var p in dbProducts)
             {
-                string code = p.ProductCode?.Trim() ?? string.Empty;
-                string desc = p.ProductDesc?.Trim() ?? string.Empty;
-                var tokens = Tokenize(desc);
-                string model = ExtractModelCode(tokens);
-                string brand = tokens.FirstOrDefault(t => !t.Any(char.IsDigit) && t.Length >= 3) ?? string.Empty;
+                string code = p.ProductCode.Trim();
+                string desc = p.ProductDesc.Trim();
 
                 var item = new CachedProductItem
                 {
                     Product = p,
                     ProductCode = code,
                     ProductDesc = desc,
-                    Tokens = tokens,
-                    NormalizedModel = NormalizeAlphanumeric(model),
-                    Brand = brand,
+                    Tokens = Tokenize(desc),
+                    Model = options.MatchByModelAndBrand ? InvoiceProductModel.Find(desc) : null,
+                    CodeModel = options.MatchByModelAndBrand ? InvoiceProductModel.Find(code) : null,
                     NormalizedDesc = NormalizeAlphanumeric(desc),
                     IsVendorProduct = vendorProductCodes.Contains(code)
                 };
@@ -169,7 +168,6 @@ namespace Foxoft.AppCode.Service
             {
                 CachedProductItem? matchedItem = null;
                 string? matchedBarcode = null;
-                string matchReason = string.Empty;
 
                 // -------------------------------------------------------------
                 // PILLƏ 1: Ştrixkod və Artikul (Dəqiq kod)
@@ -184,7 +182,6 @@ namespace Foxoft.AppCode.Service
                         {
                             matchedItem = found;
                             matchedBarcode = cleanBarcode;
-                            matchReason = "Pillə 1: Ştrixkod";
                         }
                     }
 
@@ -192,148 +189,76 @@ namespace Foxoft.AppCode.Service
                     if (matchedItem == null && !string.IsNullOrWhiteSpace(line.OcrProductCode))
                     {
                         string cleanCode = line.OcrProductCode.Trim();
-                        if (productCodeLookup.TryGetValue(cleanCode, out var found))
-                        {
-                            matchedItem = found;
-                            matchReason = "Pillə 1: Məhsul Kodu";
-                        }
+                        productCodeLookup.TryGetValue(cleanCode, out matchedItem);
                     }
+                }
+
+                // A distinctive model takes precedence over generic names, even in vendor history.
+                bool requiresReview = false;
+                string fallbackName = line.OcrProductName?.Trim() ?? string.Empty;
+                if (matchedItem == null && options.MatchByModelAndBrand &&
+                    InvoiceProductModel.Resolve(line.OcrProductName, line.OcrProductCode).Model is { } model)
+                {
+                    matchedItem = MatchModel(model, fallbackName, catalog, dynamicStopWords, out requiresReview);
+                    if (model.IsDistinctive)
+                        fallbackName = string.Empty;
                 }
 
                 // -------------------------------------------------------------
                 // PILLƏ 6: Təchizatçı Yaddaşı / Keçmiş Alışlar (Vendor History)
                 // -------------------------------------------------------------
-                if (matchedItem == null && options.MatchByVendorHistory && !string.IsNullOrWhiteSpace(line.OcrProductName))
-                {
-                    string cleanName = line.OcrProductName.Trim();
-                    if (vendorDescToProductCode.TryGetValue(cleanName, out var pCode) && productCodeLookup.TryGetValue(pCode, out var found))
-                    {
-                        matchedItem = found;
-                        matchReason = "Pillə 6: Təchizatçı Yaddaşı";
-                    }
-                }
+                if (matchedItem == null && options.MatchByVendorHistory && fallbackName.Length > 0 &&
+                    vendorDescToProductCode.TryGetValue(fallbackName, out var vendorProductCode))
+                    productCodeLookup.TryGetValue(vendorProductCode, out matchedItem);
 
-                // -------------------------------------------------------------
-                // PILLƏ 3: Model / Part Number Normalizasiyası və Brend Yoxlaması
-                // -------------------------------------------------------------
-                if (matchedItem == null && options.MatchByModelAndBrand && !string.IsNullOrWhiteSpace(line.OcrProductName))
-                {
-                    var ocrTokens = Tokenize(line.OcrProductName);
-                    var filteredTokens = dynamicStopWords.Count > 0
-                        ? ocrTokens.Where(t => !dynamicStopWords.Contains(t)).ToHashSet(StringComparer.OrdinalIgnoreCase)
-                        : ocrTokens;
-                    string ocrModel = NormalizeAlphanumeric(ExtractModelCode(ocrTokens));
-                    string ocrBrand = filteredTokens.FirstOrDefault(t => !t.Any(char.IsDigit) && t.Length >= 3) ?? string.Empty;
-
-                    if (!string.IsNullOrEmpty(ocrModel))
-                    {
-                        var modelCandidates = catalog.Where(p =>
-                            p.NormalizedModel == ocrModel ||
-                            (p.NormalizedModel.Length >= 5 && ocrModel.Length >= 5 && (p.NormalizedModel.Contains(ocrModel) || ocrModel.Contains(p.NormalizedModel)))
-                        ).ToList();
-
-                        if (!string.IsNullOrEmpty(ocrBrand))
-                        {
-                            var brandMatches = modelCandidates.Where(p => p.Tokens.Contains(ocrBrand)).ToList();
-                            if (brandMatches.Count > 0)
-                                modelCandidates = brandMatches;
-                        }
-
-                        if (modelCandidates.Count == 1)
-                        {
-                            matchedItem = modelCandidates[0];
-                            matchReason = "Pillə 3: Model & Brend";
-                        }
-                        else if (modelCandidates.Count > 1)
-                        {
-                            // Rank candidates by token overlap and vendor loyalty
-                            var best = modelCandidates
-                                .OrderByDescending(p => p.IsVendorProduct ? 1 : 0)
-                                .ThenByDescending(p => p.Tokens.Intersect(ocrTokens).Count())
-                                .First();
-
-                            matchedItem = best;
-                            matchReason = "Pillə 3: Model Sıralaması";
-                        }
-                    }
-                }
+                var filteredTokens = matchedItem == null && fallbackName.Length > 0 ? Tokenize(fallbackName) : null;
+                filteredTokens?.ExceptWith(dynamicStopWords);
 
                 // -------------------------------------------------------------
                 // PILLƏ 2: Kateqoriya (İyerarxiya) və Xüsusi Stop-words Təmizlənməsi
                 // -------------------------------------------------------------
-                if (matchedItem == null && options.MatchByCategoryStopWords && dynamicStopWords.Count > 0 && !string.IsNullOrWhiteSpace(line.OcrProductName))
+                if (options.MatchByCategoryStopWords && dynamicStopWords.Count > 0 && filteredTokens is { Count: > 0 })
                 {
-                    var ocrTokens = Tokenize(line.OcrProductName);
-                    var cleanTokens = ocrTokens.Where(t => !dynamicStopWords.Contains(t)).ToList();
-                    string cleanOcr = string.Join(" ", cleanTokens).Trim();
-
-                    if (!string.IsNullOrWhiteSpace(cleanOcr))
-                    {
-                        var exactClean = catalog.FirstOrDefault(p =>
-                            p.ProductDesc.Equals(cleanOcr, StringComparison.OrdinalIgnoreCase) ||
-                            p.ProductDesc.IndexOf(cleanOcr, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            cleanOcr.IndexOf(p.ProductDesc, StringComparison.OrdinalIgnoreCase) >= 0);
-
-                        if (exactClean != null)
-                        {
-                            matchedItem = exactClean;
-                            matchReason = "Pillə 2: Kateqoriya / Stop-words";
-                        }
-                    }
+                    string cleanOcr = string.Join(" ", filteredTokens);
+                    matchedItem = catalog.FirstOrDefault(p =>
+                        p.ProductDesc.Contains(cleanOcr, StringComparison.OrdinalIgnoreCase) ||
+                        cleanOcr.Contains(p.ProductDesc, StringComparison.OrdinalIgnoreCase));
                 }
 
                 // -------------------------------------------------------------
                 // PILLƏ 4: Sıradan Asılı Olmayan Token Overlap & Jaccard
                 // -------------------------------------------------------------
-                if (matchedItem == null && options.MatchByTokenOverlap && !string.IsNullOrWhiteSpace(line.OcrProductName))
+                if (matchedItem == null && options.MatchByTokenOverlap && filteredTokens is { Count: > 0 })
                 {
-                    var ocrTokens = Tokenize(line.OcrProductName);
-                    var filteredTokens = dynamicStopWords.Count > 0
-                        ? ocrTokens.Where(t => !dynamicStopWords.Contains(t)).ToHashSet(StringComparer.OrdinalIgnoreCase)
-                        : ocrTokens;
+                    matchedItem = catalog
+                        .Where(p => filteredTokens.IsSubsetOf(p.Tokens))
+                        .OrderByDescending(p => p.IsVendorProduct)
+                        .FirstOrDefault();
 
-                    if (filteredTokens.Count > 0)
+                    if (matchedItem == null)
                     {
-                        var allContained = catalog
-                            .Where(p => filteredTokens.All(t => p.Tokens.Contains(t)))
-                            .OrderByDescending(p => p.IsVendorProduct ? 1 : 0)
-                            .ToList();
-
-                        if (allContained.Count > 0)
-                        {
-                            matchedItem = allContained[0];
-                            matchReason = "Pillə 4: Bütün Tokenlər";
-                        }
-                        else
-                        {
-                            var bestJaccard = catalog
-                                .Select(p =>
-                                {
-                                    int inter = p.Tokens.Intersect(filteredTokens).Count();
-                                    int union = p.Tokens.Union(filteredTokens).Count();
-                                    double score = union > 0 ? (double)inter / union : 0;
-                                    if (p.IsVendorProduct) score += 0.15; // vendor bonus
-                                    return new { Product = p, Score = score, Inter = inter };
-                                })
-                                .Where(x => x.Inter >= 2 && x.Score >= 0.45)
-                                .OrderByDescending(x => x.Score)
-                                .FirstOrDefault();
-
-                            if (bestJaccard != null)
+                        matchedItem = catalog
+                            .Select(p =>
                             {
-                                matchedItem = bestJaccard.Product;
-                                matchReason = $"Pillə 4: Token Kəsişməsi ({bestJaccard.Score:P0})";
-                            }
-                        }
+                                int inter = p.Tokens.Count(filteredTokens.Contains);
+                                int union = p.Tokens.Count + filteredTokens.Count - inter;
+                                double score = (double)inter / union;
+                                if (p.IsVendorProduct) score += 0.15; // vendor bonus
+                                return new { Product = p, Score = score, Inter = inter };
+                            })
+                            .Where(x => x.Inter >= 2 && x.Score >= 0.45)
+                            .OrderByDescending(x => x.Score)
+                            .Select(x => x.Product)
+                            .FirstOrDefault();
                     }
                 }
 
                 // -------------------------------------------------------------
                 // PILLƏ 5: Qeyri-səlis (Fuzzy / Levenshtein) Oxşarlıq
                 // -------------------------------------------------------------
-                if (matchedItem == null && options.MatchByFuzzySimilarity && !string.IsNullOrWhiteSpace(line.OcrProductName))
+                if (matchedItem == null && options.MatchByFuzzySimilarity && fallbackName.Length > 0)
                 {
-                    string normOcr = NormalizeAlphanumeric(line.OcrProductName);
+                    string normOcr = NormalizeAlphanumeric(fallbackName);
                     double minThreshold = (options.FuzzyMinSimilarityPercent > 0 ? options.FuzzyMinSimilarityPercent : 85) / 100.0;
 
                     if (normOcr.Length >= 4)
@@ -348,17 +273,14 @@ namespace Foxoft.AppCode.Service
                             .OrderByDescending(x => x.Sim)
                             .FirstOrDefault();
 
-                        if (bestFuzzy != null)
-                        {
-                            matchedItem = bestFuzzy.Product;
-                            matchReason = $"Pillə 5: Fuzzy Oxşarlıq ({bestFuzzy.Sim:P0})";
-                        }
+                        matchedItem = bestFuzzy?.Product;
                     }
                 }
 
                 // -------------------------------------------------------------
                 // Nəticənin Təyini
                 // -------------------------------------------------------------
+                line.RequiresModelReview = requiresReview;
                 if (matchedItem != null)
                 {
                     line.MatchedProductCode = matchedItem.Product.ProductCode;
@@ -368,8 +290,10 @@ namespace Foxoft.AppCode.Service
                         matchedBarcode = bCode;
 
                     line.MatchedBarcode = matchedBarcode;
-                    line.IsMatched = true;
-                    line.MatchStatus = Properties.Resources.Form_InvoiceWizard_StatusMatched;
+                    line.IsMatched = !requiresReview;
+                    line.MatchStatus = requiresReview
+                        ? Properties.Resources.Form_InvoiceWizard_StatusReviewModel
+                        : Properties.Resources.Form_InvoiceWizard_StatusMatched;
 
                     if (line.Price == 0 && matchedItem.Product.PurchasePrice > 0)
                         line.Price = matchedItem.Product.PurchasePrice;
@@ -382,8 +306,7 @@ namespace Foxoft.AppCode.Service
                 }
                 else
                 {
-                    line.IsMatched = false;
-                    line.MatchStatus = Properties.Resources.Form_InvoiceWizard_StatusUnmatched;
+                    UpdateMatchedProduct(line, string.Empty);
                 }
 
                 // Map Unit of Measure if missing
@@ -407,6 +330,8 @@ namespace Foxoft.AppCode.Service
             if (line == null)
                 return;
 
+            line.RequiresModelReview = false;
+            line.MatchedBarcode = null;
             if (string.IsNullOrWhiteSpace(productCode))
             {
                 line.MatchedProductCode = null;
@@ -461,12 +386,32 @@ namespace Foxoft.AppCode.Service
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
         }
 
-        private static string ExtractModelCode(HashSet<string> tokens)
+        private static CachedProductItem? MatchModel(InvoiceProductModel model, string name,
+            List<CachedProductItem> catalog, HashSet<string> stopWords, out bool requiresReview)
         {
-            return tokens
-                .Where(t => t.Length >= 4 && t.Any(char.IsDigit) && t.Any(char.IsLetter))
-                .OrderByDescending(t => t.Length)
-                .FirstOrDefault() ?? string.Empty;
+            requiresReview = false;
+            var exact = catalog.Where(p => p.Model?.Full == model.Full || p.CodeModel?.Full == model.Full).ToList();
+            if (exact.Count == 1)
+                return exact[0];
+
+            if (exact.Count > 1)
+            {
+                // Use brand and other non-category words only to distinguish identical models.
+                var words = Tokenize(name);
+                words.ExceptWith(stopWords);
+                var ranked = exact.Select(p => new { Product = p, Score = p.Tokens.Count(words.Contains) })
+                    .OrderByDescending(x => x.Score).Take(2).ToList();
+                return ranked[0].Score > ranked[1].Score ? ranked[0].Product : null;
+            }
+
+            if (!model.IsDistinctive)
+                return null;
+
+            // A different or missing regional suffix is a suggestion, never a confirmed match.
+            var variants = catalog.Where(p => p.Model?.Base == model.Base || p.CodeModel?.Base == model.Base)
+                .Take(2).ToList();
+            requiresReview = variants.Count == 1;
+            return requiresReview ? variants[0] : null;
         }
 
         private static string NormalizeAlphanumeric(string text)
