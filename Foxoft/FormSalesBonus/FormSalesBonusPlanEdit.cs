@@ -50,9 +50,13 @@ namespace Foxoft
         private readonly BindingList<CategoryRow> categories = new();
         private readonly List<SalesPersonRow> salesPersons = new();
 
-        public FormSalesBonusPlanEdit(Guid? planId)
+        public FormSalesBonusPlanEdit()
         {
             InitializeComponent();
+        }
+
+        public FormSalesBonusPlanEdit(Guid? planId) : this()
+        {
             id = planId;
 
             Text = id == null ? Properties.Resources.Form_SalesBonusPlanEdit_Caption_New : Properties.Resources.Form_SalesBonusPlanEdit_Caption_Edit;

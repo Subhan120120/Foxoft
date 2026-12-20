@@ -20,7 +20,6 @@ namespace Foxoft
             btnEdit.ItemClick += (_, __) => EditItem();
             btnDelete.ItemClick += (_, __) => DeleteItem();
             btnRefresh.ItemClick += (_, __) => LoadData();
-            btnClose.ItemClick += (_, __) => Close();
 
             gridView1.DoubleClick += (_, __) => EditItem();
             gridView1.CustomDrawRowIndicator += (s, e) =>

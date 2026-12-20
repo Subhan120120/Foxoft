@@ -17,344 +17,454 @@ namespace Foxoft
 
         private void InitializeComponent()
         {
-            this.ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
-            this.btnRefresh = new DevExpress.XtraBars.BarButtonItem();
-            this.btnCalculate = new DevExpress.XtraBars.BarButtonItem();
-            this.btnAdjustment = new DevExpress.XtraBars.BarButtonItem();
-            this.btnDelete = new DevExpress.XtraBars.BarButtonItem();
-            this.btnDetails = new DevExpress.XtraBars.BarButtonItem();
-            this.bBI_gridOptions = new DevExpress.XtraBars.BarButtonItem();
-            this.btnClose = new DevExpress.XtraBars.BarButtonItem();
-            this.ribbonPage1 = new DevExpress.XtraBars.Ribbon.RibbonPage();
-            this.ribbonPageGroup1 = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
-            this.layoutFilter = new DevExpress.XtraLayout.LayoutControl();
-            this.dtFrom = new DevExpress.XtraEditors.DateEdit();
-            this.dtTo = new DevExpress.XtraEditors.DateEdit();
-            this.btnSalesPerson = new DevExpress.XtraEditors.ButtonEdit();
-            this.lkpPlan = new DevExpress.XtraEditors.LookUpEdit();
-            this.chkOnlyPending = new DevExpress.XtraEditors.CheckEdit();
-            this.gridControl1 = new MyGridControl();
-            this.gridView1 = new MyGridView();
-            this.colDocumentDate = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colTxnType = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colSalesPersonCode = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colSalesPersonName = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colPlanName = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colPeriod = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colBaseAmount = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colRate = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colAmount = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colInvoice = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colPayment = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colPayrollStatus = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colNote = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colCreatedUserName = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colCreatedDate = new DevExpress.XtraGrid.Columns.GridColumn();
-            ((System.ComponentModel.ISupportInitialize)(this.ribbon)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.layoutFilter)).BeginInit();
-            this.layoutFilter.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dtFrom.Properties.CalendarTimeProperties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dtFrom.Properties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dtTo.Properties.CalendarTimeProperties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dtTo.Properties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.btnSalesPerson.Properties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lkpPlan.Properties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.chkOnlyPending.Properties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gridControl1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gridView1)).BeginInit();
-            this.SuspendLayout();
-            //
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormSalesBonusTxnList));
+            ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
+            btnRefresh = new DevExpress.XtraBars.BarButtonItem();
+            btnCalculate = new DevExpress.XtraBars.BarButtonItem();
+            btnAdjustment = new DevExpress.XtraBars.BarButtonItem();
+            btnDelete = new DevExpress.XtraBars.BarButtonItem();
+            btnDetails = new DevExpress.XtraBars.BarButtonItem();
+            bBI_gridOptions = new DevExpress.XtraBars.BarButtonItem();
+            ribbonPage1 = new DevExpress.XtraBars.Ribbon.RibbonPage();
+            ribbonPageGroup1 = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            layoutFilter = new DevExpress.XtraLayout.LayoutControl();
+            dtFrom = new DevExpress.XtraEditors.DateEdit();
+            dtTo = new DevExpress.XtraEditors.DateEdit();
+            btnSalesPerson = new DevExpress.XtraEditors.ButtonEdit();
+            lkpPlan = new DevExpress.XtraEditors.LookUpEdit();
+            chkOnlyPending = new DevExpress.XtraEditors.CheckEdit();
+            filterRoot = new DevExpress.XtraLayout.LayoutControlGroup();
+            layoutControlItem1 = new DevExpress.XtraLayout.LayoutControlItem();
+            layoutControlItem2 = new DevExpress.XtraLayout.LayoutControlItem();
+            layoutControlItem3 = new DevExpress.XtraLayout.LayoutControlItem();
+            layoutControlItem4 = new DevExpress.XtraLayout.LayoutControlItem();
+            layoutControlItem5 = new DevExpress.XtraLayout.LayoutControlItem();
+            gridControl1 = new MyGridControl();
+            gridView1 = new MyGridView();
+            colDocumentDate = new DevExpress.XtraGrid.Columns.GridColumn();
+            colTxnType = new DevExpress.XtraGrid.Columns.GridColumn();
+            colSalesPersonCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            colSalesPersonName = new DevExpress.XtraGrid.Columns.GridColumn();
+            colPlanName = new DevExpress.XtraGrid.Columns.GridColumn();
+            colPeriod = new DevExpress.XtraGrid.Columns.GridColumn();
+            colBaseAmount = new DevExpress.XtraGrid.Columns.GridColumn();
+            colRate = new DevExpress.XtraGrid.Columns.GridColumn();
+            colAmount = new DevExpress.XtraGrid.Columns.GridColumn();
+            colInvoice = new DevExpress.XtraGrid.Columns.GridColumn();
+            colPayment = new DevExpress.XtraGrid.Columns.GridColumn();
+            colPayrollStatus = new DevExpress.XtraGrid.Columns.GridColumn();
+            colNote = new DevExpress.XtraGrid.Columns.GridColumn();
+            colCreatedUserName = new DevExpress.XtraGrid.Columns.GridColumn();
+            colCreatedDate = new DevExpress.XtraGrid.Columns.GridColumn();
+            ((System.ComponentModel.ISupportInitialize)ribbon).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)layoutFilter).BeginInit();
+            layoutFilter.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dtFrom.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)dtFrom.Properties.CalendarTimeProperties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)dtTo.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)dtTo.Properties.CalendarTimeProperties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)btnSalesPerson.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)lkpPlan.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)chkOnlyPending.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)filterRoot).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem2).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem3).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem4).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem5).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)gridControl1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)gridView1).BeginInit();
+            SuspendLayout();
+            // 
             // ribbon
-            //
-            this.ribbon.ExpandCollapseItem.Id = 0;
-            this.ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] {
-            this.ribbon.ExpandCollapseItem,
-            this.ribbon.SearchEditItem,
-            this.btnRefresh,
-            this.btnCalculate,
-            this.btnAdjustment,
-            this.btnDelete,
-            this.btnDetails,
-            this.bBI_gridOptions,
-            this.btnClose});
-            this.ribbon.Location = new System.Drawing.Point(0, 0);
-            this.ribbon.MaxItemId = 8;
-            this.ribbon.Name = "ribbon";
-            this.ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] {
-            this.ribbonPage1});
-            this.ribbon.Size = new System.Drawing.Size(1200, 158);
-            //
-            // buttons
-            //
-            this.btnRefresh.Caption = Foxoft.Properties.Resources.Common_Refresh;
-            this.btnRefresh.Id = 1;
-            this.btnRefresh.Name = "btnRefresh";
-            this.btnCalculate.Caption = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Calculate;
-            this.btnCalculate.Id = 2;
-            this.btnCalculate.Name = "btnCalculate";
-            this.btnAdjustment.Caption = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Adjustment;
-            this.btnAdjustment.Id = 3;
-            this.btnAdjustment.Name = "btnAdjustment";
-            this.btnDelete.Caption = Foxoft.Properties.Resources.Common_Delete;
-            this.btnDelete.Id = 6;
-            this.btnDelete.Name = "btnDelete";
-            this.btnDelete.ItemClick += BtnDelete_ItemClick;
-            this.btnDetails.Caption = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Details;
-            this.btnDetails.Id = 4;
-            this.btnDetails.Name = "btnDetails";
-            this.bBI_gridOptions.Caption = Foxoft.Properties.Resources.Common_GridDesign;
-            this.bBI_gridOptions.Id = 7;
-            this.bBI_gridOptions.Name = "bBI_gridOptions";
-            this.bBI_gridOptions.ItemClick += bBI_gridOptions_ItemClick;
-            this.btnClose.Caption = Foxoft.Properties.Resources.Common_Close;
-            this.btnClose.Id = 5;
-            this.btnClose.Name = "btnClose";
-            //
+            // 
+            ribbon.ExpandCollapseItem.Id = 0;
+            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnRefresh, btnCalculate, btnAdjustment, btnDelete, btnDetails, bBI_gridOptions });
+            ribbon.Location = new Point(0, 0);
+            ribbon.MaxItemId = 8;
+            ribbon.Name = "ribbon";
+            ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { ribbonPage1 });
+            ribbon.Size = new Size(1200, 158);
+            // 
+            // btnRefresh
+            // 
+            btnRefresh.Caption = Properties.Resources.Common_Refresh;
+            btnRefresh.Id = 1;
+            btnRefresh.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnRefresh.ImageOptions.SvgImage");
+            btnRefresh.Name = "btnRefresh";
+            // 
+            // btnCalculate
+            // 
+            btnCalculate.Caption = Properties.Resources.Form_SalesBonusTxnList_Calculate;
+            btnCalculate.Id = 2;
+            btnCalculate.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnCalculate.ImageOptions.SvgImage");
+            btnCalculate.Name = "btnCalculate";
+            // 
+            // btnAdjustment
+            // 
+            btnAdjustment.Caption = Properties.Resources.Form_SalesBonusTxnList_Adjustment;
+            btnAdjustment.Id = 3;
+            btnAdjustment.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnAdjustment.ImageOptions.SvgImage");
+            btnAdjustment.Name = "btnAdjustment";
+            // 
+            // btnDelete
+            // 
+            btnDelete.Caption = Properties.Resources.Common_Delete;
+            btnDelete.Id = 6;
+            btnDelete.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnDelete.ImageOptions.SvgImage");
+            btnDelete.Name = "btnDelete";
+            btnDelete.ItemClick += BtnDelete_ItemClick;
+            // 
+            // btnDetails
+            // 
+            btnDetails.Caption = Properties.Resources.Form_SalesBonusTxnList_Details;
+            btnDetails.Id = 4;
+            btnDetails.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnDetails.ImageOptions.SvgImage");
+            btnDetails.Name = "btnDetails";
+            // 
+            // bBI_gridOptions
+            // 
+            bBI_gridOptions.Caption = Properties.Resources.Common_GridDesign;
+            bBI_gridOptions.Id = 7;
+            bBI_gridOptions.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("bBI_gridOptions.ImageOptions.SvgImage");
+            bBI_gridOptions.Name = "bBI_gridOptions";
+            bBI_gridOptions.ItemClick += bBI_gridOptions_ItemClick;
+            // 
             // ribbonPage1
-            //
-            this.ribbonPage1.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] {
-            this.ribbonPageGroup1});
-            this.ribbonPage1.Name = "ribbonPage1";
-            this.ribbonPage1.Text = Foxoft.Properties.Resources.ERP_ACE_HumanResource;
-            //
+            // 
+            ribbonPage1.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { ribbonPageGroup1 });
+            ribbonPage1.Name = "ribbonPage1";
+            ribbonPage1.Text = Properties.Resources.ERP_ACE_HumanResource;
+            // 
             // ribbonPageGroup1
-            //
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnRefresh);
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnCalculate);
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnAdjustment);
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnDetails);
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnDelete);
-            this.ribbonPageGroup1.ItemLinks.Add(this.bBI_gridOptions);
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnClose);
-            this.ribbonPageGroup1.Name = "ribbonPageGroup1";
-            this.ribbonPageGroup1.Text = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Caption;
-            //
+            // 
+            ribbonPageGroup1.ItemLinks.Add(btnRefresh);
+            ribbonPageGroup1.ItemLinks.Add(btnCalculate);
+            ribbonPageGroup1.ItemLinks.Add(btnAdjustment);
+            ribbonPageGroup1.ItemLinks.Add(btnDetails);
+            ribbonPageGroup1.ItemLinks.Add(btnDelete);
+            ribbonPageGroup1.ItemLinks.Add(bBI_gridOptions);
+            ribbonPageGroup1.Name = "ribbonPageGroup1";
+            ribbonPageGroup1.Text = Properties.Resources.Form_SalesBonusTxnList_Caption;
+            // 
             // layoutFilter
-            //
-            this.layoutFilter.Dock = System.Windows.Forms.DockStyle.Top;
-            this.layoutFilter.Size = new System.Drawing.Size(1200, 62);
-            var filterRoot = new DevExpress.XtraLayout.LayoutControlGroup
-            {
-                EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True,
-                GroupBordersVisible = false,
-                DefaultLayoutType = DevExpress.XtraLayout.Utils.LayoutType.Horizontal
-            };
-            this.layoutFilter.Root = filterRoot;
-
-            this.dtFrom.Properties.NullText = "";
-            this.dtFrom.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            this.dtFrom.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-
-            this.dtTo.Properties.NullText = "";
-            this.dtTo.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            this.dtTo.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-
-            this.btnSalesPerson.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
-            this.btnSalesPerson.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-                new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Ellipsis),
-                new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete) });
-
-            this.lkpPlan.Properties.DisplayMember = "PlanName";
-            this.lkpPlan.Properties.ValueMember = "SalesBonusPlanId";
-            this.lkpPlan.Properties.NullText = "";
-            this.lkpPlan.Properties.ShowHeader = false;
-            this.lkpPlan.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
-            this.lkpPlan.Properties.SearchMode = DevExpress.XtraEditors.Controls.SearchMode.AutoFilter;
-            this.lkpPlan.Properties.BestFitMode = DevExpress.XtraEditors.Controls.BestFitMode.BestFitResizePopup;
-            this.lkpPlan.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-                new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo),
-                new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete) });
-            this.lkpPlan.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] {
-                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("PlanName", "") });
-
-            this.chkOnlyPending.Text = Foxoft.Properties.Resources.Form_SalesBonusTxnList_OnlyPending;
-
-            this.layoutFilter.AddItem(Foxoft.Properties.Resources.Form_SalesBonusTxnList_DateFrom, this.dtFrom);
-            this.layoutFilter.AddItem(Foxoft.Properties.Resources.Form_SalesBonusTxnList_DateTo, this.dtTo);
-            this.layoutFilter.AddItem(Foxoft.Properties.Resources.Entity_SalesBonusAssignment_SalesPersonCode, this.btnSalesPerson);
-            this.layoutFilter.AddItem(Foxoft.Properties.Resources.Entity_SalesBonusAssignment_PlanId, this.lkpPlan);
-            this.layoutFilter.AddItem("", this.chkOnlyPending).TextVisible = false;
-            //
+            // 
+            layoutFilter.Controls.Add(dtFrom);
+            layoutFilter.Controls.Add(dtTo);
+            layoutFilter.Controls.Add(btnSalesPerson);
+            layoutFilter.Controls.Add(lkpPlan);
+            layoutFilter.Controls.Add(chkOnlyPending);
+            layoutFilter.Dock = DockStyle.Top;
+            layoutFilter.Location = new Point(0, 158);
+            layoutFilter.Name = "layoutFilter";
+            layoutFilter.Root = filterRoot;
+            layoutFilter.Size = new Size(1200, 62);
+            layoutFilter.TabIndex = 3;
+            // 
+            // dtFrom
+            // 
+            dtFrom.EditValue = new DateTime(2026, 12, 20, 0, 0, 0, 0);
+            dtFrom.Location = new Point(82, 33);
+            dtFrom.Name = "dtFrom";
+            dtFrom.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            dtFrom.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            dtFrom.Size = new Size(1089, 20);
+            dtFrom.StyleController = layoutFilter;
+            dtFrom.TabIndex = 4;
+            // 
+            // dtTo
+            // 
+            dtTo.EditValue = new DateTime(2026, 12, 20, 0, 0, 0, 0);
+            dtTo.Location = new Point(82, 57);
+            dtTo.Name = "dtTo";
+            dtTo.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            dtTo.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            dtTo.Size = new Size(1089, 20);
+            dtTo.StyleController = layoutFilter;
+            dtTo.TabIndex = 5;
+            // 
+            // btnSalesPerson
+            // 
+            btnSalesPerson.Location = new Point(82, 81);
+            btnSalesPerson.Name = "btnSalesPerson";
+            btnSalesPerson.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(), new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete) });
+            btnSalesPerson.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            btnSalesPerson.Size = new Size(1089, 20);
+            btnSalesPerson.StyleController = layoutFilter;
+            btnSalesPerson.TabIndex = 6;
+            // 
+            // lkpPlan
+            // 
+            lkpPlan.Location = new Point(82, 105);
+            lkpPlan.Name = "lkpPlan";
+            lkpPlan.Properties.BestFitMode = DevExpress.XtraEditors.Controls.BestFitMode.BestFitResizePopup;
+            lkpPlan.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo), new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete) });
+            lkpPlan.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] { new DevExpress.XtraEditors.Controls.LookUpColumnInfo("PlanName", "") });
+            lkpPlan.Properties.DisplayMember = "PlanName";
+            lkpPlan.Properties.NullText = "";
+            lkpPlan.Properties.ShowHeader = false;
+            lkpPlan.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
+            lkpPlan.Properties.ValueMember = "SalesBonusPlanId";
+            lkpPlan.Size = new Size(1089, 20);
+            lkpPlan.StyleController = layoutFilter;
+            lkpPlan.TabIndex = 7;
+            // 
+            // chkOnlyPending
+            // 
+            chkOnlyPending.Location = new Point(12, 129);
+            chkOnlyPending.Name = "chkOnlyPending";
+            chkOnlyPending.Properties.Caption = Properties.Resources.Form_SalesBonusTxnList_OnlyPending;
+            chkOnlyPending.Size = new Size(1159, 20);
+            chkOnlyPending.StyleController = layoutFilter;
+            chkOnlyPending.TabIndex = 8;
+            // 
+            // filterRoot
+            // 
+            filterRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { layoutControlItem1, layoutControlItem2, layoutControlItem3, layoutControlItem4, layoutControlItem5 });
+            filterRoot.Name = "filterRoot";
+            filterRoot.Size = new Size(1183, 161);
+            // 
+            // layoutControlItem1
+            // 
+            layoutControlItem1.Control = dtFrom;
+            layoutControlItem1.Location = new Point(0, 0);
+            layoutControlItem1.Name = "layoutControlItem1";
+            layoutControlItem1.Size = new Size(1163, 24);
+            layoutControlItem1.Text = Properties.Resources.Form_SalesBonusTxnList_DateFrom;
+            layoutControlItem1.TextSize = new Size(58, 13);
+            // 
+            // layoutControlItem2
+            // 
+            layoutControlItem2.Control = dtTo;
+            layoutControlItem2.Location = new Point(0, 24);
+            layoutControlItem2.Name = "layoutControlItem2";
+            layoutControlItem2.Size = new Size(1163, 24);
+            layoutControlItem2.Text = Properties.Resources.Form_SalesBonusTxnList_DateTo;
+            layoutControlItem2.TextSize = new Size(58, 13);
+            // 
+            // layoutControlItem3
+            // 
+            layoutControlItem3.Control = btnSalesPerson;
+            layoutControlItem3.Location = new Point(0, 48);
+            layoutControlItem3.Name = "layoutControlItem3";
+            layoutControlItem3.Size = new Size(1163, 24);
+            layoutControlItem3.Text = Properties.Resources.Entity_SalesBonusAssignment_SalesPersonCode;
+            layoutControlItem3.TextSize = new Size(58, 13);
+            // 
+            // layoutControlItem4
+            // 
+            layoutControlItem4.Control = lkpPlan;
+            layoutControlItem4.Location = new Point(0, 72);
+            layoutControlItem4.Name = "layoutControlItem4";
+            layoutControlItem4.Size = new Size(1163, 24);
+            layoutControlItem4.Text = Properties.Resources.Entity_SalesBonusAssignment_PlanId;
+            layoutControlItem4.TextSize = new Size(58, 13);
+            // 
+            // layoutControlItem5
+            // 
+            layoutControlItem5.Control = chkOnlyPending;
+            layoutControlItem5.Location = new Point(0, 96);
+            layoutControlItem5.Name = "layoutControlItem5";
+            layoutControlItem5.Size = new Size(1163, 24);
+            layoutControlItem5.TextVisible = false;
+            // 
             // gridControl1
-            //
-            this.gridControl1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.gridControl1.MainView = this.gridView1;
-            this.gridControl1.MenuManager = this.ribbon;
-            this.gridControl1.Name = "gridControl1";
-            this.gridControl1.TabIndex = 2;
-            this.gridControl1.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] {
-            this.gridView1});
-            //
+            // 
+            gridControl1.Dock = DockStyle.Fill;
+            gridControl1.Location = new Point(0, 220);
+            gridControl1.MainView = gridView1;
+            gridControl1.MenuManager = ribbon;
+            gridControl1.Name = "gridControl1";
+            gridControl1.Size = new Size(1200, 500);
+            gridControl1.TabIndex = 2;
+            gridControl1.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gridView1 });
+            // 
             // gridView1
-            //
-            this.gridView1.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] {
-            this.colDocumentDate,
-            this.colTxnType,
-            this.colSalesPersonCode,
-            this.colSalesPersonName,
-            this.colPlanName,
-            this.colPeriod,
-            this.colBaseAmount,
-            this.colRate,
-            this.colAmount,
-            this.colInvoice,
-            this.colPayment,
-            this.colPayrollStatus,
-            this.colNote,
-            this.colCreatedUserName,
-            this.colCreatedDate});
-            this.gridView1.GridControl = this.gridControl1;
-            this.gridView1.Name = "gridView1";
-            //this.gridView1.RowCellClick += new DevExpress.XtraGrid.Views.Grid.RowCellClickEventHandler(this.gridView1_RowCellClick);
-            this.gridView1.OptionsSelection.MultiSelect = true;
-            this.gridView1.OptionsSelection.MultiSelectMode = DevExpress.XtraGrid.Views.Grid.GridMultiSelectMode.RowSelect;
-            this.gridView1.OptionsView.ShowAutoFilterRow = true;
-            this.gridView1.OptionsView.ShowFooter = true;
-            this.gridView1.OptionsView.ShowGroupPanel = true;
-            this.gridView1.OptionsView.ColumnAutoWidth = false;
-            //
-            // columns
-            //
-            this.colDocumentDate.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_DocumentDate;
-            this.colDocumentDate.FieldName = "DocumentDate";
-            this.colDocumentDate.Name = "colDocumentDate";
-            this.colDocumentDate.Visible = true;
-            this.colDocumentDate.VisibleIndex = 0;
-            this.colDocumentDate.Width = 90;
-
-            this.colTxnType.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_TxnType;
-            this.colTxnType.FieldName = "TxnTypeText";
-            this.colTxnType.Name = "colTxnType";
-            this.colTxnType.Visible = true;
-            this.colTxnType.VisibleIndex = 1;
-            this.colTxnType.Width = 110;
-
-            this.colSalesPersonCode.Caption = Foxoft.Properties.Resources.Entity_SalesBonusAssignment_SalesPersonCode;
-            this.colSalesPersonCode.FieldName = "SalesPersonCode";
-            this.colSalesPersonCode.Name = "colSalesPersonCode";
-            this.colSalesPersonCode.Visible = true;
-            this.colSalesPersonCode.VisibleIndex = 2;
-            this.colSalesPersonCode.Width = 100;
-
-            this.colSalesPersonName.Caption = Foxoft.Properties.Resources.Common_EmployeeName;
-            this.colSalesPersonName.FieldName = "SalesPersonName";
-            this.colSalesPersonName.Name = "colSalesPersonName";
-            this.colSalesPersonName.Visible = true;
-            this.colSalesPersonName.VisibleIndex = 3;
-            this.colSalesPersonName.Width = 160;
-
-            this.colPlanName.Caption = Foxoft.Properties.Resources.Entity_SalesBonusAssignment_PlanId;
-            this.colPlanName.FieldName = "PlanName";
-            this.colPlanName.Name = "colPlanName";
-            this.colPlanName.Visible = true;
-            this.colPlanName.VisibleIndex = 4;
-            this.colPlanName.Width = 160;
-
-            this.colPeriod.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_Period;
-            this.colPeriod.FieldName = "PeriodText";
-            this.colPeriod.Name = "colPeriod";
-            this.colPeriod.Visible = true;
-            this.colPeriod.VisibleIndex = 5;
-            this.colPeriod.Width = 80;
-
-            this.colBaseAmount.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_BaseAmount;
-            this.colBaseAmount.DisplayFormat.FormatString = "n4";
-            this.colBaseAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            this.colBaseAmount.FieldName = "BaseAmount";
-            this.colBaseAmount.Name = "colBaseAmount";
-            this.colBaseAmount.Visible = true;
-            this.colBaseAmount.VisibleIndex = 6;
-            this.colBaseAmount.Width = 110;
-
-            this.colRate.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_Rate;
-            this.colRate.DisplayFormat.FormatString = "n4";
-            this.colRate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            this.colRate.FieldName = "Rate";
-            this.colRate.Name = "colRate";
-            this.colRate.Visible = true;
-            this.colRate.VisibleIndex = 7;
-            this.colRate.Width = 80;
-
-            this.colAmount.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_Amount;
-            this.colAmount.DisplayFormat.FormatString = "n4";
-            this.colAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            this.colAmount.FieldName = "Amount";
-            this.colAmount.Name = "colAmount";
-            this.colAmount.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Amount", "{0:n4}") });
-            this.colAmount.Visible = true;
-            this.colAmount.VisibleIndex = 8;
-            this.colAmount.Width = 110;
-
-            this.colInvoice.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_InvoiceDocumentNumber;
-            this.colInvoice.FieldName = "InvoiceDocumentNumber";
-            this.colInvoice.Name = "colInvoice";
-            this.colInvoice.Visible = true;
-            this.colInvoice.VisibleIndex = 9;
-            this.colInvoice.Width = 110;
-
-            this.colPayment.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_PaymentDocumentNumber;
-            this.colPayment.FieldName = "PaymentDocumentNumber";
-            this.colPayment.Name = "colPayment";
-            this.colPayment.Visible = true;
-            this.colPayment.VisibleIndex = 10;
-            this.colPayment.Width = 110;
-
-            this.colPayrollStatus.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_PayrollStatus;
-            this.colPayrollStatus.FieldName = "PayrollStatusText";
-            this.colPayrollStatus.Name = "colPayrollStatus";
-            this.colPayrollStatus.Visible = true;
-            this.colPayrollStatus.VisibleIndex = 11;
-            this.colPayrollStatus.Width = 150;
-
-            this.colNote.Caption = Foxoft.Properties.Resources.Entity_SalesBonusTxn_Note;
-            this.colNote.FieldName = "Note";
-            this.colNote.Name = "colNote";
-            this.colNote.Visible = true;
-            this.colNote.VisibleIndex = 12;
-            this.colNote.Width = 200;
-
-            this.colCreatedUserName.Caption = Foxoft.Properties.Resources.Entity_Base_CreatedUserName;
-            this.colCreatedUserName.FieldName = "CreatedUserName";
-            this.colCreatedUserName.Name = "colCreatedUserName";
-            this.colCreatedUserName.Visible = true;
-            this.colCreatedUserName.VisibleIndex = 13;
-            this.colCreatedUserName.Width = 100;
-
-            this.colCreatedDate.Caption = Foxoft.Properties.Resources.Entity_Base_CreatedDate;
-            this.colCreatedDate.DisplayFormat.FormatString = "dd.MM.yyyy HH:mm";
-            this.colCreatedDate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
-            this.colCreatedDate.FieldName = "CreatedDate";
-            this.colCreatedDate.Name = "colCreatedDate";
-            this.colCreatedDate.Visible = true;
-            this.colCreatedDate.VisibleIndex = 14;
-            this.colCreatedDate.Width = 120;
-            //
+            // 
+            gridView1.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { colDocumentDate, colTxnType, colSalesPersonCode, colSalesPersonName, colPlanName, colPeriod, colBaseAmount, colRate, colAmount, colInvoice, colPayment, colPayrollStatus, colNote, colCreatedUserName, colCreatedDate });
+            gridView1.GridControl = gridControl1;
+            gridView1.Name = "gridView1";
+            gridView1.OptionsSelection.MultiSelect = true;
+            gridView1.OptionsView.ColumnAutoWidth = false;
+            gridView1.OptionsView.ShowAutoFilterRow = true;
+            gridView1.OptionsView.ShowFooter = true;
+            // 
+            // colDocumentDate
+            // 
+            colDocumentDate.Caption = Properties.Resources.Entity_SalesBonusTxn_DocumentDate;
+            colDocumentDate.FieldName = "DocumentDate";
+            colDocumentDate.Name = "colDocumentDate";
+            colDocumentDate.Visible = true;
+            colDocumentDate.VisibleIndex = 0;
+            colDocumentDate.Width = 90;
+            // 
+            // colTxnType
+            // 
+            colTxnType.Caption = Properties.Resources.Entity_SalesBonusTxn_TxnType;
+            colTxnType.FieldName = "TxnTypeText";
+            colTxnType.Name = "colTxnType";
+            colTxnType.Visible = true;
+            colTxnType.VisibleIndex = 1;
+            colTxnType.Width = 110;
+            // 
+            // colSalesPersonCode
+            // 
+            colSalesPersonCode.Caption = Properties.Resources.Entity_SalesBonusAssignment_SalesPersonCode;
+            colSalesPersonCode.FieldName = "SalesPersonCode";
+            colSalesPersonCode.Name = "colSalesPersonCode";
+            colSalesPersonCode.Visible = true;
+            colSalesPersonCode.VisibleIndex = 2;
+            colSalesPersonCode.Width = 100;
+            // 
+            // colSalesPersonName
+            // 
+            colSalesPersonName.Caption = Properties.Resources.Common_EmployeeName;
+            colSalesPersonName.FieldName = "SalesPersonName";
+            colSalesPersonName.Name = "colSalesPersonName";
+            colSalesPersonName.Visible = true;
+            colSalesPersonName.VisibleIndex = 3;
+            colSalesPersonName.Width = 160;
+            // 
+            // colPlanName
+            // 
+            colPlanName.Caption = Properties.Resources.Entity_SalesBonusAssignment_PlanId;
+            colPlanName.FieldName = "PlanName";
+            colPlanName.Name = "colPlanName";
+            colPlanName.Visible = true;
+            colPlanName.VisibleIndex = 4;
+            colPlanName.Width = 160;
+            // 
+            // colPeriod
+            // 
+            colPeriod.Caption = Properties.Resources.Entity_SalesBonusTxn_Period;
+            colPeriod.FieldName = "PeriodText";
+            colPeriod.Name = "colPeriod";
+            colPeriod.Visible = true;
+            colPeriod.VisibleIndex = 5;
+            colPeriod.Width = 80;
+            // 
+            // colBaseAmount
+            // 
+            colBaseAmount.Caption = Properties.Resources.Entity_SalesBonusTxn_BaseAmount;
+            colBaseAmount.DisplayFormat.FormatString = "n4";
+            colBaseAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            colBaseAmount.FieldName = "BaseAmount";
+            colBaseAmount.Name = "colBaseAmount";
+            colBaseAmount.Visible = true;
+            colBaseAmount.VisibleIndex = 6;
+            colBaseAmount.Width = 110;
+            // 
+            // colRate
+            // 
+            colRate.Caption = Properties.Resources.Entity_SalesBonusTxn_Rate;
+            colRate.DisplayFormat.FormatString = "n4";
+            colRate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            colRate.FieldName = "Rate";
+            colRate.Name = "colRate";
+            colRate.Visible = true;
+            colRate.VisibleIndex = 7;
+            colRate.Width = 80;
+            // 
+            // colAmount
+            // 
+            colAmount.Caption = Properties.Resources.Entity_SalesBonusTxn_Amount;
+            colAmount.DisplayFormat.FormatString = "n4";
+            colAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            colAmount.FieldName = "Amount";
+            colAmount.Name = "colAmount";
+            colAmount.Summary.AddRange(new DevExpress.XtraGrid.GridSummaryItem[] { new DevExpress.XtraGrid.GridColumnSummaryItem(DevExpress.Data.SummaryItemType.Sum, "Amount", "{0:n4}") });
+            colAmount.Visible = true;
+            colAmount.VisibleIndex = 8;
+            colAmount.Width = 110;
+            // 
+            // colInvoice
+            // 
+            colInvoice.Caption = Properties.Resources.Entity_SalesBonusTxn_InvoiceDocumentNumber;
+            colInvoice.FieldName = "InvoiceDocumentNumber";
+            colInvoice.Name = "colInvoice";
+            colInvoice.Visible = true;
+            colInvoice.VisibleIndex = 9;
+            colInvoice.Width = 110;
+            // 
+            // colPayment
+            // 
+            colPayment.Caption = Properties.Resources.Entity_SalesBonusTxn_PaymentDocumentNumber;
+            colPayment.FieldName = "PaymentDocumentNumber";
+            colPayment.Name = "colPayment";
+            colPayment.Visible = true;
+            colPayment.VisibleIndex = 10;
+            colPayment.Width = 110;
+            // 
+            // colPayrollStatus
+            // 
+            colPayrollStatus.Caption = Properties.Resources.Entity_SalesBonusTxn_PayrollStatus;
+            colPayrollStatus.FieldName = "PayrollStatusText";
+            colPayrollStatus.Name = "colPayrollStatus";
+            colPayrollStatus.Visible = true;
+            colPayrollStatus.VisibleIndex = 11;
+            colPayrollStatus.Width = 150;
+            // 
+            // colNote
+            // 
+            colNote.Caption = Properties.Resources.Entity_SalesBonusTxn_Note;
+            colNote.FieldName = "Note";
+            colNote.Name = "colNote";
+            colNote.Visible = true;
+            colNote.VisibleIndex = 12;
+            colNote.Width = 200;
+            // 
+            // colCreatedUserName
+            // 
+            colCreatedUserName.Caption = Properties.Resources.Entity_Base_CreatedUserName;
+            colCreatedUserName.FieldName = "CreatedUserName";
+            colCreatedUserName.Name = "colCreatedUserName";
+            colCreatedUserName.Visible = true;
+            colCreatedUserName.VisibleIndex = 13;
+            colCreatedUserName.Width = 100;
+            // 
+            // colCreatedDate
+            // 
+            colCreatedDate.Caption = Properties.Resources.Entity_Base_CreatedDate;
+            colCreatedDate.DisplayFormat.FormatString = "dd.MM.yyyy HH:mm";
+            colCreatedDate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
+            colCreatedDate.FieldName = "CreatedDate";
+            colCreatedDate.Name = "colCreatedDate";
+            colCreatedDate.Visible = true;
+            colCreatedDate.VisibleIndex = 14;
+            colCreatedDate.Width = 120;
+            // 
             // FormSalesBonusTxnList
-            //
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1200, 720);
-            this.Controls.Add(this.gridControl1);
-            this.Controls.Add(this.layoutFilter);
-            this.Controls.Add(this.ribbon);
-            this.Name = "FormSalesBonusTxnList";
-            this.Ribbon = this.ribbon;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = Foxoft.Properties.Resources.Form_SalesBonusTxnList_Caption;
-            ((System.ComponentModel.ISupportInitialize)(this.ribbon)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.layoutFilter)).EndInit();
-            this.layoutFilter.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dtFrom.Properties.CalendarTimeProperties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dtFrom.Properties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dtTo.Properties.CalendarTimeProperties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dtTo.Properties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.btnSalesPerson.Properties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lkpPlan.Properties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.chkOnlyPending.Properties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gridControl1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gridView1)).EndInit();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            // 
+            AutoScaleDimensions = new SizeF(6F, 13F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(1200, 720);
+            Controls.Add(gridControl1);
+            Controls.Add(layoutFilter);
+            Controls.Add(ribbon);
+            Name = "FormSalesBonusTxnList";
+            Ribbon = ribbon;
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Sales Bonus Ledger";
+            ((System.ComponentModel.ISupportInitialize)ribbon).EndInit();
+            ((System.ComponentModel.ISupportInitialize)layoutFilter).EndInit();
+            layoutFilter.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dtFrom.Properties.CalendarTimeProperties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)dtFrom.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)dtTo.Properties.CalendarTimeProperties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)dtTo.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)btnSalesPerson.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)lkpPlan.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)chkOnlyPending.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)filterRoot).EndInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem2).EndInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem3).EndInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem4).EndInit();
+            ((System.ComponentModel.ISupportInitialize)layoutControlItem5).EndInit();
+            ((System.ComponentModel.ISupportInitialize)gridControl1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)gridView1).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
@@ -392,5 +502,11 @@ namespace Foxoft
         private DevExpress.XtraGrid.Columns.GridColumn colNote;
         private DevExpress.XtraGrid.Columns.GridColumn colCreatedUserName;
         private DevExpress.XtraGrid.Columns.GridColumn colCreatedDate;
+        private DevExpress.XtraLayout.LayoutControlGroup filterRoot;
+        private DevExpress.XtraLayout.LayoutControlItem layoutControlItem1;
+        private DevExpress.XtraLayout.LayoutControlItem layoutControlItem2;
+        private DevExpress.XtraLayout.LayoutControlItem layoutControlItem3;
+        private DevExpress.XtraLayout.LayoutControlItem layoutControlItem4;
+        private DevExpress.XtraLayout.LayoutControlItem layoutControlItem5;
     }
 }

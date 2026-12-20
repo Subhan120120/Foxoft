@@ -17,13 +17,13 @@ namespace Foxoft
 
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormSalesBonusAssignmentList));
             ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
             btnNew = new DevExpress.XtraBars.BarButtonItem();
             btnBatchAssign = new DevExpress.XtraBars.BarButtonItem();
             btnEdit = new DevExpress.XtraBars.BarButtonItem();
             btnDelete = new DevExpress.XtraBars.BarButtonItem();
             btnRefresh = new DevExpress.XtraBars.BarButtonItem();
-            btnClose = new DevExpress.XtraBars.BarButtonItem();
             ribbonPage1 = new DevExpress.XtraBars.Ribbon.RibbonPage();
             ribbonPageGroup1 = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             gridControl1 = new MyGridControl();
@@ -45,7 +45,7 @@ namespace Foxoft
             // ribbon
             // 
             ribbon.ExpandCollapseItem.Id = 0;
-            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnNew, btnBatchAssign, btnEdit, btnDelete, btnRefresh, btnClose });
+            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnNew, btnBatchAssign, btnEdit, btnDelete, btnRefresh });
             ribbon.Location = new Point(0, 0);
             ribbon.MaxItemId = 7;
             ribbon.Name = "ribbon";
@@ -56,37 +56,36 @@ namespace Foxoft
             // 
             btnNew.Caption = Properties.Resources.Common_New;
             btnNew.Id = 1;
+            btnNew.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnNew.ImageOptions.SvgImage");
             btnNew.Name = "btnNew";
             // 
             // btnBatchAssign
             // 
             btnBatchAssign.Caption = Properties.Resources.Form_SalesBonusAssignmentList_BatchAssign;
             btnBatchAssign.Id = 6;
+            btnBatchAssign.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnBatchAssign.ImageOptions.SvgImage");
             btnBatchAssign.Name = "btnBatchAssign";
             // 
             // btnEdit
             // 
             btnEdit.Caption = Properties.Resources.Common_Edit;
             btnEdit.Id = 2;
+            btnEdit.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnEdit.ImageOptions.SvgImage");
             btnEdit.Name = "btnEdit";
             // 
             // btnDelete
             // 
             btnDelete.Caption = Properties.Resources.Common_Delete;
             btnDelete.Id = 3;
+            btnDelete.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnDelete.ImageOptions.SvgImage");
             btnDelete.Name = "btnDelete";
             // 
             // btnRefresh
             // 
             btnRefresh.Caption = Properties.Resources.Common_Refresh;
             btnRefresh.Id = 4;
+            btnRefresh.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnRefresh.ImageOptions.SvgImage");
             btnRefresh.Name = "btnRefresh";
-            // 
-            // btnClose
-            // 
-            btnClose.Caption = Properties.Resources.Common_Close;
-            btnClose.Id = 5;
-            btnClose.Name = "btnClose";
             // 
             // ribbonPage1
             // 
@@ -97,11 +96,10 @@ namespace Foxoft
             // ribbonPageGroup1
             // 
             ribbonPageGroup1.ItemLinks.Add(btnNew);
-            ribbonPageGroup1.ItemLinks.Add(btnBatchAssign);
             ribbonPageGroup1.ItemLinks.Add(btnEdit);
             ribbonPageGroup1.ItemLinks.Add(btnDelete);
             ribbonPageGroup1.ItemLinks.Add(btnRefresh);
-            ribbonPageGroup1.ItemLinks.Add(btnClose);
+            ribbonPageGroup1.ItemLinks.Add(btnBatchAssign);
             ribbonPageGroup1.Name = "ribbonPageGroup1";
             ribbonPageGroup1.Text = Properties.Resources.Form_SalesBonusAssignmentList_Caption;
             // 
@@ -236,7 +234,6 @@ namespace Foxoft
         private DevExpress.XtraBars.BarButtonItem btnEdit;
         private DevExpress.XtraBars.BarButtonItem btnDelete;
         private DevExpress.XtraBars.BarButtonItem btnRefresh;
-        private DevExpress.XtraBars.BarButtonItem btnClose;
         private DevExpress.XtraBars.Ribbon.RibbonPage ribbonPage1;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup ribbonPageGroup1;
         private MyGridControl gridControl1;

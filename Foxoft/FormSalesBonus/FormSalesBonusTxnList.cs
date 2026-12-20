@@ -53,7 +53,6 @@ namespace Foxoft
             btnCalculate.ItemClick += (_, __) => OpenCalculate();
             btnAdjustment.ItemClick += (_, __) => OpenAdjustment();
             btnDetails.ItemClick += (_, __) => ShowDetails();
-            btnClose.ItemClick += (_, __) => Close();
 
             gridView1.DoubleClick += (_, __) => ShowDetails();
             gridView1.CustomDrawRowIndicator += (s, e) =>

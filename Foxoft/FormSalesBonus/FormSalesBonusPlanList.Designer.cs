@@ -17,211 +17,205 @@ namespace Foxoft
 
         private void InitializeComponent()
         {
-            this.ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
-            this.btnNew = new DevExpress.XtraBars.BarButtonItem();
-            this.btnEdit = new DevExpress.XtraBars.BarButtonItem();
-            this.btnDelete = new DevExpress.XtraBars.BarButtonItem();
-            this.btnRefresh = new DevExpress.XtraBars.BarButtonItem();
-            this.btnClose = new DevExpress.XtraBars.BarButtonItem();
-            this.ribbonPage1 = new DevExpress.XtraBars.Ribbon.RibbonPage();
-            this.ribbonPageGroup1 = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
-            this.gridControl1 = new MyGridControl();
-            this.gridView1 = new MyGridView();
-            this.colPlanName = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colCalcMethod = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colTriggerType = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colPeriodType = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colRate = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colFixedAmount = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colIsActive = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colAssignmentCount = new DevExpress.XtraGrid.Columns.GridColumn();
-            this.colDescription = new DevExpress.XtraGrid.Columns.GridColumn();
-            ((System.ComponentModel.ISupportInitialize)(this.ribbon)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gridControl1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gridView1)).BeginInit();
-            this.SuspendLayout();
-            //
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormSalesBonusPlanList));
+            ribbon = new DevExpress.XtraBars.Ribbon.RibbonControl();
+            btnNew = new DevExpress.XtraBars.BarButtonItem();
+            btnEdit = new DevExpress.XtraBars.BarButtonItem();
+            btnDelete = new DevExpress.XtraBars.BarButtonItem();
+            btnRefresh = new DevExpress.XtraBars.BarButtonItem();
+            ribbonPage1 = new DevExpress.XtraBars.Ribbon.RibbonPage();
+            ribbonPageGroup1 = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
+            gridControl1 = new MyGridControl();
+            gridView1 = new MyGridView();
+            colPlanName = new DevExpress.XtraGrid.Columns.GridColumn();
+            colCalcMethod = new DevExpress.XtraGrid.Columns.GridColumn();
+            colTriggerType = new DevExpress.XtraGrid.Columns.GridColumn();
+            colPeriodType = new DevExpress.XtraGrid.Columns.GridColumn();
+            colRate = new DevExpress.XtraGrid.Columns.GridColumn();
+            colFixedAmount = new DevExpress.XtraGrid.Columns.GridColumn();
+            colIsActive = new DevExpress.XtraGrid.Columns.GridColumn();
+            colAssignmentCount = new DevExpress.XtraGrid.Columns.GridColumn();
+            colDescription = new DevExpress.XtraGrid.Columns.GridColumn();
+            ((System.ComponentModel.ISupportInitialize)ribbon).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)gridControl1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)gridView1).BeginInit();
+            SuspendLayout();
+            // 
             // ribbon
-            //
-            this.ribbon.ExpandCollapseItem.Id = 0;
-            this.ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] {
-            this.ribbon.ExpandCollapseItem,
-            this.ribbon.SearchEditItem,
-            this.btnNew,
-            this.btnEdit,
-            this.btnDelete,
-            this.btnRefresh,
-            this.btnClose});
-            this.ribbon.Location = new System.Drawing.Point(0, 0);
-            this.ribbon.MaxItemId = 6;
-            this.ribbon.Name = "ribbon";
-            this.ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] {
-            this.ribbonPage1});
-            this.ribbon.Size = new System.Drawing.Size(1100, 158);
-            //
+            // 
+            ribbon.ExpandCollapseItem.Id = 0;
+            ribbon.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbon.ExpandCollapseItem, btnNew, btnEdit, btnDelete, btnRefresh });
+            ribbon.Location = new Point(0, 0);
+            ribbon.MaxItemId = 6;
+            ribbon.Name = "ribbon";
+            ribbon.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { ribbonPage1 });
+            ribbon.Size = new Size(1100, 158);
+            // 
             // btnNew
-            //
-            this.btnNew.Caption = Foxoft.Properties.Resources.Common_New;
-            this.btnNew.Id = 1;
-            this.btnNew.Name = "btnNew";
-            //
+            // 
+            btnNew.Caption = Properties.Resources.Common_New;
+            btnNew.Id = 1;
+            btnNew.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnNew.ImageOptions.SvgImage");
+            btnNew.Name = "btnNew";
+            // 
             // btnEdit
-            //
-            this.btnEdit.Caption = Foxoft.Properties.Resources.Common_Edit;
-            this.btnEdit.Id = 2;
-            this.btnEdit.Name = "btnEdit";
-            //
+            // 
+            btnEdit.Caption = Properties.Resources.Common_Edit;
+            btnEdit.Id = 2;
+            btnEdit.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnEdit.ImageOptions.SvgImage");
+            btnEdit.Name = "btnEdit";
+            // 
             // btnDelete
-            //
-            this.btnDelete.Caption = Foxoft.Properties.Resources.Common_Delete;
-            this.btnDelete.Id = 3;
-            this.btnDelete.Name = "btnDelete";
-            //
+            // 
+            btnDelete.Caption = Properties.Resources.Common_Delete;
+            btnDelete.Id = 3;
+            btnDelete.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnDelete.ImageOptions.SvgImage");
+            btnDelete.Name = "btnDelete";
+            // 
             // btnRefresh
-            //
-            this.btnRefresh.Caption = Foxoft.Properties.Resources.Common_Refresh;
-            this.btnRefresh.Id = 4;
-            this.btnRefresh.Name = "btnRefresh";
-            //
-            // btnClose
-            //
-            this.btnClose.Caption = Foxoft.Properties.Resources.Common_Close;
-            this.btnClose.Id = 5;
-            this.btnClose.Name = "btnClose";
-            //
+            // 
+            btnRefresh.Caption = Properties.Resources.Common_Refresh;
+            btnRefresh.Id = 4;
+            btnRefresh.ImageOptions.SvgImage = (DevExpress.Utils.Svg.SvgImage)resources.GetObject("btnRefresh.ImageOptions.SvgImage");
+            btnRefresh.Name = "btnRefresh";
+            // 
             // ribbonPage1
-            //
-            this.ribbonPage1.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] {
-            this.ribbonPageGroup1});
-            this.ribbonPage1.Name = "ribbonPage1";
-            this.ribbonPage1.Text = Foxoft.Properties.Resources.ERP_ACE_HumanResource;
-            //
+            // 
+            ribbonPage1.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { ribbonPageGroup1 });
+            ribbonPage1.Name = "ribbonPage1";
+            ribbonPage1.Text = Properties.Resources.ERP_ACE_HumanResource;
+            // 
             // ribbonPageGroup1
-            //
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnNew);
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnEdit);
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnDelete);
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnRefresh);
-            this.ribbonPageGroup1.ItemLinks.Add(this.btnClose);
-            this.ribbonPageGroup1.Name = "ribbonPageGroup1";
-            this.ribbonPageGroup1.Text = Foxoft.Properties.Resources.Form_SalesBonusPlanList_Caption;
-            //
+            // 
+            ribbonPageGroup1.ItemLinks.Add(btnNew);
+            ribbonPageGroup1.ItemLinks.Add(btnEdit);
+            ribbonPageGroup1.ItemLinks.Add(btnDelete);
+            ribbonPageGroup1.ItemLinks.Add(btnRefresh);
+            ribbonPageGroup1.Name = "ribbonPageGroup1";
+            ribbonPageGroup1.Text = Properties.Resources.Form_SalesBonusPlanList_Caption;
+            // 
             // gridControl1
-            //
-            this.gridControl1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.gridControl1.Location = new System.Drawing.Point(0, 158);
-            this.gridControl1.MainView = this.gridView1;
-            this.gridControl1.MenuManager = this.ribbon;
-            this.gridControl1.Name = "gridControl1";
-            this.gridControl1.Size = new System.Drawing.Size(1100, 542);
-            this.gridControl1.TabIndex = 1;
-            this.gridControl1.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] {
-            this.gridView1});
-            //
+            // 
+            gridControl1.Dock = DockStyle.Fill;
+            gridControl1.Location = new Point(0, 158);
+            gridControl1.MainView = gridView1;
+            gridControl1.MenuManager = ribbon;
+            gridControl1.Name = "gridControl1";
+            gridControl1.Size = new Size(1100, 542);
+            gridControl1.TabIndex = 1;
+            gridControl1.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gridView1 });
+            // 
             // gridView1
-            //
-            this.gridView1.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] {
-            this.colPlanName,
-            this.colCalcMethod,
-            this.colTriggerType,
-            this.colPeriodType,
-            this.colRate,
-            this.colFixedAmount,
-            this.colIsActive,
-            this.colAssignmentCount,
-            this.colDescription});
-            this.gridView1.GridControl = this.gridControl1;
-            this.gridView1.Name = "gridView1";
-            this.gridView1.OptionsBehavior.Editable = false;
-            this.gridView1.OptionsView.ShowAutoFilterRow = true;
-            this.gridView1.OptionsView.ShowGroupPanel = false;
-            this.gridView1.OptionsView.ColumnAutoWidth = false;
-            //
-            // columns
-            //
-            this.colPlanName.Caption = Foxoft.Properties.Resources.Entity_SalesBonusPlan_PlanName;
-            this.colPlanName.FieldName = "PlanName";
-            this.colPlanName.Name = "colPlanName";
-            this.colPlanName.Visible = true;
-            this.colPlanName.VisibleIndex = 0;
-            this.colPlanName.Width = 200;
-
-            this.colCalcMethod.Caption = Foxoft.Properties.Resources.Entity_SalesBonusPlan_CalcMethod;
-            this.colCalcMethod.FieldName = "CalcMethodText";
-            this.colCalcMethod.Name = "colCalcMethod";
-            this.colCalcMethod.Visible = true;
-            this.colCalcMethod.VisibleIndex = 1;
-            this.colCalcMethod.Width = 220;
-
-            this.colTriggerType.Caption = Foxoft.Properties.Resources.Entity_SalesBonusPlan_TriggerType;
-            this.colTriggerType.FieldName = "TriggerTypeText";
-            this.colTriggerType.Name = "colTriggerType";
-            this.colTriggerType.Visible = true;
-            this.colTriggerType.VisibleIndex = 2;
-            this.colTriggerType.Width = 180;
-
-            this.colPeriodType.Caption = Foxoft.Properties.Resources.Entity_SalesBonusPlan_PeriodType;
-            this.colPeriodType.FieldName = "PeriodTypeText";
-            this.colPeriodType.Name = "colPeriodType";
-            this.colPeriodType.Visible = true;
-            this.colPeriodType.VisibleIndex = 3;
-            this.colPeriodType.Width = 90;
-
-            this.colRate.Caption = Foxoft.Properties.Resources.Entity_SalesBonusPlan_Rate;
-            this.colRate.DisplayFormat.FormatString = "n4";
-            this.colRate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            this.colRate.FieldName = "Rate";
-            this.colRate.Name = "colRate";
-            this.colRate.Visible = true;
-            this.colRate.VisibleIndex = 4;
-            this.colRate.Width = 90;
-
-            this.colFixedAmount.Caption = Foxoft.Properties.Resources.Entity_SalesBonusPlan_FixedAmount;
-            this.colFixedAmount.DisplayFormat.FormatString = "n2";
-            this.colFixedAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            this.colFixedAmount.FieldName = "FixedAmount";
-            this.colFixedAmount.Name = "colFixedAmount";
-            this.colFixedAmount.Visible = true;
-            this.colFixedAmount.VisibleIndex = 5;
-            this.colFixedAmount.Width = 90;
-
-            this.colIsActive.Caption = Foxoft.Properties.Resources.Entity_SalesBonusPlan_IsActive;
-            this.colIsActive.FieldName = "IsActive";
-            this.colIsActive.Name = "colIsActive";
-            this.colIsActive.Visible = true;
-            this.colIsActive.VisibleIndex = 6;
-            this.colIsActive.Width = 60;
-
-            this.colAssignmentCount.Caption = Foxoft.Properties.Resources.Form_SalesBonusPlanList_AssignmentCount;
-            this.colAssignmentCount.FieldName = "AssignmentCount";
-            this.colAssignmentCount.Name = "colAssignmentCount";
-            this.colAssignmentCount.Visible = true;
-            this.colAssignmentCount.VisibleIndex = 7;
-            this.colAssignmentCount.Width = 110;
-
-            this.colDescription.Caption = Foxoft.Properties.Resources.Entity_SalesBonusPlan_Description;
-            this.colDescription.FieldName = "Description";
-            this.colDescription.Name = "colDescription";
-            this.colDescription.Visible = true;
-            this.colDescription.VisibleIndex = 8;
-            this.colDescription.Width = 250;
-            //
+            // 
+            gridView1.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { colPlanName, colCalcMethod, colTriggerType, colPeriodType, colRate, colFixedAmount, colIsActive, colAssignmentCount, colDescription });
+            gridView1.GridControl = gridControl1;
+            gridView1.Name = "gridView1";
+            gridView1.OptionsBehavior.Editable = false;
+            gridView1.OptionsView.ColumnAutoWidth = false;
+            gridView1.OptionsView.ShowAutoFilterRow = true;
+            gridView1.OptionsView.ShowGroupPanel = false;
+            // 
+            // colPlanName
+            // 
+            colPlanName.Caption = Properties.Resources.Entity_SalesBonusPlan_PlanName;
+            colPlanName.FieldName = "PlanName";
+            colPlanName.Name = "colPlanName";
+            colPlanName.Visible = true;
+            colPlanName.VisibleIndex = 0;
+            colPlanName.Width = 200;
+            // 
+            // colCalcMethod
+            // 
+            colCalcMethod.Caption = Properties.Resources.Entity_SalesBonusPlan_CalcMethod;
+            colCalcMethod.FieldName = "CalcMethodText";
+            colCalcMethod.Name = "colCalcMethod";
+            colCalcMethod.Visible = true;
+            colCalcMethod.VisibleIndex = 1;
+            colCalcMethod.Width = 220;
+            // 
+            // colTriggerType
+            // 
+            colTriggerType.Caption = Properties.Resources.Entity_SalesBonusPlan_TriggerType;
+            colTriggerType.FieldName = "TriggerTypeText";
+            colTriggerType.Name = "colTriggerType";
+            colTriggerType.Visible = true;
+            colTriggerType.VisibleIndex = 2;
+            colTriggerType.Width = 180;
+            // 
+            // colPeriodType
+            // 
+            colPeriodType.Caption = Properties.Resources.Entity_SalesBonusPlan_PeriodType;
+            colPeriodType.FieldName = "PeriodTypeText";
+            colPeriodType.Name = "colPeriodType";
+            colPeriodType.Visible = true;
+            colPeriodType.VisibleIndex = 3;
+            colPeriodType.Width = 90;
+            // 
+            // colRate
+            // 
+            colRate.Caption = Properties.Resources.Entity_SalesBonusPlan_Rate;
+            colRate.DisplayFormat.FormatString = "n4";
+            colRate.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            colRate.FieldName = "Rate";
+            colRate.Name = "colRate";
+            colRate.Visible = true;
+            colRate.VisibleIndex = 4;
+            colRate.Width = 90;
+            // 
+            // colFixedAmount
+            // 
+            colFixedAmount.Caption = Properties.Resources.Entity_SalesBonusPlan_FixedAmount;
+            colFixedAmount.DisplayFormat.FormatString = "n2";
+            colFixedAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            colFixedAmount.FieldName = "FixedAmount";
+            colFixedAmount.Name = "colFixedAmount";
+            colFixedAmount.Visible = true;
+            colFixedAmount.VisibleIndex = 5;
+            colFixedAmount.Width = 90;
+            // 
+            // colIsActive
+            // 
+            colIsActive.Caption = Properties.Resources.Entity_SalesBonusPlan_IsActive;
+            colIsActive.FieldName = "IsActive";
+            colIsActive.Name = "colIsActive";
+            colIsActive.Visible = true;
+            colIsActive.VisibleIndex = 6;
+            colIsActive.Width = 60;
+            // 
+            // colAssignmentCount
+            // 
+            colAssignmentCount.Caption = Properties.Resources.Form_SalesBonusPlanList_AssignmentCount;
+            colAssignmentCount.FieldName = "AssignmentCount";
+            colAssignmentCount.Name = "colAssignmentCount";
+            colAssignmentCount.Visible = true;
+            colAssignmentCount.VisibleIndex = 7;
+            colAssignmentCount.Width = 110;
+            // 
+            // colDescription
+            // 
+            colDescription.Caption = Properties.Resources.Entity_SalesBonusPlan_Description;
+            colDescription.FieldName = "Description";
+            colDescription.Name = "colDescription";
+            colDescription.Visible = true;
+            colDescription.VisibleIndex = 8;
+            colDescription.Width = 250;
+            // 
             // FormSalesBonusPlanList
-            //
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1100, 700);
-            this.Controls.Add(this.gridControl1);
-            this.Controls.Add(this.ribbon);
-            this.Name = "FormSalesBonusPlanList";
-            this.Ribbon = this.ribbon;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = Foxoft.Properties.Resources.Form_SalesBonusPlanList_Caption;
-            ((System.ComponentModel.ISupportInitialize)(this.ribbon)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gridControl1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.gridView1)).EndInit();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            // 
+            AutoScaleDimensions = new SizeF(6F, 13F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(1100, 700);
+            Controls.Add(gridControl1);
+            Controls.Add(ribbon);
+            Name = "FormSalesBonusPlanList";
+            Ribbon = ribbon;
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Sales Bonus Plans";
+            ((System.ComponentModel.ISupportInitialize)ribbon).EndInit();
+            ((System.ComponentModel.ISupportInitialize)gridControl1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)gridView1).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
