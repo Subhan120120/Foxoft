@@ -231,6 +231,9 @@
   <data name="ERP_ACE_PaymentDetail" xml:space="preserve">
     <value>Ödəniş Qəbzi</value>
   </data>
+  <data name="ERP_ACE_BonusPaymentDetail" xml:space="preserve">
+    <value>Bonus Ödənişi</value>
+  </data>
   <data name="ERP_ACE_InstallmentSales" xml:space="preserve">
     <value>Taksit Satışlar</value>
   </data>

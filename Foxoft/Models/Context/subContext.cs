@@ -1045,6 +1045,7 @@ namespace Foxoft.Models
                 new DcClaim { ClaimCode = "NotificationTemplates", ClaimDesc = "Bildiriş Şablonları", ClaimTypeId = 1, CategoryId = 15 },
                 new DcClaim { ClaimCode = "BonusEarn", ClaimDesc = "Bonus Kartı Qazandırma", ClaimTypeId = 1, CategoryId = 19 },
                 new DcClaim { ClaimCode = "BonusPayment", ClaimDesc = "Bonus Kartı ilə Ödəniş", ClaimTypeId = 1, CategoryId = 21 },
+                new DcClaim { ClaimCode = "BonusPaymentDetail", ClaimDesc = "Bonus Ödənişi", ClaimTypeId = 1, CategoryId = 21 },
                 new DcClaim { ClaimCode = "UnlockGracePeriodInvoice", ClaimDesc = "Müddəti Bitmiş Qaiməni Dəyiş", ClaimTypeId = 1, CategoryId = 2 },
                 new DcClaim { ClaimCode = "UnlockGracePeriodPayment", ClaimDesc = "Müddəti Bitmiş Ödənişi Dəyiş", ClaimTypeId = 1, CategoryId = 21 },
                 new DcClaim { ClaimCode = "BackupSettings", ClaimDesc = "Baza Nüsxələnməsi (Backup)", ClaimTypeId = 1, CategoryId = 15 },
@@ -1540,7 +1541,8 @@ namespace Foxoft.Models
                 new TrRoleClaim { RoleClaimId = 550, RoleCode = "Admin", ClaimCode = "InvoiceSalesman" },
                 new TrRoleClaim { RoleClaimId = 551, RoleCode = "Admin", ClaimCode = "InvoiceSumSameProducts" },
                 new TrRoleClaim { RoleClaimId = 552, RoleCode = "Admin", ClaimCode = "PaymentPrintFast" },
-                new TrRoleClaim { RoleClaimId = 553, RoleCode = "Admin", ClaimCode = "PaymentWhatsapp" }
+                new TrRoleClaim { RoleClaimId = 553, RoleCode = "Admin", ClaimCode = "PaymentWhatsapp" },
+                new TrRoleClaim { RoleClaimId = 554, RoleCode = "Admin", ClaimCode = "BonusPaymentDetail" }
                );
 
             modelBuilder.Entity<TrClaimReport>().HasData(

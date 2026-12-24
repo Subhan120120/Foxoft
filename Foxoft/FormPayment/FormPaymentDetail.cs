@@ -32,19 +32,25 @@ namespace Foxoft
 {
     public partial class FormPaymentDetail : RibbonForm
     {
+        internal const string BonusClaim = "BonusPaymentDetail";
+        private const string BonusOperation = nameof(PaymentType.Bonus);
         private TrPaymentHeader trPaymentHeader;
         private EfMethods efMethods = new();
         private ReportClass reportClass;
 
         private subContext dbContext;
-        private Guid paymentHeaderId;
         private decimal BalanceBefore;
         readonly SettingStore settingStore;
         readonly DcTerminal? dcTerminal;
+        private bool isBonusPayment;
 
-        public FormPaymentDetail()
+        public FormPaymentDetail() : this(PaymentType.Cash) { }
+
+        public FormPaymentDetail(PaymentType paymentType)
         {
             InitializeComponent();
+
+            isBonusPayment = paymentType == PaymentType.Bonus;
 
             settingStore = efMethods.SelectSettingStore(Authorization.StoreCode);
             dcTerminal = efMethods.SelectEntityById<DcTerminal>(Settings.Default.TerminalId);
@@ -63,6 +69,8 @@ namespace Foxoft
             ClearControlsAddNew();
 
             InitializeClaims();
+            if (isBonusPayment)
+                ApplyBonusPaymentLayout();
         }
 
         private void InitializeClaims()
@@ -89,27 +97,18 @@ namespace Foxoft
         public FormPaymentDetail(Guid paymentHeaderId)
             : this()
         {
-            trPaymentHeader = efMethods.SelectPaymentHeader(paymentHeaderId);
-
-            if (trPaymentHeader is not null)
-                LoadPayment(trPaymentHeader.PaymentHeaderId);
+            LoadPayment(paymentHeaderId);
         }
 
         private void ClearControlsAddNew()
         {
             dbContext = new subContext();
 
-            paymentHeaderId = Guid.NewGuid();
-
-            dbContext.TrPaymentHeaders.Where(x => x.InvoiceHeaderId == paymentHeaderId)
-                                      .Load();
             trPaymentHeadersBindingSource.DataSource = dbContext.TrPaymentHeaders.Local.ToBindingList();
 
             trPaymentHeader = trPaymentHeadersBindingSource.AddNew() as TrPaymentHeader;
-
-            dbContext.TrPaymentLines.Where(x => x.PaymentHeaderId == trPaymentHeader.InvoiceHeaderId)
-                                    .LoadAsync()
-                                    .ContinueWith(loadTask => trPaymentLinesBindingSource.DataSource = dbContext.TrPaymentLines.Local.ToBindingList(), TaskScheduler.FromCurrentSynchronizationContext());
+            trPaymentLinesBindingSource.DataSource = dbContext.TrPaymentLines.Local.ToBindingList();
+            LCG_Payment.Enabled = true;
 
             dataLayoutControl1.IsValid(out List<string> errorList);
 
@@ -120,22 +119,31 @@ namespace Foxoft
 
         private void trPaymentHeadersBindingSource_AddingNew(object sender, AddingNewEventArgs e)
         {
-            TrPaymentHeader paymentHeader = new();
-            paymentHeader.PaymentHeaderId = paymentHeaderId;
-            string NewDocNum = efMethods.GetNextDocNum(true, "PA", nameof(TrPaymentHeader.DocumentNumber), "TrPaymentHeaders", 6);
-            paymentHeader.DocumentNumber = NewDocNum;
-            paymentHeader.DocumentDate = DateTime.Now.Date;
-            paymentHeader.OperationDate = DateTime.Now.Date;
-            paymentHeader.ProcessCode = "PA";
-            paymentHeader.DocumentTime = TimeSpan.Parse(DateTime.Now.ToString("HH:mm:ss"));
-            paymentHeader.OperationTime = TimeSpan.Parse(DateTime.Now.ToString("HH:mm:ss"));
-            paymentHeader.OfficeCode = Authorization.OfficeCode;
-            paymentHeader.StoreCode = Authorization.StoreCode;
-            paymentHeader.CreatedUserName = Authorization.CurrAccCode;
-            paymentHeader.IsMainTF = true;
-            paymentHeader.TerminalId = Settings.Default.TerminalId;
+            string documentNumber = efMethods.GetNextDocNum(true, "PA", nameof(TrPaymentHeader.DocumentNumber), "TrPaymentHeaders", 6);
+            e.NewObject = CreatePaymentHeader(documentNumber, isBonusPayment);
+        }
 
-            e.NewObject = paymentHeader;
+        internal static TrPaymentHeader CreatePaymentHeader(string documentNumber, bool bonus)
+        {
+            var now = DateTime.Now;
+            var time = new TimeSpan(now.Hour, now.Minute, now.Second);
+            return new TrPaymentHeader
+            {
+                PaymentHeaderId = Guid.NewGuid(),
+                DocumentNumber = documentNumber,
+                DocumentDate = now.Date,
+                OperationDate = now.Date,
+                ProcessCode = "PA",
+                OperationType = bonus ? BonusOperation : null,
+                PaymentKindId = bonus ? PaymentKind.Payment : null,
+                DocumentTime = time,
+                OperationTime = time,
+                OfficeCode = Authorization.OfficeCode,
+                StoreCode = Authorization.StoreCode,
+                CreatedUserName = Authorization.UserName,
+                IsMainTF = true,
+                TerminalId = Settings.Default.TerminalId
+            };
         }
 
         public static List<T> GetFilteredData<T>(ColumnView view)
@@ -164,10 +172,14 @@ namespace Foxoft
             if (trPaymentHeader is null || dbContext is null)
                 return false;
 
-            if (dbContext.ChangeTracker.HasChanges() && !EnsurePaymentCanBeChanged())
+            if (!dbContext.ChangeTracker.HasChanges())
+                return true;
+
+            if (!EnsurePaymentCanBeChanged())
                 return false;
 
-            if (trPaymentHeader.TrPaymentLines.Any(x => x.PaymentTypeCode == PaymentType.Bonus) && !efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusPayment"))
+            if (!isBonusPayment && trPaymentHeader.TrPaymentLines.Any(x => x.PaymentTypeCode == PaymentType.Bonus)
+                && !efMethods.CurrAccHasClaims(Authorization.CurrAccCode, "BonusPayment"))
             {
                 XtraMessageBox.Show(Resources.Common_NoPermission, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
@@ -213,32 +225,36 @@ namespace Foxoft
 
         private void SelectDocNum()
         {
-            using (FormPaymentHeaderList form = new("PA"))
+            using (FormPaymentHeaderList form = new("PA", isBonusPayment))
             {
-                if (form.ShowDialog(this) == DialogResult.OK)
-                {
-                    trPaymentHeader = form.trPaymentHeader;
-                    if (trPaymentHeader is not null)
-                    {
-                        LoadPayment(trPaymentHeader.PaymentHeaderId);
-                    }
-                }
+                if (form.ShowDialog(this) == DialogResult.OK && form.trPaymentHeader is not null)
+                    LoadPayment(form.trPaymentHeader.PaymentHeaderId);
             }
         }
 
         private void LoadPayment(Guid paymentHeaderId)
         {
-            dbContext = new subContext();
+            var context = new subContext();
+            var payment = context.TrPaymentHeaders
+                .Include(x => x.DcCurrAcc)
+                .Include(x => x.DcProcess)
+                .Include(x => x.TrPaymentLines.OrderBy(line => line.CreatedDate))
+                    .ThenInclude(line => line.TrLoyaltyTxn)
+                .FirstOrDefault(x => x.PaymentHeaderId == paymentHeaderId);
 
-            dbContext.TrPaymentHeaders.Include(x => x.DcCurrAcc)
-                                      .Include(x => x.DcProcess)
-                                      .Where(x => x.PaymentHeaderId == paymentHeaderId)
-                                      .Load();
+            if (payment is null || (payment.OperationType == BonusOperation && !CanUseBonusPayment(payment)))
+            {
+                context.Dispose();
+                return;
+            }
 
-            LocalView<TrPaymentHeader> lV_paymentHeader = dbContext.TrPaymentHeaders.Local;
+            isBonusPayment = payment.OperationType == BonusOperation;
+            if (isBonusPayment)
+                ApplyBonusPaymentLayout();
 
-            trPaymentHeadersBindingSource.DataSource = lV_paymentHeader.ToBindingList();
-            trPaymentHeader = trPaymentHeadersBindingSource.Current as TrPaymentHeader;
+            dbContext = context;
+            trPaymentHeadersBindingSource.DataSource = dbContext.TrPaymentHeaders.Local.ToBindingList();
+            trPaymentHeader = payment;
 
             UpdateBalanceBefore();
 
@@ -257,15 +273,8 @@ namespace Foxoft
                 lbl_CurrAccDesc.Text = string.Empty;
             }
 
-            dbContext.TrPaymentLines.Where(x => x.PaymentHeaderId == paymentHeaderId)
-                                    .OrderBy(x => x.CreatedDate)
-                                    .LoadAsync()
-                                    .ContinueWith(loadTask =>
-                                    {
-                                        LocalView<TrPaymentLine> lV_paymentLine = dbContext.TrPaymentLines.Local;
-                                        trPaymentLinesBindingSource.DataSource = lV_paymentLine.ToBindingList();
-                                        gV_PaymentLine.LayoutChanged();
-                                    }, TaskScheduler.FromCurrentSynchronizationContext());
+            trPaymentLinesBindingSource.DataSource = dbContext.TrPaymentLines.Local.ToBindingList();
+            gV_PaymentLine.LayoutChanged();
 
             dataLayoutControl1.IsValid(out List<string> errorList);
 
@@ -328,8 +337,32 @@ namespace Foxoft
             }
         }
 
+        internal static bool IsValidBonusPayment(TrPaymentHeader payment) =>
+            payment.OperationType == BonusOperation && payment.InvoiceHeaderId == null &&
+            payment.TrPaymentLines.All(x => x.PaymentTypeCode == PaymentType.Bonus && x.CashRegisterCode == null && x.TrLoyaltyTxn == null);
+
+        private bool CanUseBonusPayment(TrPaymentHeader payment)
+        {
+            if (!efMethods.CurrAccHasClaims(Authorization.UserName, BonusClaim))
+            {
+                XtraMessageBox.Show(Resources.Common_NoPermission, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            if (!IsValidBonusPayment(payment))
+            {
+                XtraMessageBox.Show(Resources.Form_PaymentDetail_InvalidData, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            return true;
+        }
+
         private bool EnsurePaymentCanBeChanged()
         {
+            if (isBonusPayment && !CanUseBonusPayment(trPaymentHeader))
+                return false;
+
             if (!IsPaymentGracePeriodExpired())
                 return true;
 
@@ -396,14 +429,18 @@ namespace Foxoft
             }
         }
 
+        internal static (PaymentType Type, int MethodId) GetPaymentLineDefaults(subContext db, bool bonus) =>
+            bonus ? (PaymentType.Bonus, EfMethods.SelectDefaultPaymentMethodId(db, PaymentType.Bonus)) : (PaymentType.Cash, 1);
+
         private void gV_PaymentLine_InitNewRow(object sender, InitNewRowEventArgs e)
         {
+            var defaults = GetPaymentLineDefaults(dbContext, isBonusPayment);
             gV_PaymentLine.SetRowCellValue(e.RowHandle, colPaymentHeaderId, trPaymentHeader.PaymentHeaderId);
             gV_PaymentLine.SetRowCellValue(e.RowHandle, colPaymentLineId, Guid.NewGuid());
-            gV_PaymentLine.SetRowCellValue(e.RowHandle, colPaymentTypeCode, PaymentType.Cash);
-            gV_PaymentLine.SetRowCellValue(e.RowHandle, colPaymentMethodId, 1);
+            gV_PaymentLine.SetRowCellValue(e.RowHandle, colPaymentTypeCode, defaults.Type);
+            gV_PaymentLine.SetRowCellValue(e.RowHandle, colPaymentMethodId, defaults.MethodId);
 
-            string cashReg = efMethods.SelectCashRegisterByTerminal(Settings.Default.TerminalId);
+            string? cashReg = isBonusPayment ? null : efMethods.SelectCashRegisterByTerminal(Settings.Default.TerminalId);
 
             if (!String.IsNullOrEmpty(cashReg))
             {
@@ -507,14 +544,15 @@ namespace Foxoft
 
         private void bBI_SaveAndClose_ItemClick(object sender, ItemClickEventArgs e)
         {
-            if (trPaymentHeader != null && dbContext != null && dataLayoutControl1.IsValid(out List<string> errorList))
-            {
-                int count = efMethods.SelectPaymentLines(trPaymentHeader.PaymentHeaderId).Count;
-                if (count > 0)
-                    if (!SavePayment())
-                        return;
-            }
-            this.Close();
+            gV_PaymentLine.CloseEditor();
+            if (!gV_PaymentLine.UpdateCurrentRow())
+                return;
+
+            if (dbContext.TrPaymentLines.Local.Count > 0 &&
+                (!dataLayoutControl1.IsValid(out List<string> _) || !SavePayment()))
+                return;
+
+            Close();
         }
 
         private async void bBI_SendWhatsapp_ItemClick(object sender, ItemClickEventArgs e)
@@ -765,7 +803,7 @@ namespace Foxoft
 
         private void ApplyCashRegisterPaymentType(GridView view, int rowHandle, string? cashRegCode = null, bool showMessage = false)
         {
-            if (rowHandle < 0)
+            if (isBonusPayment || rowHandle < 0)
                 return;
 
             cashRegCode ??= view.GetRowCellValue(rowHandle, colCashRegisterCode)?.ToString();
@@ -1095,15 +1133,15 @@ namespace Foxoft
 
             using var ctx = new subContext();
 
-            TrPaymentHeader adjacent;
+            var payments = FilterPaymentHeaders(ctx.TrPaymentHeaders, isBonusPayment);
+            TrPaymentHeader? adjacent;
 
             if (isPrevious)
             {
-                adjacent = ctx.TrPaymentHeaders
-                    .Where(x => x.ProcessCode == "PA" &&
-                        (x.OperationDate < trPaymentHeader.OperationDate ||
+                adjacent = payments
+                    .Where(x => x.OperationDate < trPaymentHeader.OperationDate ||
                          (x.OperationDate == trPaymentHeader.OperationDate && x.OperationTime < trPaymentHeader.OperationTime) ||
-                         (x.OperationDate == trPaymentHeader.OperationDate && x.OperationTime == trPaymentHeader.OperationTime && x.PaymentHeaderId.CompareTo(trPaymentHeader.PaymentHeaderId) < 0)))
+                         (x.OperationDate == trPaymentHeader.OperationDate && x.OperationTime == trPaymentHeader.OperationTime && x.PaymentHeaderId.CompareTo(trPaymentHeader.PaymentHeaderId) < 0))
                     .OrderByDescending(x => x.OperationDate)
                     .ThenByDescending(x => x.OperationTime)
                     .ThenByDescending(x => x.PaymentHeaderId)
@@ -1111,11 +1149,10 @@ namespace Foxoft
             }
             else
             {
-                adjacent = ctx.TrPaymentHeaders
-                    .Where(x => x.ProcessCode == "PA" &&
-                        (x.OperationDate > trPaymentHeader.OperationDate ||
+                adjacent = payments
+                    .Where(x => x.OperationDate > trPaymentHeader.OperationDate ||
                          (x.OperationDate == trPaymentHeader.OperationDate && x.OperationTime > trPaymentHeader.OperationTime) ||
-                         (x.OperationDate == trPaymentHeader.OperationDate && x.OperationTime == trPaymentHeader.OperationTime && x.PaymentHeaderId.CompareTo(trPaymentHeader.PaymentHeaderId) > 0)))
+                         (x.OperationDate == trPaymentHeader.OperationDate && x.OperationTime == trPaymentHeader.OperationTime && x.PaymentHeaderId.CompareTo(trPaymentHeader.PaymentHeaderId) > 0))
                     .OrderBy(x => x.OperationDate)
                     .ThenBy(x => x.OperationTime)
                     .ThenBy(x => x.PaymentHeaderId)
@@ -1129,6 +1166,14 @@ namespace Foxoft
             }
 
             LoadPayment(adjacent.PaymentHeaderId);
+        }
+
+        internal static IQueryable<TrPaymentHeader> FilterPaymentHeaders(IQueryable<TrPaymentHeader> headers, bool bonus)
+        {
+            var payments = headers.Where(x => x.ProcessCode == "PA");
+            return bonus
+                ? payments.Where(x => x.OperationType == BonusOperation && x.InvoiceHeaderId == null)
+                : payments.Where(x => x.OperationType != BonusOperation);
         }
 
         #region Related Documents

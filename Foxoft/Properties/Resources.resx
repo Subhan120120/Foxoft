@@ -231,6 +231,9 @@
   <data name="ERP_ACE_PaymentDetail" xml:space="preserve">
     <value>Payment Detail</value>
   </data>
+  <data name="ERP_ACE_BonusPaymentDetail" xml:space="preserve">
+    <value>Bonus Payment</value>
+  </data>
   <data name="ERP_ACE_InstallmentSales" xml:space="preserve">
     <value>Installment Sales</value>
   </data>

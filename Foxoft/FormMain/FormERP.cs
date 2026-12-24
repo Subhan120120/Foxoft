@@ -251,6 +251,7 @@ namespace Foxoft
                 case "WaybillOut": ShowNewForm<FormInvoice>("WO", false, new byte[] { 1 }, null, true); break;
 
                 case "PaymentDetail": ShowNewForm<FormPaymentDetail>(); break;
+                case FormPaymentDetail.BonusClaim: ShowNewForm<FormPaymentDetail>(PaymentType.Bonus); break;
                 case "CashTransfer": ShowNewForm<FormMoneyTransfer>(); break;
                 case "CashRegs": ShowExistForm<FormCashRegisterList>(); break;
                 case "InstallmentSales": ShowExistForm<FormInstallmentSale>(); break;
@@ -377,6 +378,7 @@ namespace Foxoft
             this.aCE_DailyExpense.Name = "DailyExpense";
             this.aCE_ExpenseOfInvoice.Name = "ExpenseOfInvoice";
             this.aCE_PaymentDetail.Name = "PaymentDetail";
+            this.aCE_BonusPaymentDetail.Name = FormPaymentDetail.BonusClaim;
             this.ACE_Group_InventoryCount.Name = "Acounting";
             this.aCE_Reports.Name = "Reports";
             this.aCE_Setting.Name = "Setting";

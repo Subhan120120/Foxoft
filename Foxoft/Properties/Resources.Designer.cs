@@ -8861,6 +8861,15 @@ namespace Foxoft.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Bonus Payment.
+        /// </summary>
+        public static string ERP_ACE_BonusPaymentDetail {
+            get {
+                return ResourceManager.GetString("ERP_ACE_BonusPaymentDetail", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Payment Detail.
         /// </summary>
         public static string ERP_ACE_PaymentDetail {

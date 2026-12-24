@@ -10,6 +10,15 @@ namespace Foxoft
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
+        private void ApplyBonusPaymentLayout()
+        {
+            Text = Resources.ERP_ACE_BonusPaymentDetail;
+            colCashRegisterCode.Visible = false;
+            colCashRegisterCode.OptionsColumn.ShowInCustomizationForm = false;
+            colCashRegisterCode.OptionsColumn.AllowEdit = false;
+            colPaymentMethodId.OptionsColumn.AllowEdit = false;
+        }
+
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>

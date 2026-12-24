@@ -9,6 +9,12 @@ namespace Foxoft
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
+        private void HidePaymentCommands()
+        {
+            bBI_ReceivePayment.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
+            bBI_MakePayment.Visibility = DevExpress.XtraBars.BarItemVisibility.Never;
+        }
+
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>

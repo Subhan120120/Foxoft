@@ -8097,6 +8097,14 @@ namespace Foxoft.Migrations
                         },
                         new
                         {
+                            ClaimCode = "BonusPaymentDetail",
+                            CategoryId = 21,
+                            ClaimDesc = "Bonus Ödənişi",
+                            ClaimTypeId = (byte)1,
+                            Id = 0
+                        },
+                        new
+                        {
                             ClaimCode = "UnlockGracePeriodInvoice",
                             CategoryId = 2,
                             ClaimDesc = "Müddəti Bitmiş Qaiməni Dəyiş",
@@ -12324,6 +12332,14 @@ namespace Foxoft.Migrations
                         {
                             RoleClaimId = 553,
                             ClaimCode = "PaymentWhatsapp",
+                            CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoleCode = "Admin"
+                        },
+                        new
+                        {
+                            RoleClaimId = 554,
+                            ClaimCode = "BonusPaymentDetail",
                             CreatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             LastUpdatedDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             RoleCode = "Admin"

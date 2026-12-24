@@ -28,6 +28,7 @@ namespace Foxoft
     {
         subContext dbContext;
         string? processCode { get; set; }
+        private readonly bool isBonusPayment;
         Guid? invoiceHeaderId { get; set; }
         EfMethods efMethods = new EfMethods();
         public TrPaymentHeader trPaymentHeader { get; set; }
@@ -46,11 +47,14 @@ namespace Foxoft
             gV_PaymentHeaderList.OptionsFind.FindMode = FindMode.Always;
         }
 
-        public FormPaymentHeaderList(string processCode)
+        public FormPaymentHeaderList(string processCode, bool isBonusPayment = false)
            : this()
         {
             string storeCode = Authorization.StoreCode;
             this.processCode = processCode;
+            this.isBonusPayment = isBonusPayment;
+            if (isBonusPayment)
+                HidePaymentCommands();
 
             LoadPaymentHeaders();
             gV_PaymentHeaderList.ActiveFilterString =
@@ -62,8 +66,7 @@ namespace Foxoft
         {
             this.invoiceHeaderId = invoiceHeaderId;
 
-            bBI_ReceivePayment.Visibility = BarItemVisibility.Never;
-            bBI_MakePayment.Visibility = BarItemVisibility.Never;
+            HidePaymentCommands();
             gV_PaymentHeaderList.ActiveFilterString = string.Empty;
             StartPosition = FormStartPosition.CenterParent;
 
@@ -83,7 +86,9 @@ namespace Foxoft
             if (invoiceHeaderId.HasValue)
                 filteredData = filteredData.Where(x => x.InvoiceHeaderId == invoiceHeaderId.Value);
 
-            if (!string.IsNullOrWhiteSpace(processCode))
+            if (processCode == "PA")
+                filteredData = FormPaymentDetail.FilterPaymentHeaders(filteredData, isBonusPayment);
+            else if (!string.IsNullOrWhiteSpace(processCode))
                 filteredData = filteredData.Where(x => x.ProcessCode == processCode);
 
             List<TrPaymentHeader> headerList = filteredData
