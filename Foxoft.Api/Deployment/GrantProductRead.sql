@@ -1,0 +1,23 @@
+-- Run in SSMS on .\SUBSQL using a login authorized to manage access.
+USE [master];
+GO
+IF SUSER_ID(N'IIS APPPOOL\Foxoft.Api') IS NULL
+    CREATE LOGIN [IIS APPPOOL\Foxoft.Api] FROM WINDOWS;
+GO
+USE [Tokla];
+GO
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+IF DATABASE_PRINCIPAL_ID(N'IIS APPPOOL\Foxoft.Api') IS NULL
+    CREATE USER [IIS APPPOOL\Foxoft.Api] FOR LOGIN [IIS APPPOOL\Foxoft.Api];
+
+GRANT SELECT ON OBJECT::dbo.GetSearchProducts TO [IIS APPPOOL\Foxoft.Api];
+GRANT SELECT ON OBJECT::dbo.SiteProducts TO [IIS APPPOOL\Foxoft.Api];
+GRANT SELECT ON OBJECT::dbo.DcProducts TO [IIS APPPOOL\Foxoft.Api];
+GRANT SELECT ON OBJECT::dbo.DcHierarchies TO [IIS APPPOOL\Foxoft.Api];
+GRANT SELECT ON OBJECT::dbo.TrProductDiscounts TO [IIS APPPOOL\Foxoft.Api];
+GRANT SELECT ON OBJECT::dbo.DcDiscounts TO [IIS APPPOOL\Foxoft.Api];
+GRANT SELECT ON OBJECT::dbo.TrProductFeatures TO [IIS APPPOOL\Foxoft.Api];
+GRANT SELECT ON OBJECT::dbo.DcFeatureTypes TO [IIS APPPOOL\Foxoft.Api];
+GRANT SELECT ON OBJECT::dbo.DcFeatures TO [IIS APPPOOL\Foxoft.Api];
+COMMIT TRANSACTION;
