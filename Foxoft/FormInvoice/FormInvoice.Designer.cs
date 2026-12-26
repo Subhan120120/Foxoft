@@ -1404,6 +1404,8 @@ namespace Foxoft
             gV_InvoiceLine.OptionsView.NewItemRowPosition = DevExpress.XtraGrid.Views.Grid.NewItemRowPosition.Bottom;
             gV_InvoiceLine.OptionsView.ShowFooter = true;
             gV_InvoiceLine.OptionsView.ShowGroupPanel = false;
+            gV_InvoiceLine.CustomDrawRowIndicator += gV_InvoiceLine_CustomDrawRowIndicator;
+            gV_InvoiceLine.RowCountChanged += UpdateInvoiceLineNumbers;
             gV_InvoiceLine.RowCellStyle += gV_InvoiceLine_RowCellStyle;
             gV_InvoiceLine.RowStyle += gV_InvoiceLine_RowStyle;
             gV_InvoiceLine.CustomRowCellEdit += gV_InvoiceLine_CustomRowCellEdit;
@@ -2284,6 +2286,7 @@ namespace Foxoft
             Ribbon = ribbonControl1;
             Text = "Faktura";
             WindowState = FormWindowState.Maximized;
+            Activated += UpdateInvoiceLineNumbers;
             FormClosing += FormInvoice_FormClosing;
             Load += FormInvoice_Load;
             Shown += FormInvoice_Shown;
@@ -2393,6 +2396,27 @@ namespace Foxoft
 
 
         #endregion
+
+        private (bool Visible, int Width)? _originalInvoiceLineIndicator;
+
+        private void ConfigureInvoiceLineIndicator(bool showNumbers)
+        {
+            if (showNumbers)
+            {
+                _originalInvoiceLineIndicator ??= (gV_InvoiceLine.OptionsView.ShowIndicator, gV_InvoiceLine.IndicatorWidth);
+                gV_InvoiceLine.OptionsView.ShowIndicator = true;
+                string maxNumber = gV_InvoiceLine.DataRowCount.ToString("D3");
+                int textWidth = TextRenderer.MeasureText(maxNumber, gV_InvoiceLine.PaintAppearance.HeaderPanel.Font).Width;
+                gV_InvoiceLine.IndicatorWidth = textWidth + gC_InvoiceLine.LogicalToDeviceUnits(22);
+            }
+            else if (_originalInvoiceLineIndicator is { } original)
+            {
+                gV_InvoiceLine.OptionsView.ShowIndicator = original.Visible;
+                gV_InvoiceLine.IndicatorWidth = original.Width;
+                _originalInvoiceLineIndicator = null;
+            }
+        }
+
         private DevExpress.Utils.Behaviors.BehaviorManager behaviorManager1;
         private System.Windows.Forms.BindingSource trInvoiceLinesBindingSource;
         private DevExpress.XtraDataLayout.DataLayoutControl dataLayoutControl1;

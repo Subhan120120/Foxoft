@@ -2029,6 +2029,15 @@ namespace Foxoft.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Show invoice line numbers.
+        /// </summary>
+        public static string Entity_AppSetting_ShowInvoiceLineNumbers {
+            get {
+                return ResourceManager.GetString("Entity_AppSetting_ShowInvoiceLineNumbers", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Transfer Auto Approve.
         /// </summary>
         public static string Entity_AppSetting_TransferAutoApprove {

@@ -5701,6 +5701,9 @@ Please wait or choose another invoice.</value>
   <data name="Entity_AppSetting_UseInvoiceExpenses" xml:space="preserve">
     <value>Use Invoice Expenses</value>
   </data>
+  <data name="Entity_AppSetting_ShowInvoiceLineNumbers" xml:space="preserve">
+    <value>Show invoice line numbers</value>
+  </data>
   <data name="Form_PayrollList_CalculatePayroll" xml:space="preserve">
     <value>Calculate Payroll</value>
   </data>

@@ -61,6 +61,7 @@ namespace Foxoft
             UseCampaignCheckEdit = new DevExpress.XtraEditors.CheckEdit();
             UseLoyaltyCheckEdit = new DevExpress.XtraEditors.CheckEdit();
             UseInvoiceExpensesCheckEdit = new DevExpress.XtraEditors.CheckEdit();
+            ShowInvoiceLineNumbersCheckEdit = new DevExpress.XtraEditors.CheckEdit();
             AutoCreateGoogleContactCheckEdit = new DevExpress.XtraEditors.CheckEdit();
             ItemForAutoCreateGoogleContact = new DevExpress.XtraLayout.LayoutControlItem();
             NotifyBalanceWarningLevelCheckEdit = new DevExpress.XtraEditors.CheckEdit();
@@ -100,6 +101,7 @@ namespace Foxoft
             ItemForPaymentEditGraceDays = new DevExpress.XtraLayout.LayoutControlItem();
             ItemForAppFontSize = new DevExpress.XtraLayout.LayoutControlItem();
             ItemForUseInvoiceExpenses = new DevExpress.XtraLayout.LayoutControlItem();
+            ItemForShowInvoiceLineNumbers = new DevExpress.XtraLayout.LayoutControlItem();
             layoutControlGroupPos = new DevExpress.XtraLayout.LayoutControlGroup();
             ItemForPOSShowQuantityDialog = new DevExpress.XtraLayout.LayoutControlItem();
             ItemForPOSShowSalesmanCodeDialog = new DevExpress.XtraLayout.LayoutControlItem();
@@ -155,6 +157,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)UseCampaignCheckEdit.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)UseLoyaltyCheckEdit.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)UseInvoiceExpensesCheckEdit.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)ShowInvoiceLineNumbersCheckEdit.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)AutoCreateGoogleContactCheckEdit.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ItemForAutoCreateGoogleContact).BeginInit();
             ((System.ComponentModel.ISupportInitialize)NotifyBalanceWarningLevelCheckEdit.Properties).BeginInit();
@@ -191,6 +194,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)ItemForPaymentEditGraceDays).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ItemForAppFontSize).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ItemForUseInvoiceExpenses).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)ItemForShowInvoiceLineNumbers).BeginInit();
             ((System.ComponentModel.ISupportInitialize)layoutControlGroupPos).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ItemForPOSShowQuantityDialog).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ItemForPOSShowSalesmanCodeDialog).BeginInit();
@@ -261,6 +265,7 @@ namespace Foxoft
             dataLayoutControl1.Controls.Add(UseCampaignCheckEdit);
             dataLayoutControl1.Controls.Add(UseLoyaltyCheckEdit);
             dataLayoutControl1.Controls.Add(UseInvoiceExpensesCheckEdit);
+            dataLayoutControl1.Controls.Add(ShowInvoiceLineNumbersCheckEdit);
             dataLayoutControl1.Controls.Add(NotifyBalanceWarningLevelCheckEdit);
             dataLayoutControl1.Controls.Add(LockReturnDocumentCheckEdit);
             dataLayoutControl1.Controls.Add(TransferAutoApproveCheckEdit);
@@ -569,17 +574,27 @@ namespace Foxoft
             UseInvoiceExpensesCheckEdit.Size = new Size(361, 20);
             UseInvoiceExpensesCheckEdit.StyleController = dataLayoutControl1;
             UseInvoiceExpensesCheckEdit.TabIndex = 37;
+            //
+            // ShowInvoiceLineNumbersCheckEdit
+            //
+            ShowInvoiceLineNumbersCheckEdit.DataBindings.Add(new Binding("EditValue", appSettingBindingSource, "ShowInvoiceLineNumbers", true, DataSourceUpdateMode.OnPropertyChanged));
+            ShowInvoiceLineNumbersCheckEdit.Location = new Point(24, 285);
+            ShowInvoiceLineNumbersCheckEdit.Name = "ShowInvoiceLineNumbersCheckEdit";
+            ShowInvoiceLineNumbersCheckEdit.Properties.Caption = Resources.Entity_AppSetting_ShowInvoiceLineNumbers;
+            ShowInvoiceLineNumbersCheckEdit.Size = new Size(361, 20);
+            ShowInvoiceLineNumbersCheckEdit.StyleController = dataLayoutControl1;
+            ShowInvoiceLineNumbersCheckEdit.TabIndex = 38;
             // 
             // AutoCreateGoogleContactCheckEdit
             // 
             AutoCreateGoogleContactCheckEdit.DataBindings.Add(new Binding("EditValue", appSettingBindingSource, "AutoCreateGoogleContact", true));
-            AutoCreateGoogleContactCheckEdit.Location = new Point(24, 240);
+            AutoCreateGoogleContactCheckEdit.Location = new Point(24, 309);
             AutoCreateGoogleContactCheckEdit.Name = "AutoCreateGoogleContactCheckEdit";
             AutoCreateGoogleContactCheckEdit.Properties.Caption = Resources.Entity_AppSetting_AutoCreateGoogleContact;
             AutoCreateGoogleContactCheckEdit.Properties.GlyphAlignment = DevExpress.Utils.HorzAlignment.Default;
             AutoCreateGoogleContactCheckEdit.Size = new Size(361, 20);
             AutoCreateGoogleContactCheckEdit.StyleController = dataLayoutControl1;
-            AutoCreateGoogleContactCheckEdit.TabIndex = 38;
+            AutoCreateGoogleContactCheckEdit.TabIndex = 39;
             // 
             // NotifyBalanceWarningLevelCheckEdit
             // 
@@ -634,10 +649,10 @@ namespace Foxoft
             // 
             // layoutControlGroupGeneral
             // 
-            layoutControlGroupGeneral.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { ItemForGetPrint, ItemForPrintCount, ItemForPrintDesignPath, ItemForLocalCurrencyCode, ItemForUsePriceList, ItemForAutoSave, ItemForInvoiceEditGraceDays, ItemForPaymentEditGraceDays, ItemForAppFontSize, ItemForUseInvoiceExpenses, ItemForAutoCreateGoogleContact });
+            layoutControlGroupGeneral.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { ItemForGetPrint, ItemForPrintCount, ItemForPrintDesignPath, ItemForLocalCurrencyCode, ItemForUsePriceList, ItemForAutoSave, ItemForInvoiceEditGraceDays, ItemForPaymentEditGraceDays, ItemForAppFontSize, ItemForUseInvoiceExpenses, ItemForShowInvoiceLineNumbers, ItemForAutoCreateGoogleContact });
             layoutControlGroupGeneral.Location = new Point(0, 0);
             layoutControlGroupGeneral.Name = "layoutControlGroupGeneral";
-            layoutControlGroupGeneral.Size = new Size(389, 285);
+            layoutControlGroupGeneral.Size = new Size(389, 309);
             layoutControlGroupGeneral.Text = Resources.Form_AppSetting_Group_General;
             // 
             // ItemForGetPrint
@@ -725,11 +740,19 @@ namespace Foxoft
             ItemForUseInvoiceExpenses.Name = "ItemForUseInvoiceExpenses";
             ItemForUseInvoiceExpenses.Size = new Size(365, 24);
             ItemForUseInvoiceExpenses.TextVisible = false;
+            //
+            // ItemForShowInvoiceLineNumbers
+            //
+            ItemForShowInvoiceLineNumbers.Control = ShowInvoiceLineNumbersCheckEdit;
+            ItemForShowInvoiceLineNumbers.Location = new Point(0, 240);
+            ItemForShowInvoiceLineNumbers.Name = "ItemForShowInvoiceLineNumbers";
+            ItemForShowInvoiceLineNumbers.Size = new Size(365, 24);
+            ItemForShowInvoiceLineNumbers.TextVisible = false;
             // 
             // ItemForAutoCreateGoogleContact
             // 
             ItemForAutoCreateGoogleContact.Control = AutoCreateGoogleContactCheckEdit;
-            ItemForAutoCreateGoogleContact.Location = new Point(0, 240);
+            ItemForAutoCreateGoogleContact.Location = new Point(0, 264);
             ItemForAutoCreateGoogleContact.Name = "ItemForAutoCreateGoogleContact";
             ItemForAutoCreateGoogleContact.Size = new Size(365, 24);
             ItemForAutoCreateGoogleContact.TextVisible = false;
@@ -778,7 +801,7 @@ namespace Foxoft
             ItemForOpenAIModel,
             ItemForTestOpenAI,
             ItemForProductMatchSettings});
-            layoutControlGroupOpenAi.Location = new Point(0, 285);
+            layoutControlGroupOpenAi.Location = new Point(0, 309);
             layoutControlGroupOpenAi.Name = "layoutControlGroupOpenAi";
             layoutControlGroupOpenAi.Size = new Size(389, 146);
             layoutControlGroupOpenAi.Text = Resources.Form_AppSetting_Group_OpenAI;
@@ -888,7 +911,7 @@ namespace Foxoft
             ItemForNumberDecimalDigits,
             ItemForQuantityDecimalDigits,
             ItemForNumberFormatPreview});
-            layoutControlGroupNumberFormat.Location = new Point(0, 431);
+            layoutControlGroupNumberFormat.Location = new Point(0, 455);
             layoutControlGroupNumberFormat.Name = "layoutControlGroupNumberFormat";
             layoutControlGroupNumberFormat.Size = new Size(389, 170);
             layoutControlGroupNumberFormat.Text = Resources.Form_AppSetting_Group_NumberFormat;
@@ -945,13 +968,13 @@ namespace Foxoft
             btn_GeneralBackground.Text = Resources.Form_Branding_GeneralBackground;
             btn_GeneralBackground.Click += btn_GeneralBackground_Click;
             ItemForGeneralBackground.Control = btn_GeneralBackground;
-            ItemForGeneralBackground.Location = new Point(0, 601);
+            ItemForGeneralBackground.Location = new Point(0, 625);
             ItemForGeneralBackground.Name = "ItemForGeneralBackground";
             ItemForGeneralBackground.Size = new Size(389, 34);
             ItemForGeneralBackground.TextVisible = false;
-            emptySpaceItemLeft.Location = new Point(0, 635);
+            emptySpaceItemLeft.Location = new Point(0, 659);
             emptySpaceItemLeft.Name = "emptySpaceItemLeft";
-            emptySpaceItemLeft.Size = new Size(389, 40);
+            emptySpaceItemLeft.Size = new Size(389, 16);
             // layoutControlGroupPos
             // 
             layoutControlGroupPos.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { ItemForPOSShowQuantityDialog, ItemForPOSShowSalesmanCodeDialog, ItemForPOSMergeSameProducts, ItemForProductsFormKeepActive, ItemForUseBarcode, ItemForUseScales, ItemForUseCampaign, ItemForUseLoyalty, ItemForPOSFindProductBy, ItemForOverpaymentMode });
@@ -1211,6 +1234,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)UseCampaignCheckEdit.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)UseLoyaltyCheckEdit.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)UseInvoiceExpensesCheckEdit.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)ShowInvoiceLineNumbersCheckEdit.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)AutoCreateGoogleContactCheckEdit.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)ItemForAutoCreateGoogleContact).EndInit();
             ((System.ComponentModel.ISupportInitialize)NotifyBalanceWarningLevelCheckEdit.Properties).EndInit();
@@ -1247,6 +1271,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)ItemForPaymentEditGraceDays).EndInit();
             ((System.ComponentModel.ISupportInitialize)ItemForAppFontSize).EndInit();
             ((System.ComponentModel.ISupportInitialize)ItemForUseInvoiceExpenses).EndInit();
+            ((System.ComponentModel.ISupportInitialize)ItemForShowInvoiceLineNumbers).EndInit();
             ((System.ComponentModel.ISupportInitialize)layoutControlGroupPos).EndInit();
             ((System.ComponentModel.ISupportInitialize)ItemForPOSShowQuantityDialog).EndInit();
             ((System.ComponentModel.ISupportInitialize)ItemForPOSShowSalesmanCodeDialog).EndInit();
@@ -1353,10 +1378,12 @@ namespace Foxoft
         private DevExpress.XtraLayout.LayoutControlItem ItemForUseCampaign;
         private DevExpress.XtraEditors.CheckEdit UseLoyaltyCheckEdit;
         private DevExpress.XtraEditors.CheckEdit UseInvoiceExpensesCheckEdit;
+        private DevExpress.XtraEditors.CheckEdit ShowInvoiceLineNumbersCheckEdit;
         private DevExpress.XtraEditors.CheckEdit AutoCreateGoogleContactCheckEdit;
         private DevExpress.XtraLayout.LayoutControlItem ItemForAutoCreateGoogleContact;
         private DevExpress.XtraLayout.LayoutControlItem ItemForUseLoyalty;
         private DevExpress.XtraLayout.LayoutControlItem ItemForUseInvoiceExpenses;
+        private DevExpress.XtraLayout.LayoutControlItem ItemForShowInvoiceLineNumbers;
         private DevExpress.XtraEditors.CheckEdit NotifyBalanceWarningLevelCheckEdit;
         private DevExpress.XtraLayout.LayoutControlItem ItemForNotifyBalanceWarningLevel;
         private DevExpress.XtraEditors.CheckEdit LockReturnDocumentCheckEdit;

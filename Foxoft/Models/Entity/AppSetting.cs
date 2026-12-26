@@ -117,6 +117,10 @@ namespace Foxoft.Models
         [Display(Name = nameof(Resources.Entity_AppSetting_UseInvoiceExpenses), ResourceType = typeof(Resources))]
         public bool UseInvoiceExpenses { get; set; } = false;
 
+        [DefaultValueSql("0")]
+        [Display(Name = nameof(Resources.Entity_AppSetting_ShowInvoiceLineNumbers), ResourceType = typeof(Resources))]
+        public bool ShowInvoiceLineNumbers { get; set; }
+
         [DefaultValueSql("1")]
         [Display(Name = nameof(Resources.Entity_AppSetting_AutoSendUnsentMessages), ResourceType = typeof(Resources))]
         public bool AutoSendUnsentMessages { get; set; } = true;

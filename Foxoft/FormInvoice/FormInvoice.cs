@@ -84,6 +84,7 @@ namespace Foxoft
         public bool isDailyExpense = false;
 
         private bool _isLoading = false;
+        private bool _showInvoiceLineNumbers;
         private bool _pendingPaymentCurrAccUpdate = false;
         private bool IsCampaignEnabled
             => Settings.Default.AppSetting != null
@@ -190,6 +191,12 @@ namespace Foxoft
         private void FormInvoice_Load(object sender, EventArgs e)
         {
             LoadShortcuts();
+        }
+
+        private void UpdateInvoiceLineNumbers(object sender, EventArgs e)
+        {
+            _showInvoiceLineNumbers = Settings.Default.AppSetting?.ShowInvoiceLineNumbers == true;
+            ConfigureInvoiceLineIndicator(_showInvoiceLineNumbers);
         }
 
         private void LoadShortcuts()
@@ -2743,6 +2750,15 @@ namespace Foxoft
                 string combinedStr = errorList.Aggregate((x, y) => x + "" + y);
                 XtraMessageBox.Show(combinedStr);
             }
+        }
+
+        private void gV_InvoiceLine_CustomDrawRowIndicator(object sender, RowIndicatorCustomDrawEventArgs e)
+        {
+            if (!_showInvoiceLineNumbers || !e.Info.IsRowIndicator || e.RowHandle < 0)
+                return;
+
+            e.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            e.Info.DisplayText = (e.RowHandle + 1).ToString();
         }
 
         private void gV_InvoiceLine_RowCellStyle(object sender, RowCellStyleEventArgs e)
