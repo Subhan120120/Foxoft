@@ -1,10 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Xml.Serialization;
 using Foxoft.Properties;
 using Microsoft.EntityFrameworkCore;
 
 namespace Foxoft.Models.Entity.Report
 {
+    [Index(nameof(UserName))]
     [Display(Name = nameof(Resources.Entity_ReportCustomization), ResourceType = typeof(Resources))]
     public partial class TrReportCustomization : BaseEntity
     {
@@ -25,14 +27,11 @@ namespace Foxoft.Models.Entity.Report
         [Display(Name = nameof(Resources.Entity_ReportCustomization_Filter), ResourceType = typeof(Resources))]
         public string? ReportFilter { get; set; }
 
-        [ForeignKey(nameof(DcCurrAcc))]
-        [Display(Name = nameof(Resources.Entity_ReportCustomization_CurrAccCode), ResourceType = typeof(Resources))]
-        public string CurrAccCode { get; set; }
+        [StringLength(30)]
+        [Display(Name = nameof(Resources.Entity_User_UserName), ResourceType = typeof(Resources))]
+        public string UserName { get; set; } = null!;
 
         [DeleteBehavior(DeleteBehavior.Cascade)]
         public virtual DcReport DcReport { get; set; }
-
-        [DeleteBehavior(DeleteBehavior.Cascade)]
-        public virtual DcCurrAcc DcCurrAcc { get; set; }
     }
 }

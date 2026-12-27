@@ -5,7 +5,6 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Foxoft.Properties;
-using Foxoft.Models.Entity.Report;
 using Foxoft.Models.Entity.RoleClaim;
 
 namespace Foxoft.Models
@@ -20,7 +19,6 @@ namespace Foxoft.Models
             ToCashRegTrPaymentHeaders = new HashSet<TrPaymentHeader>();
             DcStoreTrPaymentHeaders = new HashSet<TrPaymentHeader>();
             TrPaymentLines = new HashSet<TrPaymentLine>();
-            TrReportCustomizations = new HashSet<TrReportCustomization>();
             TrCurrAccFeatures = new HashSet<TrCurrAccFeature>();
             DcCurrAccContactDetails = new HashSet<DcCurrAccContactDetail>();
             TrInstallmentGuarantors = new HashSet<TrInstallmentGuarantor>();
@@ -232,7 +230,6 @@ namespace Foxoft.Models
         public virtual ICollection<TrPaymentLine> TrPaymentLines { get; set; } // as Cash register
         public virtual ICollection<DcPaymentMethod> CashRegDcPaymentMethods { get; set; }
         public virtual ICollection<DcPaymentMethod> CurrAccDcPaymentMethods { get; set; }
-        public virtual ICollection<TrReportCustomization> TrReportCustomizations { get; set; }
         public virtual ICollection<TrCurrAccFeature> TrCurrAccFeatures { get; set; }
         public virtual ICollection<DcCurrAccContactDetail> DcCurrAccContactDetails { get; set; }
         public virtual ICollection<TrInstallmentGuarantor> TrInstallmentGuarantors { get; set; }

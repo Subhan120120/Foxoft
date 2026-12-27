@@ -6816,10 +6816,6 @@ namespace Foxoft.Migrations
                         .HasColumnType("nvarchar(20)")
                         .HasDefaultValueSql("substring(suser_name(),patindex('%\\%',suser_name())+(1),(20))");
 
-                    b.Property<string>("CurrAccCode")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(30)");
-
                     b.Property<DateTime>("LastUpdatedDate")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime")
@@ -6844,11 +6840,16 @@ namespace Foxoft.Migrations
                     b.Property<int>("ReportId")
                         .HasColumnType("int");
 
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.HasKey("ReportCustomizationId");
 
-                    b.HasIndex("CurrAccCode");
-
                     b.HasIndex("ReportId");
+
+                    b.HasIndex("UserName");
 
                     b.ToTable("TrReportCustomizations");
                 });
@@ -16388,19 +16389,11 @@ namespace Foxoft.Migrations
 
             modelBuilder.Entity("Foxoft.Models.Entity.Report.TrReportCustomization", b =>
                 {
-                    b.HasOne("Foxoft.Models.DcCurrAcc", "DcCurrAcc")
-                        .WithMany("TrReportCustomizations")
-                        .HasForeignKey("CurrAccCode")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Foxoft.Models.Entity.Report.DcReport", "DcReport")
                         .WithMany("TrReportCustomizations")
                         .HasForeignKey("ReportId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("DcCurrAcc");
 
                     b.Navigation("DcReport");
                 });
@@ -17783,8 +17776,6 @@ namespace Foxoft.Migrations
                     b.Navigation("TrPaymentLines");
 
                     b.Navigation("TrPayrollHeaders");
-
-                    b.Navigation("TrReportCustomizations");
 
                     b.Navigation("TrUserStores");
                 });

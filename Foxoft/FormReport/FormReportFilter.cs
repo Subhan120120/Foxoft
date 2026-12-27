@@ -64,11 +64,11 @@ namespace Foxoft
             filterControl_Inner.SourceControl = GetColumnsFromDatabase(dcReport.DcReportVariables); //For Column Types
             filterControl_Inner.FilterCriteria = GetFiltersFromDatabase(dcReport.DcReportVariables);
 
-            var customizations = efMethods.SelectReportCustomizationByCurrAcc(dcReport.ReportId, Authorization.CurrAccCode);
+            var customizations = efMethods.SelectReportCustomizationsByUser(dcReport.ReportId, Authorization.UserName);
             LUE_ReportCustomization.Properties.DataSource = customizations;
 
             int? savedCustomizationId = Settings.Default.TrReportCustomizations?
-                .FirstOrDefault(x => x.ReportId == dcReport.ReportId && x.CurrAccCode == Authorization.CurrAccCode)?
+                .FirstOrDefault(x => x.ReportId == dcReport.ReportId && x.UserName == Authorization.UserName)?
                 .ReportCustomizationId;
 
             if (savedCustomizationId.HasValue && customizations.Any(x => x.ReportCustomizationId == savedCustomizationId.Value))
@@ -428,6 +428,7 @@ namespace Foxoft
             catch (Exception ex)
             {
                 XtraMessageBox.Show(ex.Message, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
 
             filterControl_Outer.ApplyFilter();
@@ -435,14 +436,14 @@ namespace Foxoft
 
             var entity = efMethods.InsertEntity<TrReportCustomization>(new TrReportCustomization()
             {
-                CurrAccCode = Authorization.CurrAccCode,
+                UserName = Authorization.UserName,
                 ReportCustomizationDesc = name,
                 ReportDesignFileName = newFileName,
                 ReportFilter = filterCriteria,
                 ReportId = dcReport.ReportId
             });
 
-            var dataSource = efMethods.SelectReportCustomizationByCurrAcc(dcReport.ReportId, Authorization.CurrAccCode);
+            var dataSource = efMethods.SelectReportCustomizationsByUser(dcReport.ReportId, Authorization.UserName);
             LUE_ReportCustomization.Properties.DataSource = dataSource;
             LUE_ReportCustomization.EditValue = entity.ReportCustomizationId;
 
@@ -580,11 +581,11 @@ namespace Foxoft
                 efMethods.DeleteEntity(selectedEntity);
 
                 var savedList = Settings.Default.TrReportCustomizations?.ToList() ?? new List<TrReportCustomization>();
-                savedList.RemoveAll(x => x.ReportCustomizationId == selectedEntity.ReportCustomizationId || (x.ReportId == dcReport.ReportId && x.CurrAccCode == Authorization.CurrAccCode));
+                savedList.RemoveAll(x => x.ReportId == dcReport.ReportId && x.UserName == Authorization.UserName);
                 Settings.Default.TrReportCustomizations = savedList;
                 Settings.Default.Save();
 
-                var list = efMethods.SelectReportCustomizationByCurrAcc(dcReport.ReportId, Authorization.CurrAccCode);
+                var list = efMethods.SelectReportCustomizationsByUser(dcReport.ReportId, Authorization.UserName);
                 LUE_ReportCustomization.Properties.DataSource = list;
 
                 if (list.Count > 0)
@@ -632,7 +633,7 @@ namespace Foxoft
             efMethods.UpdateEntity(selectedEntity);
 
             var savedList = Settings.Default.TrReportCustomizations?.ToList() ?? new List<TrReportCustomization>();
-            savedList.RemoveAll(x => x.ReportId == dcReport.ReportId && x.CurrAccCode == Authorization.CurrAccCode);
+            savedList.RemoveAll(x => x.ReportId == dcReport.ReportId && x.UserName == Authorization.UserName);
             savedList.Add(selectedEntity);
             Settings.Default.TrReportCustomizations = savedList;
             Settings.Default.Save();
@@ -666,7 +667,7 @@ namespace Foxoft
             ApplyOuterFilter(entity.ReportFilter);
 
             var savedList = Settings.Default.TrReportCustomizations?.ToList() ?? new List<TrReportCustomization>();
-            savedList.RemoveAll(x => x.ReportId == dcReport.ReportId && x.CurrAccCode == Authorization.CurrAccCode);
+            savedList.RemoveAll(x => x.ReportId == dcReport.ReportId && x.UserName == Authorization.UserName);
             savedList.Add(entity);
 
             Settings.Default.TrReportCustomizations = savedList;

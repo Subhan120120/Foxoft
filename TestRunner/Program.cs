@@ -42,6 +42,12 @@ class Program
 
     static void Main(string[] args)
     {
+        if (args.Contains("--report-customization"))
+        {
+            ReportCustomizationTests.Run();
+            return;
+        }
+
         if (args.Contains("--bonus-payment"))
         {
             BonusPaymentTests.Run();

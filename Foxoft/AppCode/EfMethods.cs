@@ -2940,10 +2940,10 @@ END
                                .FirstOrDefault(x => x.ReportId == id);
         }
 
-        public List<TrReportCustomization> SelectReportCustomizationByCurrAcc(int reportId, string currAccCode)
+        public List<TrReportCustomization> SelectReportCustomizationsByUser(int reportId, string userName)
         {
             using subContext db = new();
-            return db.TrReportCustomizations.Where(x => x.ReportId == reportId && x.CurrAccCode == currAccCode)
+            return db.TrReportCustomizations.Where(x => x.ReportId == reportId && x.UserName == userName)
                                .ToList();
         }
 
