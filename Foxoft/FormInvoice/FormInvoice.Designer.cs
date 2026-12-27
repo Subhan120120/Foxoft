@@ -2405,7 +2405,7 @@ namespace Foxoft
             {
                 _originalInvoiceLineIndicator ??= (gV_InvoiceLine.OptionsView.ShowIndicator, gV_InvoiceLine.IndicatorWidth);
                 gV_InvoiceLine.OptionsView.ShowIndicator = true;
-                string maxNumber = gV_InvoiceLine.DataRowCount.ToString("D3");
+                string maxNumber = gV_InvoiceLine.DataRowCount.ToString("D1");
                 int textWidth = TextRenderer.MeasureText(maxNumber, gV_InvoiceLine.PaintAppearance.HeaderPanel.Font).Width;
                 gV_InvoiceLine.IndicatorWidth = textWidth + gC_InvoiceLine.LogicalToDeviceUnits(22);
             }
