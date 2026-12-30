@@ -5197,6 +5197,9 @@ Tətbiq edilsin?</value>
   <data name="Entity_FormReport_UseReportAs_OpenPreview" xml:space="preserve">
     <value>Önizləməni Aç</value>
   </data>
+  <data name="Entity_FormReport_UseReportAs_PrintDialog" xml:space="preserve">
+    <value>Çap pəncərəsini aç</value>
+  </data>
   <data name="Entity_FormReport_UseReportAs_CopyToClipboardAndOpenPreview" xml:space="preserve">
     <value>Buferə Kopyala və Önizləməni Aç</value>
   </data>

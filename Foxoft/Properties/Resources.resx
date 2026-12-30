@@ -5197,6 +5197,9 @@ Apply it?</value>
   <data name="Entity_FormReport_UseReportAs_OpenPreview" xml:space="preserve">
     <value>Open Preview</value>
   </data>
+  <data name="Entity_FormReport_UseReportAs_PrintDialog" xml:space="preserve">
+    <value>Open Print Dialog</value>
+  </data>
   <data name="Entity_FormReport_UseReportAs_CopyToClipboardAndOpenPreview" xml:space="preserve">
     <value>CopyToClipboard AND Open Preview</value>
   </data>

@@ -115,7 +115,8 @@ namespace Foxoft
             {
                 new { Value = UseReportAs.OpenPreview, Name = Resources.Entity_FormReport_UseReportAs_OpenPreview },
                 new { Value = UseReportAs.CopyToClipboard, Name = Resources.Entity_FormReport_UseReportAs_CopyToClipboard },
-                new { Value = UseReportAs.CopyToClipboardAndOpenPreview, Name = Resources.Entity_FormReport_UseReportAs_CopyToClipboardAndOpenPreview }
+                new { Value = UseReportAs.CopyToClipboardAndOpenPreview, Name = Resources.Entity_FormReport_UseReportAs_CopyToClipboardAndOpenPreview },
+                new { Value = UseReportAs.PrintDialog, Name = Resources.Entity_FormReport_UseReportAs_PrintDialog }
             };
         }
 

@@ -213,7 +213,11 @@ namespace Foxoft
                         }
                     }
 
-                    if (dcReport.ReportTypeId == 1)
+                    if (report.UseReportAs.HasFlag(UseReportAs.PrintDialog))
+                    {
+                        new ReportClass().ShowPrintDialog(dcReport, filter);
+                    }
+                    else if (dcReport.ReportTypeId == 1)
                     {
                         FormReportGrid formGrid = new(dcReport.ReportQuery, filter, dcReport);
                         formGrid.Show();

@@ -77,7 +77,8 @@ namespace Foxoft.Models
     {
         CopyToClipboard = 1,
         OpenPreview = 2,
-        CopyToClipboardAndOpenPreview = CopyToClipboard | OpenPreview
+        CopyToClipboardAndOpenPreview = CopyToClipboard | OpenPreview,
+        PrintDialog = 4
     }
 
 }

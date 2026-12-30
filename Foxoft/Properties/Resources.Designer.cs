@@ -3739,6 +3739,15 @@ namespace Foxoft.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Open Print Dialog.
+        /// </summary>
+        public static string Entity_FormReport_UseReportAs_PrintDialog {
+            get {
+                return ResourceManager.GetString("Entity_FormReport_UseReportAs_PrintDialog", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Hierarchy.
         /// </summary>
         public static string Entity_Hierarchy {

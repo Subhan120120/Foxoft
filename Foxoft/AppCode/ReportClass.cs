@@ -437,6 +437,11 @@ namespace Foxoft
                         return;
                     }
 
+                    UseReportAs useReportAs = NormalizeUseReportAs(formReport.UseReportAs);
+                    // The menu only loads variables. Printing also needs subqueries and their relations.
+                    if (useReportAs.HasFlag(UseReportAs.PrintDialog) && dcReport.ReportTypeId == 2)
+                        dcReport = efMethods.SelectReport(dcReport.ReportId);
+
                     string filter = "";
                     if (gV != null)
                     {
@@ -472,14 +477,16 @@ namespace Foxoft
                         }
                     }
 
-                    UseReportAs useReportAs = NormalizeUseReportAs(formReport.UseReportAs);
-
                     if (useReportAs.HasFlag(UseReportAs.CopyToClipboard) && dcReport.ReportTypeId == 2)
                     {
                         CopyReportToClipboard(dcReport, filter);
                     }
 
-                    if (useReportAs.HasFlag(UseReportAs.OpenPreview))
+                    if (useReportAs.HasFlag(UseReportAs.PrintDialog))
+                    {
+                        ShowPrintDialog(dcReport, filter, activeFilterStr);
+                    }
+                    else if (useReportAs.HasFlag(UseReportAs.OpenPreview))
                     {
                         ShowReportForm(dcReport, filter, activeFilterStr);
                     }
@@ -643,6 +650,20 @@ namespace Foxoft
             }
 
             return null;
+        }
+
+        internal void ShowPrintDialog(DcReport dcReport, string filter, string? activeFilterStr = null)
+        {
+            if (dcReport.ReportTypeId == 1)
+            {
+                using FormReportGrid grid = new(dcReport.ReportQuery, filter, dcReport, activeFilterStr);
+                grid.ShowPrintDialog();
+            }
+            else if (dcReport.ReportTypeId == 2)
+            {
+                using XtraReport report = CreateDetailReport(dcReport, filter);
+                report?.PrintDialog();
+            }
         }
 
         private void ShowReportForm(DcReport dcReport, string filter, string activeFilterStr)

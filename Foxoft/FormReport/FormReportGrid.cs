@@ -103,7 +103,7 @@ namespace Foxoft
             LoadLayout();
         }
 
-        public FormReportGrid(string qry, string filter, DcReport dcReport, string activeFilterStr)
+        public FormReportGrid(string qry, string filter, DcReport dcReport, string? activeFilterStr)
            : this(qry, filter, dcReport)
         {
             gV_Report.ActiveFilterString = activeFilterStr;
@@ -845,7 +845,11 @@ namespace Foxoft
                         }
                     }
 
-                    if (dcReport.ReportTypeId == 1)
+                    if (report.UseReportAs.HasFlag(UseReportAs.PrintDialog))
+                    {
+                        reportClass.ShowPrintDialog(dcReport, filter);
+                    }
+                    else if (dcReport.ReportTypeId == 1)
                     {
                         FormReportGrid formGrid = new(dcReport.ReportQuery, filter, dcReport);
                         formGrid.Show();
@@ -915,6 +919,15 @@ namespace Foxoft
 
         private void barButtonItem2_ItemClick(object sender, ItemClickEventArgs e)
         {
+        }
+
+        internal void ShowPrintDialog()
+        {
+            gC_Report.ForceInitialize();
+            using PrintingSystem printingSystem = new();
+            using PrintableComponentLink link = new(printingSystem) { Component = gC_Report };
+            link.CreateDocument();
+            link.PrintDlg();
         }
 
         private void BBI_PrintPreview_ItemClick(object sender, ItemClickEventArgs e)
