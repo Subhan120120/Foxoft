@@ -142,6 +142,8 @@ namespace Foxoft
             FormCurrAccList formCommonList = new(new byte[] { 3 }, false, btnEditEmployee.EditValue?.ToString());
             if (formCommonList.ShowDialog() == DialogResult.OK)
             {
+                if (!Equals(btnEditEmployee.EditValue, formCommonList.dcCurrAcc.CurrAccCode))
+                    lkpStore.EditValue = formCommonList.dcCurrAcc.StoreCode;
                 btnEditEmployee.EditValue = formCommonList.dcCurrAcc.CurrAccCode;
                 string name = $"{formCommonList.dcCurrAcc.FirstName} {formCommonList.dcCurrAcc.LastName}".Trim();
                 if (string.IsNullOrWhiteSpace(name))
@@ -167,6 +169,7 @@ namespace Foxoft
                 })
                 .ToList();
             lkpPeriod.Properties.DataSource = periods;
+            lkpStore.Properties.DataSource = efMethods.SelectStores();
 
             if (id == null)
             {
@@ -210,6 +213,7 @@ namespace Foxoft
             }
 
             btnEditEmployee.EditValue = entity.CurrAccCode == string.Empty ? null : entity.CurrAccCode;
+            lkpStore.EditValue = entity.StoreCode;
             lkpPeriod.EditValue = entity.PayrollPeriodId == Guid.Empty ? null : (Guid?)entity.PayrollPeriodId;
 
             gridLines.DataSource = lines;
@@ -461,6 +465,7 @@ namespace Foxoft
             }
 
             entity.CurrAccCode = btnEditEmployee.EditValue?.ToString();
+            entity.StoreCode = lkpStore.EditValue as string ?? string.Empty;
             entity.PayrollPeriodId = (Guid)lkpPeriod.EditValue;
 
             if (!EntityValidationHelper.TryValidate(entity, out var msgHeader))
@@ -498,6 +503,7 @@ namespace Foxoft
                         {
                             Id = entity.Id == Guid.Empty ? Guid.NewGuid() : entity.Id,
                             CurrAccCode = entity.CurrAccCode,
+                            StoreCode = entity.StoreCode,
                             PayrollPeriodId = entity.PayrollPeriodId
                         };
 
@@ -545,6 +551,7 @@ namespace Foxoft
                         }
 
                         dbEntity.CurrAccCode = entity.CurrAccCode;
+                        dbEntity.StoreCode = entity.StoreCode;
                         dbEntity.PayrollPeriodId = entity.PayrollPeriodId;
 
                         var incomingIds = lines.Select(x => x.Id).ToHashSet();

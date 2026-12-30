@@ -1525,6 +1525,7 @@ END
 
             var headers = db.TrPayrollHeaders.AsNoTracking()
                 .Include(x => x.DcCurrAcc)
+                .Include(x => x.DcStore)
                 .Include(x => x.PayrollPeriod)
                 .Include(x => x.Lines)
                 .OrderByDescending(x => x.PayrollPeriod.PeriodYear)
@@ -1539,6 +1540,7 @@ END
                     x.CurrAccCode,
                     Period = x.PayrollPeriod != null ? $"{x.PayrollPeriod.PeriodYear:0000}-{x.PayrollPeriod.PeriodMonth:00}" : string.Empty,
                     Employee = (!string.IsNullOrEmpty(x.DcCurrAcc?.CurrAccDesc) ? x.DcCurrAcc.CurrAccDesc : $"{x.DcCurrAcc?.FirstName} {x.DcCurrAcc?.LastName}").Trim(),
+                    Store = x.DcStore.CurrAccDesc ?? x.StoreCode,
                     GrossSalary = x.GrossSalary,
                     NetSalary = x.NetSalary
                 };

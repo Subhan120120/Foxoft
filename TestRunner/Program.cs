@@ -42,6 +42,12 @@ class Program
 
     static void Main(string[] args)
     {
+        if (args.Contains("--payroll-store"))
+        {
+            PayrollStoreTests.Run();
+            return;
+        }
+
         if (args.Contains("--report-customization"))
         {
             ReportCustomizationTests.Run();

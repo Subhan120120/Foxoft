@@ -91,7 +91,7 @@ from (
 	, Summary = calc.NetSalary
 	, ProcessDesc = N'Əməkhaqqı'
 	, DocumentNumber = CONCAT('PR-', prp.PeriodYear, '-', RIGHT('0' + CAST(prp.PeriodMonth AS VARCHAR(2)), 2))
-	, StoreCode = DcCurrAccs.StoreCode
+	, prh.StoreCode
 	, CurrAccCode = prh.CurrAccCode
 	, DocumentDate = EOMONTH(DATEFROMPARTS(prp.PeriodYear, prp.PeriodMonth, 1))
 	, DocumentTime = CAST('23:59:59' AS TIME)

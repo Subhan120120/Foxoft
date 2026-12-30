@@ -18,6 +18,13 @@ namespace Foxoft.Models
         [ForeignKey(nameof(CurrAccCode))]
         public DcCurrAcc DcCurrAcc { get; set; } = null!;
 
+        [Required(ErrorMessageResourceType = typeof(Properties.Resources),
+            ErrorMessageResourceName = nameof(Properties.Resources.Validation_Required))]
+        [Display(Name = nameof(Properties.Resources.Entity_CurrAcc_StoreCode), ResourceType = typeof(Properties.Resources))]
+        [StringLength(30)]
+        public string StoreCode { get; set; } = null!;
+
+
         [Required]
         public Guid PayrollPeriodId { get; set; }
 
@@ -65,6 +72,7 @@ namespace Foxoft.Models
             set => _netSalary = value;
         }
 
+        public DcCurrAcc DcStore { get; set; } = null!;
         public ICollection<TrPayrollLine> Lines { get; set; } = new HashSet<TrPayrollLine>();
     }
 }

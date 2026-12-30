@@ -29,7 +29,7 @@ select Price = isnull((
 ), 0)
 , DocumentDate = EOMONTH(DATEFROMPARTS(prp.PeriodYear, prp.PeriodMonth, 1))
 , LineDescription = CONCAT(prp.PeriodYear, ' / ', RIGHT('0' + CAST(prp.PeriodMonth AS VARCHAR(2)), 2), N' dövrü üzrə əməkhaqqı (', DcCurrAccs.CurrAccDesc, ')')
-, StoreCode = DcCurrAccs.StoreCode
+, prh.StoreCode
 from TrPayrollHeaders prh
 left join DcPayrollPeriods prp on prh.PayrollPeriodId = prp.Id
 left join DcCurrAccs on prh.CurrAccCode = DcCurrAccs.CurrAccCode

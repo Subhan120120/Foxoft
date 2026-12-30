@@ -38,6 +38,7 @@ namespace Foxoft
             this.btnEditEmployee = new DevExpress.XtraEditors.ButtonEdit();
             this.txtEmployeeName = new DevExpress.XtraEditors.TextEdit();
             this.lkpPeriod = new DevExpress.XtraEditors.LookUpEdit();
+            this.lkpStore = new DevExpress.XtraEditors.LookUpEdit();
             this.gridLines = new MyGridControl();
             this.viewLines = new MyGridView();
             this.btnAddLine = new DevExpress.XtraEditors.SimpleButton();
@@ -52,6 +53,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)(this.btnEditEmployee.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtEmployeeName.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lkpPeriod.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lkpStore.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridLines)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.viewLines)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.spGrossSalary.Properties)).BeginInit();
@@ -170,6 +172,16 @@ namespace Foxoft
             this.btnEditEmployee.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
             this.txtEmployeeName.Properties.ReadOnly = true;
 
+            this.lkpStore.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            this.lkpStore.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] {
+                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("CurrAccCode", Properties.Resources.Entity_CurrAcc_Code),
+                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("CurrAccDesc", Properties.Resources.Entity_CurrAcc_Desc) });
+            this.lkpStore.Properties.ValueMember = "CurrAccCode";
+            this.lkpStore.Properties.DisplayMember = "CurrAccDesc";
+            this.lkpStore.Properties.NullText = "";
+            this.lkpStore.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.False;
+            this.lkpStore.Properties.BestFitMode = DevExpress.XtraEditors.Controls.BestFitMode.BestFitResizePopup;
+
             this.lkpPeriod.Properties.DisplayMember = "PeriodName";
             this.lkpPeriod.Properties.ValueMember = "Id";
             this.lkpPeriod.Properties.NullText = "";
@@ -205,6 +217,7 @@ namespace Foxoft
             this.layout.Root = root;
             this.layout.AddItem(Foxoft.Properties.Resources.Entity_TrPayrollHeader_CurrAccCode, this.btnEditEmployee);
             this.layout.AddItem(Foxoft.Properties.Resources.Common_EmployeeName, this.txtEmployeeName);
+            this.layout.AddItem(Foxoft.Properties.Resources.Entity_CurrAcc_StoreCode, this.lkpStore);
             this.layout.AddItem(Foxoft.Properties.Resources.Entity_TrPayrollHeader_PeriodId, this.lkpPeriod);
 
             var grpLines = root.AddGroup();
@@ -242,6 +255,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)(this.btnEditEmployee.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtEmployeeName.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lkpPeriod.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lkpStore.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridLines)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.viewLines)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.spGrossSalary.Properties)).EndInit();
@@ -269,6 +283,7 @@ namespace Foxoft
         private DevExpress.XtraEditors.ButtonEdit btnEditEmployee;
         private DevExpress.XtraEditors.TextEdit txtEmployeeName;
         private DevExpress.XtraEditors.LookUpEdit lkpPeriod;
+        private DevExpress.XtraEditors.LookUpEdit lkpStore;
         private MyGridControl gridLines;
         private MyGridView viewLines;
         private DevExpress.XtraEditors.SimpleButton btnAddLine;

@@ -1,5 +1,7 @@
 select prh.Id
 	, prh.CurrAccCode
+	, prh.StoreCode
+	, StoreDesc = store.CurrAccDesc
 	, prh.PayrollPeriodId
 	, GrossSalary = (
 		select isnull(sum(l.AmountLoc), 0)
@@ -45,6 +47,7 @@ select prh.Id
 	inner join TrPayrollHeaders prh on prl.PayrollHeaderId = prh.Id
 	left join DcPayrollPeriods prp on prh.PayrollPeriodId = prp.Id
 	left join DcCurrAccs cari on cari.CurrAccCode = prh.CurrAccCode
+	left join DcCurrAccs store on store.CurrAccCode = prh.StoreCode
 
 	where prh.Id = @PayrollHeaderId
 	order by prl.PayrollItemType

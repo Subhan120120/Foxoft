@@ -30,6 +30,7 @@ namespace Foxoft
         public FormPayrollWizard()
         {
             InitializeComponent();
+            repoStore.DataSource = efMethods.SelectStores();
             LoadCurrencies();
             LoadPeriods();
             LoadCashRegisters();
@@ -320,6 +321,7 @@ namespace Foxoft
                 {
                     Selected = true,
                     CurrAccCode = emp.CurrAccCode,
+                    StoreCode = existingPayroll?.StoreCode ?? emp.StoreCode,
                     EmployeeName = empName,
                     DepartmentName = deptName,
                     PositionName = posName,
@@ -638,6 +640,13 @@ namespace Foxoft
             totalPaidAmount = 0;
 
             if (lkpPeriod.EditValue == null) return false;
+            if (selectedEmployees.Any(x => string.IsNullOrWhiteSpace(x.StoreCode)))
+            {
+                XtraMessageBox.Show(this, string.Format(Properties.Resources.Validation_Required, Properties.Resources.Entity_CurrAcc_StoreCode),
+                    Properties.Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
             Guid periodId = (Guid)lkpPeriod.EditValue;
 
             bool doPay = chkAutoPayBalances.Checked;
@@ -911,6 +920,8 @@ namespace Foxoft
                             // 5. Sync Sales Bonus Line (satıcı bonus jurnalından)
                             SyncSalesBonusLine(saveDb, dbHeader, item, periodEndDate);
                         }
+
+                        dbHeader.StoreCode = item.StoreCode;
                     }
 
                     // 2. Create automated payment vouchers if requested

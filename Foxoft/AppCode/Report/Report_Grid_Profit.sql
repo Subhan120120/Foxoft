@@ -106,7 +106,7 @@ FROM (
       , CurrAccTypeDesc    = DcCurrAccTypes.CurrAccTypeDesc
       , CurrAccTypeCode    = DcCurrAccs.CurrAccTypeCode
       , OfficeCode         = ''
-      , StoreCode          = DcCurrAccs.StoreCode
+      , Prh.StoreCode
       , WarehouseCode      = ''
       , CustomsDocumentNumber = ''
       , IsSuspended        = CAST(0 AS BIT)

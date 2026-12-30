@@ -49,6 +49,8 @@ namespace Foxoft.Models.ViewModel
             set { if (_currAccCode != value) { _currAccCode = value; OnPropertyChanged(); } }
         }
 
+        public string StoreCode { get; set; } = string.Empty;
+
         public string EmployeeName
         {
             get => _employeeName;

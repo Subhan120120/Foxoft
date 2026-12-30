@@ -39,6 +39,7 @@ namespace Foxoft
             if (view.Columns["Id"] != null) view.Columns["Id"].Visible = false;
             if (view.Columns["CurrAccCode"] != null) view.Columns["CurrAccCode"].Caption = Properties.Resources.Entity_TrPayrollHeader_CurrAccCode;
             if (view.Columns["Employee"] != null) view.Columns["Employee"].Caption = Properties.Resources.Common_EmployeeName;
+            view.Columns["Store"].Caption = Properties.Resources.Entity_CurrAcc_StoreCode;
             if (view.Columns["Period"] != null) view.Columns["Period"].Caption = Properties.Resources.Entity_TrPayrollHeader_PeriodId;
 
             string localCurr = Properties.Settings.Default.AppSetting?.LocalCurrencyCode ?? "AZN";

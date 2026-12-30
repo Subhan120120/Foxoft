@@ -362,6 +362,19 @@ namespace Foxoft.Models
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+            modelBuilder.Entity<TrPayrollHeader>(entity =>
+            {
+                entity.HasOne(x => x.DcCurrAcc)
+                    .WithMany(x => x.TrPayrollHeaders)
+                    .HasForeignKey(x => x.CurrAccCode)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(x => x.DcStore)
+                    .WithMany()
+                    .HasForeignKey(x => x.StoreCode)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
             // more foreign key same table configure
             modelBuilder.Entity<TrPaymentHeader>(e =>
             {

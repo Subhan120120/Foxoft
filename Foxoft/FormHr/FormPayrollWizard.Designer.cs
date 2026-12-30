@@ -41,6 +41,8 @@ namespace Foxoft
             repoCheckSelected = new DevExpress.XtraEditors.Repository.RepositoryItemCheckEdit();
             colCurrAccCode = new DevExpress.XtraGrid.Columns.GridColumn();
             colEmployeeName = new DevExpress.XtraGrid.Columns.GridColumn();
+            colStoreCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            repoStore = new DevExpress.XtraEditors.Repository.RepositoryItemLookUpEdit();
             colPositionName = new DevExpress.XtraGrid.Columns.GridColumn();
             colDepartmentName = new DevExpress.XtraGrid.Columns.GridColumn();
             colBaseSalary = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -134,6 +136,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)repoCalcBonus).BeginInit();
             ((System.ComponentModel.ISupportInitialize)repoCalcDeduction).BeginInit();
             ((System.ComponentModel.ISupportInitialize)repoLookUpCurrency).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)repoStore).BeginInit();
             ((System.ComponentModel.ISupportInitialize)repoCalcExchangeRate).BeginInit();
             ((System.ComponentModel.ISupportInitialize)panelControlTop).BeginInit();
             panelControlTop.SuspendLayout();
@@ -252,14 +255,14 @@ namespace Foxoft
             gridControlEmployees.Location = new System.Drawing.Point(0, 36);
             gridControlEmployees.MainView = gridViewEmployees;
             gridControlEmployees.Name = "gridControlEmployees";
-            gridControlEmployees.RepositoryItems.AddRange(new DevExpress.XtraEditors.Repository.RepositoryItem[] { repoCheckSelected, repoCalcBaseSalary, repoCalcBonus, repoCalcOvertime, repoCalcDeduction, repoLookUpCurrency, repoCalcExchangeRate });
+            gridControlEmployees.RepositoryItems.AddRange(new DevExpress.XtraEditors.Repository.RepositoryItem[] { repoCheckSelected, repoStore, repoCalcBaseSalary, repoCalcBonus, repoCalcOvertime, repoCalcDeduction, repoLookUpCurrency, repoCalcExchangeRate });
             gridControlEmployees.Size = new System.Drawing.Size(968, 421);
             gridControlEmployees.TabIndex = 1;
             gridControlEmployees.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gridViewEmployees });
             // 
             // gridViewEmployees
             // 
-            gridViewEmployees.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { colSelected, colCurrAccCode, colEmployeeName, colPositionName, colDepartmentName, colBaseSalary, colBonus, colSalesBonus, colOvertime, colDeduction, colGrossSalary, colNetSalary, colCurrencyCode, colExchangeRate, colNetSalaryLoc, colPreviousBalance, colBalanceAfterPayroll, colStatus });
+            gridViewEmployees.Columns.AddRange(new DevExpress.XtraGrid.Columns.GridColumn[] { colSelected, colCurrAccCode, colEmployeeName, colStoreCode, colPositionName, colDepartmentName, colBaseSalary, colBonus, colSalesBonus, colOvertime, colDeduction, colGrossSalary, colNetSalary, colCurrencyCode, colExchangeRate, colNetSalaryLoc, colPreviousBalance, colBalanceAfterPayroll, colStatus });
             gridViewEmployees.GridControl = gridControlEmployees;
             gridViewEmployees.Name = "gridViewEmployees";
             gridViewEmployees.OptionsView.ColumnAutoWidth = false;
@@ -558,6 +561,29 @@ namespace Foxoft
             colStatus.Visible = true;
             colStatus.VisibleIndex = 16;
             colStatus.Width = 90;
+            //
+            // colStoreCode
+            //
+            colStoreCode.Caption = Properties.Resources.Entity_CurrAcc_StoreCode;
+            colStoreCode.ColumnEdit = repoStore;
+            colStoreCode.FieldName = "StoreCode";
+            colStoreCode.Name = "colStoreCode";
+            colStoreCode.Visible = true;
+            colStoreCode.VisibleIndex = 3;
+            colStoreCode.Width = 140;
+            //
+            // repoStore
+            //
+            repoStore.Name = "repoStore";
+            repoStore.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            repoStore.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] {
+                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("CurrAccCode", Properties.Resources.Entity_CurrAcc_Code),
+                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("CurrAccDesc", Properties.Resources.Entity_CurrAcc_Desc) });
+            repoStore.ValueMember = "CurrAccCode";
+            repoStore.DisplayMember = "CurrAccDesc";
+            repoStore.NullText = "";
+            repoStore.AllowNullInput = DevExpress.Utils.DefaultBoolean.False;
+            repoStore.BestFitMode = DevExpress.XtraEditors.Controls.BestFitMode.BestFitResizePopup;
             // 
             // panelControlTop
             // 
@@ -1218,6 +1244,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)repoCalcBonus).EndInit();
             ((System.ComponentModel.ISupportInitialize)repoCalcDeduction).EndInit();
             ((System.ComponentModel.ISupportInitialize)repoLookUpCurrency).EndInit();
+            ((System.ComponentModel.ISupportInitialize)repoStore).EndInit();
             ((System.ComponentModel.ISupportInitialize)repoCalcExchangeRate).EndInit();
             ((System.ComponentModel.ISupportInitialize)panelControlTop).EndInit();
             panelControlTop.ResumeLayout(false);
@@ -1280,6 +1307,8 @@ namespace Foxoft
         private DevExpress.XtraEditors.Repository.RepositoryItemCheckEdit repoCheckSelected;
         private DevExpress.XtraGrid.Columns.GridColumn colCurrAccCode;
         private DevExpress.XtraGrid.Columns.GridColumn colEmployeeName;
+        private DevExpress.XtraGrid.Columns.GridColumn colStoreCode;
+        private DevExpress.XtraEditors.Repository.RepositoryItemLookUpEdit repoStore;
         private DevExpress.XtraGrid.Columns.GridColumn colPositionName;
         private DevExpress.XtraGrid.Columns.GridColumn colDepartmentName;
         private DevExpress.XtraGrid.Columns.GridColumn colBaseSalary;
