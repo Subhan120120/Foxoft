@@ -407,6 +407,27 @@ namespace Foxoft
             else return null;
         }
 
+        internal static string UsageName(UseReportAs usage) => usage switch
+        {
+            UseReportAs.CopyToClipboard => Properties.Resources.Entity_FormReport_UseReportAs_CopyToClipboard,
+            UseReportAs.CopyToClipboardAndOpenPreview => Properties.Resources.Entity_FormReport_UseReportAs_CopyToClipboardAndOpenPreview,
+            UseReportAs.PrintDialog => Properties.Resources.Entity_FormReport_UseReportAs_PrintDialog,
+            _ => Properties.Resources.Entity_FormReport_UseReportAs_OpenPreview
+        };
+
+        internal static IEnumerable<(TrFormReport Report, string Caption)> MenuReports(IEnumerable<TrFormReport> reports)
+        {
+            foreach (var group in reports.GroupBy(x => x.ReportId))
+            {
+                bool multiple = group.Count() > 1;
+                foreach (var report in group)
+                {
+                    string name = report.DcReport.ReportName ?? report.ReportId.ToString();
+                    yield return (report, multiple ? $"{name} ({UsageName(report.UseReportAs)})" : name);
+                }
+            }
+        }
+
         public void AddReports(BarSubItem BSI, string formCode, string columnName = null, GridView gV = null, string activeFilterStr = null)
         {
             SvgImageCollection svg = new();
@@ -417,14 +438,13 @@ namespace Foxoft
 
             List<TrFormReport> trFormReports = efMethods.SelectFormReports(formCode);
 
-            foreach (TrFormReport formReport in trFormReports)
+            foreach (var (formReport, caption) in MenuReports(trFormReports))
             {
                 BarButtonItem BBI = new BarButtonItem
                 {
-                    Caption = formReport.DcReport.ReportName,
-                    Id = 57,
+                    Caption = caption,
                     ImageOptions = { SvgImage = svg["report"] },
-                    Name = formReport.DcReport.ReportId.ToString(),
+                    Name = $"FormReport_{formReport.FormReportId}",
                     ItemShortcut = ConvertToShortCut(formReport.Shortcut)
                 };
 
@@ -468,7 +488,7 @@ namespace Foxoft
                             }
                         }
 
-                        foreach (var item in dcReport.DcReportVariables.Where(x => x.ReportId == Convert.ToInt32(BBI.Name)))
+                        foreach (var item in dcReport.DcReportVariables.Where(x => x.ReportId == dcReport.ReportId))
                         {
                             if (!string.IsNullOrEmpty(columnValue) && (item.VariableProperty == columnName || item.VariableProperty.Contains($".{columnName}")))
                             {

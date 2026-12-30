@@ -808,9 +808,9 @@ namespace Foxoft
             else if (gridColumn?.FieldName == "CurrAccCode")
                 trFormReports = efMethods.SelectFormReports("CurrAccs");
 
-            foreach (TrFormReport report in trFormReports)
+            foreach (var (report, caption) in ReportClass.MenuReports(trFormReports))
             {
-                DXMenuItem dxItem = new(report.DcReport.ReportName);
+                DXMenuItem dxItem = new(caption);
                 dxItem.Tag = new CellInfo(rowHandle, gridColumn);
                 dxItem.ImageOptions.SvgImage = svgImageCollection1[0];
                 subMenu.Items.Add(dxItem);

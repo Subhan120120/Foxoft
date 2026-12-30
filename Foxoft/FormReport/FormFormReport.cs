@@ -14,30 +14,25 @@ namespace Foxoft
     public partial class FormFormReport : XtraForm
     {
         private readonly string? initialFormCode;
-        private readonly int? initialReportId;
+        private readonly int? initialFormReportId;
         private subContext dbContext = null!;
 
         public TrFormReport trFormReport = new();
 
         public FormFormReport()
-            : this(null, null)
+            : this(null)
         {
+        }
+
+        public FormFormReport(int formReportId)
+            : this()
+        {
+            initialFormReportId = formReportId;
         }
 
         public FormFormReport(string? formCode)
-            : this(formCode, null)
-        {
-        }
-
-        public FormFormReport(string formCode, int reportId)
-            : this(formCode, (int?)reportId)
-        {
-        }
-
-        private FormFormReport(string? formCode, int? reportId)
         {
             initialFormCode = formCode;
-            initialReportId = reportId;
 
             InitializeComponent();
 
@@ -55,7 +50,7 @@ namespace Foxoft
 
             LoadLookups();
 
-            if (initialReportId is null)
+            if (initialFormReportId is null)
             {
                 trFormReport = new TrFormReport
                 {
@@ -77,10 +72,15 @@ namespace Foxoft
             }
             else
             {
-                trFormReport = dbContext.TrFormReports
-                    .FirstOrDefault(x => x.FormCode == initialFormCode && x.ReportId == initialReportId.Value)
-                    ?? new TrFormReport { FormCode = initialFormCode ?? string.Empty, ReportId = initialReportId.Value };
+                var existing = dbContext.TrFormReports.Find(initialFormReportId.Value);
+                if (existing is null)
+                {
+                    XtraMessageBox.Show(this, Resources.Message_NoRowSelected, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    DialogResult = DialogResult.Cancel;
+                    return;
+                }
 
+                trFormReport = existing;
                 trFormReportsBindingSource.DataSource = trFormReport;
 
                 FormCodeLookUpEdit.Properties.ReadOnly = true;
@@ -111,13 +111,9 @@ namespace Foxoft
                 })
                 .ToList();
 
-            UseReportAsLookUpEdit.Properties.DataSource = new[]
-            {
-                new { Value = UseReportAs.OpenPreview, Name = Resources.Entity_FormReport_UseReportAs_OpenPreview },
-                new { Value = UseReportAs.CopyToClipboard, Name = Resources.Entity_FormReport_UseReportAs_CopyToClipboard },
-                new { Value = UseReportAs.CopyToClipboardAndOpenPreview, Name = Resources.Entity_FormReport_UseReportAs_CopyToClipboardAndOpenPreview },
-                new { Value = UseReportAs.PrintDialog, Name = Resources.Entity_FormReport_UseReportAs_PrintDialog }
-            };
+            UseReportAsLookUpEdit.Properties.DataSource = Enum.GetValues<UseReportAs>()
+                .Select(x => new { Value = x, Name = ReportClass.UsageName(x) })
+                .ToArray();
         }
 
         private void ShortcutButtonEdit_ButtonClick(object sender, ButtonPressedEventArgs e)
@@ -173,33 +169,20 @@ namespace Foxoft
             if (!isValid)
                 return false;
 
-            if (initialReportId is null)
-            {
-                bool exists = dbContext.TrFormReports
-                    .AsNoTracking()
-                    .Any(x => x.FormCode == trFormReport.FormCode && x.ReportId == trFormReport.ReportId);
+            var otherReports = dbContext.TrFormReports.Where(x =>
+                x.FormCode == trFormReport.FormCode && x.FormReportId != trFormReport.FormReportId);
 
-                if (exists)
-                {
-                    XtraMessageBox.Show(this, Resources.Form_Common_Exists, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return false;
-                }
+            if (otherReports.Any(x => x.ReportId == trFormReport.ReportId && x.UseReportAs == trFormReport.UseReportAs))
+            {
+                XtraMessageBox.Show(this, Resources.Form_Common_Exists, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
             }
 
-            if (!string.IsNullOrWhiteSpace(trFormReport.Shortcut))
+            if (!string.IsNullOrWhiteSpace(trFormReport.Shortcut) && otherReports.Any(x => x.Shortcut == trFormReport.Shortcut))
             {
-                bool shortcutExists = dbContext.TrFormReports
-                    .AsNoTracking()
-                    .Any(x => x.FormCode == trFormReport.FormCode
-                           && x.ReportId != trFormReport.ReportId
-                           && x.Shortcut == trFormReport.Shortcut);
-
-                if (shortcutExists)
-                {
-                    dxErrorProvider1.SetError(ShortcutButtonEdit, Resources.FormShortcut_DuplicateWarning);
-                    XtraMessageBox.Show(this, Resources.FormShortcut_DuplicateWarning, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return false;
-                }
+                dxErrorProvider1.SetError(ShortcutButtonEdit, Resources.FormShortcut_DuplicateWarning);
+                XtraMessageBox.Show(this, Resources.FormShortcut_DuplicateWarning, Resources.Common_Attention, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
             }
 
             return true;
@@ -215,7 +198,7 @@ namespace Foxoft
 
             try
             {
-                if (initialReportId is null)
+                if (initialFormReportId is null)
                 {
                     dbContext.TrFormReports.Add(trFormReport);
                 }

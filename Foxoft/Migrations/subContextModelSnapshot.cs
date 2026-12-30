@@ -6774,7 +6774,14 @@ namespace Foxoft.Migrations
 
             modelBuilder.Entity("Foxoft.Models.Entity.Report.TrFormReport", b =>
                 {
+                    b.Property<int>("FormReportId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FormReportId"));
+
                     b.Property<string>("FormCode")
+                        .IsRequired()
                         .HasColumnType("nvarchar(450)")
                         .HasColumnOrder(0);
 
@@ -6790,9 +6797,12 @@ namespace Foxoft.Migrations
                         .HasColumnType("tinyint")
                         .HasDefaultValue((byte)2);
 
-                    b.HasKey("FormCode", "ReportId");
+                    b.HasKey("FormReportId");
 
                     b.HasIndex("ReportId");
+
+                    b.HasIndex("FormCode", "ReportId", "UseReportAs")
+                        .IsUnique();
 
                     b.ToTable("TrFormReports");
                 });

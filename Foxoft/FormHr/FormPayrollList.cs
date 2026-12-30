@@ -187,9 +187,9 @@ namespace Foxoft
             if (gridColumn?.FieldName == "CurrAccCode")
                 trFormReports = efMethods.SelectFormReports("CurrAccs");
 
-            foreach (TrFormReport report in trFormReports)
+            foreach (var (report, caption) in ReportClass.MenuReports(trFormReports))
             {
-                DXMenuItem dxItem = new(report.DcReport.ReportName);
+                DXMenuItem dxItem = new(caption);
                 subMenu.Items.Add(dxItem);
 
                 dxItem.Click += (sender, e) =>

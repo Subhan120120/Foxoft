@@ -471,7 +471,8 @@ namespace Foxoft.Models
                         .HasKey(bc => new { bc.DiscountId, bc.PaymentMethodId });
 
             modelBuilder.Entity<TrFormReport>()
-                       .HasKey(bc => new { bc.FormCode, bc.ReportId });
+                        .HasIndex(x => new { x.FormCode, x.ReportId, x.UseReportAs })
+                        .IsUnique();
 
             modelBuilder.Entity<TrProductBarcode>()
                         .HasIndex(u => u.Barcode)

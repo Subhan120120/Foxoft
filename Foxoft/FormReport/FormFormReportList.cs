@@ -70,6 +70,7 @@ namespace Foxoft
             trFormReportsBindingSource.DataSource = query
                 .OrderBy(x => x.FormCode)
                 .ThenBy(x => x.ReportId)
+                .ThenBy(x => x.UseReportAs)
                 .AsNoTracking()
                 .ToList();
 
@@ -100,13 +101,9 @@ namespace Foxoft
                 })
                 .ToList();
 
-            repoLUE_UseReportAs.DataSource = new[]
-            {
-                new { UseReportAs = UseReportAs.CopyToClipboard, UseReportAsDesc = Resources.Entity_FormReport_UseReportAs_CopyToClipboard },
-                new { UseReportAs = UseReportAs.OpenPreview, UseReportAsDesc = Resources.Entity_FormReport_UseReportAs_OpenPreview },
-                new { UseReportAs = UseReportAs.CopyToClipboardAndOpenPreview, UseReportAsDesc = Resources.Entity_FormReport_UseReportAs_CopyToClipboardAndOpenPreview },
-                new { UseReportAs = UseReportAs.PrintDialog, UseReportAsDesc = Resources.Entity_FormReport_UseReportAs_PrintDialog }
-            };
+            repoLUE_UseReportAs.DataSource = Enum.GetValues<UseReportAs>()
+                .Select(x => new { UseReportAs = x, UseReportAsDesc = ReportClass.UsageName(x) })
+                .ToArray();
         }
 
         private void SetFocusedEntity()
@@ -140,7 +137,7 @@ namespace Foxoft
                 return;
             }
 
-            using FormFormReport form = new(trFormReport.FormCode, trFormReport.ReportId);
+            using FormFormReport form = new(trFormReport.FormReportId);
             if (form.ShowDialog(this) == DialogResult.OK)
             {
                 IsChanged = true;
@@ -156,7 +153,7 @@ namespace Foxoft
                 return;
             }
 
-            string deleteText = $"{trFormReport.FormCode} - {trFormReport.DcReport?.ReportName ?? trFormReport.ReportId.ToString()}";
+            string deleteText = $"{trFormReport.FormCode} - {trFormReport.DcReport?.ReportName ?? trFormReport.ReportId.ToString()} ({ReportClass.UsageName(trFormReport.UseReportAs)})";
 
             if (XtraMessageBox.Show(
                 this,
@@ -167,8 +164,7 @@ namespace Foxoft
                 return;
 
             using subContext dbContext = new();
-            TrFormReport? entity = dbContext.TrFormReports
-                .FirstOrDefault(x => x.FormCode == trFormReport.FormCode && x.ReportId == trFormReport.ReportId);
+            TrFormReport? entity = dbContext.TrFormReports.Find(trFormReport.FormReportId);
 
             if (entity is not null)
             {

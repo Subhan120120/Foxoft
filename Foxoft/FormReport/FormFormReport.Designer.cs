@@ -82,6 +82,7 @@ namespace Foxoft
             layoutControl1.Dock = DockStyle.Fill;
             layoutControl1.Location = new Point(0, 0);
             layoutControl1.Name = "layoutControl1";
+            layoutControl1.OptionsCustomizationForm.DesignTimeCustomizationFormPositionAndSize = new Rectangle(487, 0, 650, 400);
             layoutControl1.Root = Root;
             layoutControl1.Size = new Size(464, 186);
             layoutControl1.TabIndex = 0;
@@ -90,18 +91,15 @@ namespace Foxoft
             // FormCodeLookUpEdit
             // 
             FormCodeLookUpEdit.DataBindings.Add(new Binding("EditValue", trFormReportsBindingSource, "FormCode", true));
-            FormCodeLookUpEdit.Location = new Point(144, 12);
+            FormCodeLookUpEdit.Location = new Point(93, 12);
             FormCodeLookUpEdit.Name = "FormCodeLookUpEdit";
             FormCodeLookUpEdit.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            FormCodeLookUpEdit.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] {
-                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("FormCode", Resources.Entity_Form_Code, 80, DevExpress.Utils.FormatType.None, "", true, DevExpress.Utils.HorzAlignment.Default, DevExpress.Data.ColumnSortOrder.None, DevExpress.Utils.DefaultBoolean.Default),
-                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("FormDesc", Resources.Entity_Form_Desc, 200, DevExpress.Utils.FormatType.None, "", true, DevExpress.Utils.HorzAlignment.Default, DevExpress.Data.ColumnSortOrder.None, DevExpress.Utils.DefaultBoolean.Default)
-            });
+            FormCodeLookUpEdit.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] { new DevExpress.XtraEditors.Controls.LookUpColumnInfo("FormCode", Resources.Entity_Form_Code, 80, DevExpress.Utils.FormatType.None, "", true, DevExpress.Utils.HorzAlignment.Default, DevExpress.Data.ColumnSortOrder.None, DevExpress.Utils.DefaultBoolean.Default), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("FormDesc", Resources.Entity_Form_Desc, 200, DevExpress.Utils.FormatType.None, "", true, DevExpress.Utils.HorzAlignment.Default, DevExpress.Data.ColumnSortOrder.None, DevExpress.Utils.DefaultBoolean.Default) });
             FormCodeLookUpEdit.Properties.DisplayMember = "FormDesc";
             FormCodeLookUpEdit.Properties.NullText = "";
             FormCodeLookUpEdit.Properties.SearchMode = DevExpress.XtraEditors.Controls.SearchMode.AutoComplete;
             FormCodeLookUpEdit.Properties.ValueMember = "FormCode";
-            FormCodeLookUpEdit.Size = new Size(308, 20);
+            FormCodeLookUpEdit.Size = new Size(359, 20);
             FormCodeLookUpEdit.StyleController = layoutControl1;
             FormCodeLookUpEdit.TabIndex = 0;
             // 
@@ -112,33 +110,28 @@ namespace Foxoft
             // ReportIdLookUpEdit
             // 
             ReportIdLookUpEdit.DataBindings.Add(new Binding("EditValue", trFormReportsBindingSource, "ReportId", true));
-            ReportIdLookUpEdit.Location = new Point(144, 36);
+            ReportIdLookUpEdit.Location = new Point(93, 36);
             ReportIdLookUpEdit.Name = "ReportIdLookUpEdit";
             ReportIdLookUpEdit.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            ReportIdLookUpEdit.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] {
-                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("ReportId", Resources.Entity_Report_Id, 50, DevExpress.Utils.FormatType.Numeric, "", false, DevExpress.Utils.HorzAlignment.Default, DevExpress.Data.ColumnSortOrder.None, DevExpress.Utils.DefaultBoolean.Default),
-                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("ReportName", Resources.Entity_Report_Name, 220, DevExpress.Utils.FormatType.None, "", true, DevExpress.Utils.HorzAlignment.Default, DevExpress.Data.ColumnSortOrder.None, DevExpress.Utils.DefaultBoolean.Default)
-            });
+            ReportIdLookUpEdit.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] { new DevExpress.XtraEditors.Controls.LookUpColumnInfo("ReportId", Resources.Entity_Report_Id, 50, DevExpress.Utils.FormatType.Numeric, "", false, DevExpress.Utils.HorzAlignment.Default, DevExpress.Data.ColumnSortOrder.None, DevExpress.Utils.DefaultBoolean.Default), new DevExpress.XtraEditors.Controls.LookUpColumnInfo("ReportName", Resources.Entity_Report_Name, 220, DevExpress.Utils.FormatType.None, "", true, DevExpress.Utils.HorzAlignment.Default, DevExpress.Data.ColumnSortOrder.None, DevExpress.Utils.DefaultBoolean.Default) });
             ReportIdLookUpEdit.Properties.DisplayMember = "ReportName";
             ReportIdLookUpEdit.Properties.NullText = "";
             ReportIdLookUpEdit.Properties.SearchMode = DevExpress.XtraEditors.Controls.SearchMode.AutoComplete;
             ReportIdLookUpEdit.Properties.ValueMember = "ReportId";
-            ReportIdLookUpEdit.Size = new Size(308, 20);
+            ReportIdLookUpEdit.Size = new Size(359, 20);
             ReportIdLookUpEdit.StyleController = layoutControl1;
             ReportIdLookUpEdit.TabIndex = 1;
             // 
             // ShortcutButtonEdit
             // 
             ShortcutButtonEdit.DataBindings.Add(new Binding("EditValue", trFormReportsBindingSource, "Shortcut", true));
-            ShortcutButtonEdit.Location = new Point(144, 60);
+            ShortcutButtonEdit.Location = new Point(93, 60);
             ShortcutButtonEdit.Name = "ShortcutButtonEdit";
-            ShortcutButtonEdit.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-                new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete)
-            });
+            ShortcutButtonEdit.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete) });
             ShortcutButtonEdit.Properties.NullValuePrompt = Resources.FormShortcut_PressKey;
             ShortcutButtonEdit.Properties.ReadOnly = true;
-            ShortcutButtonEdit.Properties.ShowNullValuePrompt = DevExpress.XtraEditors.ShowNullValuePromptOptions.EditorReadOnly | DevExpress.XtraEditors.ShowNullValuePromptOptions.EmptyValue | DevExpress.XtraEditors.ShowNullValuePromptOptions.EditorFocused;
-            ShortcutButtonEdit.Size = new Size(308, 20);
+            ShortcutButtonEdit.Properties.ShowNullValuePrompt = DevExpress.XtraEditors.ShowNullValuePromptOptions.EmptyValue | DevExpress.XtraEditors.ShowNullValuePromptOptions.EditorFocused | DevExpress.XtraEditors.ShowNullValuePromptOptions.EditorReadOnly;
+            ShortcutButtonEdit.Size = new Size(359, 20);
             ShortcutButtonEdit.StyleController = layoutControl1;
             ShortcutButtonEdit.TabIndex = 2;
             ShortcutButtonEdit.ButtonClick += ShortcutButtonEdit_ButtonClick;
@@ -147,53 +140,43 @@ namespace Foxoft
             // UseReportAsLookUpEdit
             // 
             UseReportAsLookUpEdit.DataBindings.Add(new Binding("EditValue", trFormReportsBindingSource, "UseReportAs", true));
-            UseReportAsLookUpEdit.Location = new Point(144, 84);
+            UseReportAsLookUpEdit.Location = new Point(93, 84);
             UseReportAsLookUpEdit.Name = "UseReportAsLookUpEdit";
             UseReportAsLookUpEdit.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            UseReportAsLookUpEdit.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] {
-                new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Name", Resources.Entity_FormReport_UseReportAs)
-            });
+            UseReportAsLookUpEdit.Properties.Columns.AddRange(new DevExpress.XtraEditors.Controls.LookUpColumnInfo[] { new DevExpress.XtraEditors.Controls.LookUpColumnInfo("Name", Resources.Entity_FormReport_UseReportAs) });
             UseReportAsLookUpEdit.Properties.DisplayMember = "Name";
             UseReportAsLookUpEdit.Properties.NullText = "";
             UseReportAsLookUpEdit.Properties.ShowHeader = false;
             UseReportAsLookUpEdit.Properties.ValueMember = "Value";
-            UseReportAsLookUpEdit.Size = new Size(308, 20);
+            UseReportAsLookUpEdit.Size = new Size(359, 20);
             UseReportAsLookUpEdit.StyleController = layoutControl1;
             UseReportAsLookUpEdit.TabIndex = 3;
             // 
             // btn_Cancel
             // 
-            btn_Cancel.Location = new Point(258, 142);
+            btn_Cancel.Location = new Point(258, 108);
             btn_Cancel.Name = "btn_Cancel";
             btn_Cancel.Size = new Size(94, 32);
             btn_Cancel.StyleController = layoutControl1;
             btn_Cancel.TabIndex = 5;
-            btn_Cancel.Text = Resources.Common_Cancel;
+            btn_Cancel.Text = "Cancel";
             btn_Cancel.Click += btn_Cancel_Click;
             // 
             // btn_Ok
             // 
-            btn_Ok.Location = new Point(356, 142);
+            btn_Ok.Location = new Point(356, 108);
             btn_Ok.Name = "btn_Ok";
             btn_Ok.Size = new Size(96, 32);
             btn_Ok.StyleController = layoutControl1;
             btn_Ok.TabIndex = 4;
-            btn_Ok.Text = Resources.Common_Save;
+            btn_Ok.Text = "Save";
             btn_Ok.Click += btn_Ok_Click;
             // 
             // Root
             // 
             Root.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
             Root.GroupBordersVisible = false;
-            Root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
-                ItemForFormCode,
-                ItemForReportId,
-                ItemForShortcut,
-                ItemForUseReportAs,
-                emptySpaceItemButtons,
-                layoutControlItemCancel,
-                layoutControlItemOk
-            });
+            Root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { ItemForFormCode, ItemForReportId, ItemForShortcut, ItemForUseReportAs, emptySpaceItemButtons, layoutControlItemCancel, layoutControlItemOk });
             Root.Name = "Root";
             Root.Size = new Size(464, 186);
             Root.TextVisible = false;
@@ -205,7 +188,7 @@ namespace Foxoft
             ItemForFormCode.Name = "ItemForFormCode";
             ItemForFormCode.Size = new Size(444, 24);
             ItemForFormCode.Text = Resources.Entity_FormReport_FormCode;
-            ItemForFormCode.TextSize = new Size(120, 13);
+            ItemForFormCode.TextSize = new Size(69, 13);
             // 
             // ItemForReportId
             // 
@@ -214,7 +197,7 @@ namespace Foxoft
             ItemForReportId.Name = "ItemForReportId";
             ItemForReportId.Size = new Size(444, 24);
             ItemForReportId.Text = Resources.Entity_FormReport_ReportId;
-            ItemForReportId.TextSize = new Size(120, 13);
+            ItemForReportId.TextSize = new Size(69, 13);
             // 
             // ItemForShortcut
             // 
@@ -223,7 +206,7 @@ namespace Foxoft
             ItemForShortcut.Name = "ItemForShortcut";
             ItemForShortcut.Size = new Size(444, 24);
             ItemForShortcut.Text = Resources.Entity_FormReport_Shortcut;
-            ItemForShortcut.TextSize = new Size(120, 13);
+            ItemForShortcut.TextSize = new Size(69, 13);
             // 
             // ItemForUseReportAs
             // 
@@ -232,38 +215,34 @@ namespace Foxoft
             ItemForUseReportAs.Name = "ItemForUseReportAs";
             ItemForUseReportAs.Size = new Size(444, 24);
             ItemForUseReportAs.Text = Resources.Entity_FormReport_UseReportAs;
-            ItemForUseReportAs.TextSize = new Size(120, 13);
+            ItemForUseReportAs.TextSize = new Size(69, 13);
             // 
             // emptySpaceItemButtons
             // 
-            emptySpaceItemButtons.AllowHotTrack = false;
             emptySpaceItemButtons.Location = new Point(0, 96);
             emptySpaceItemButtons.Name = "emptySpaceItemButtons";
             emptySpaceItemButtons.Size = new Size(246, 70);
-            emptySpaceItemButtons.TextSize = new Size(0, 0);
             // 
             // layoutControlItemCancel
             // 
             layoutControlItemCancel.Control = btn_Cancel;
-            layoutControlItemCancel.Location = new Point(246, 130);
+            layoutControlItemCancel.Location = new Point(246, 96);
             layoutControlItemCancel.MaxSize = new Size(98, 36);
             layoutControlItemCancel.MinSize = new Size(98, 36);
             layoutControlItemCancel.Name = "layoutControlItemCancel";
-            layoutControlItemCancel.Size = new Size(98, 36);
+            layoutControlItemCancel.Size = new Size(98, 70);
             layoutControlItemCancel.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
-            layoutControlItemCancel.TextSize = new Size(0, 0);
             layoutControlItemCancel.TextVisible = false;
             // 
             // layoutControlItemOk
             // 
             layoutControlItemOk.Control = btn_Ok;
-            layoutControlItemOk.Location = new Point(344, 130);
+            layoutControlItemOk.Location = new Point(344, 96);
             layoutControlItemOk.MaxSize = new Size(100, 36);
             layoutControlItemOk.MinSize = new Size(100, 36);
             layoutControlItemOk.Name = "layoutControlItemOk";
-            layoutControlItemOk.Size = new Size(100, 36);
+            layoutControlItemOk.Size = new Size(100, 70);
             layoutControlItemOk.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
-            layoutControlItemOk.TextSize = new Size(0, 0);
             layoutControlItemOk.TextVisible = false;
             // 
             // dxErrorProvider1
@@ -285,7 +264,7 @@ namespace Foxoft
             Name = "FormFormReport";
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
-            Text = Resources.Entity_FormReport;
+            Text = "Form Report";
             Load += FormFormReport_Load;
             ((ISupportInitialize)layoutControl1).EndInit();
             layoutControl1.ResumeLayout(false);

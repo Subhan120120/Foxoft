@@ -10,12 +10,15 @@ namespace Foxoft.Models.Entity.Report
     [Display(Name = nameof(Resources.Entity_FormReport), ResourceType = typeof(Resources))]
     public partial class TrFormReport
     {
-        [Key, Column(Order = 0)]
+        [Key]
+        public int FormReportId { get; set; }
+
+        [Column(Order = 0)]
         [ForeignKey(nameof(DcForm))]
         [Display(Name = nameof(Resources.Entity_FormReport_FormCode), ResourceType = typeof(Resources))]
         public string FormCode { get; set; }
 
-        [Key, Column(Order = 1)]
+        [Column(Order = 1)]
         [ForeignKey(nameof(DcReport))]
         [Display(Name = nameof(Resources.Entity_FormReport_ReportId), ResourceType = typeof(Resources))]
         public int ReportId { get; set; }
