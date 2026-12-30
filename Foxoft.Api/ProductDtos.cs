@@ -1,7 +1,8 @@
 ﻿namespace Foxoft.Api;
 
 public sealed record ProductSearchResult(
-    string ProductCode, string LongDescription, string ProductDesc, int Balance, decimal Price);
+    string ProductCode, string LongDescription, string ProductDesc, int Balance, decimal Price,
+    decimal WholesalePrice);
 
 public sealed class ProductDetails
 {
@@ -14,6 +15,7 @@ public sealed class ProductDetails
     public required string Description { get; init; }
     public required string LongDescription { get; init; }
     public decimal Price { get; init; }
+    public decimal WholesalePrice { get; init; }
     public int Rating { get; init; }
     public int ViewCount { get; init; }
     public required string Img { get; init; }

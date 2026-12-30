@@ -3,10 +3,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Foxoft.Api;
 
+public sealed record ProductSearchRow(
+    string ProductCode, string LongDescription, string ProductDesc, int Balance, decimal Price);
+
 public sealed class ProductContext(string connectionString) : subContext
 {
     [DbFunction("GetSearchProducts", "dbo")]
-    public IQueryable<ProductSearchResult> SearchProducts(string filter) =>
+    public IQueryable<ProductSearchRow> SearchProducts(string filter) =>
         FromExpression(() => SearchProducts(filter));
 
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
@@ -19,6 +22,6 @@ public sealed class ProductContext(string connectionString) : subContext
         // These columns are maintained by the site's SQL triggers, outside the desktop model.
         modelBuilder.Entity<SiteProduct>().Property<int?>("Balance");
         modelBuilder.Entity<SiteProduct>().Property<string>("Features").IsRequired(false);
-        modelBuilder.Entity<ProductSearchResult>().HasNoKey();
+        modelBuilder.Entity<ProductSearchRow>().HasNoKey();
     }
 }

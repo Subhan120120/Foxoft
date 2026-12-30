@@ -1,3 +1,6 @@
+using DevExpress.XtraLayout;
+using DevExpress.XtraLayout.Utils;
+
 namespace Foxoft
 {
     partial class FormSalesBonusTxnList
@@ -39,6 +42,7 @@ namespace Foxoft
             layoutControlItem3 = new DevExpress.XtraLayout.LayoutControlItem();
             layoutControlItem4 = new DevExpress.XtraLayout.LayoutControlItem();
             layoutControlItem5 = new DevExpress.XtraLayout.LayoutControlItem();
+            gridItem = new LayoutControlItem();
             gridControl1 = new MyGridControl();
             gridView1 = new MyGridView();
             colDocumentDate = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -72,6 +76,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)layoutControlItem3).BeginInit();
             ((System.ComponentModel.ISupportInitialize)layoutControlItem4).BeginInit();
             ((System.ComponentModel.ISupportInitialize)layoutControlItem5).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)gridItem).BeginInit();
             ((System.ComponentModel.ISupportInitialize)gridControl1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)gridView1).BeginInit();
             SuspendLayout();
@@ -154,48 +159,42 @@ namespace Foxoft
             layoutFilter.Controls.Add(btnSalesPerson);
             layoutFilter.Controls.Add(lkpPlan);
             layoutFilter.Controls.Add(chkOnlyPending);
-            layoutFilter.Dock = DockStyle.Top;
+            layoutFilter.Controls.Add(gridControl1);
+            layoutFilter.Dock = DockStyle.Fill;
             layoutFilter.Location = new Point(0, 158);
             layoutFilter.Name = "layoutFilter";
             layoutFilter.Root = filterRoot;
-            layoutFilter.Size = new Size(1200, 62);
+            layoutFilter.Size = new Size(1200, 562);
             layoutFilter.TabIndex = 3;
             // 
             // dtFrom
             // 
-            dtFrom.EditValue = new DateTime(2026, 12, 20, 0, 0, 0, 0);
-            dtFrom.Location = new Point(82, 33);
             dtFrom.Name = "dtFrom";
+            dtFrom.MinimumSize = new Size(80, 0);
             dtFrom.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
             dtFrom.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            dtFrom.Size = new Size(1089, 20);
             dtFrom.StyleController = layoutFilter;
             dtFrom.TabIndex = 4;
             // 
             // dtTo
             // 
-            dtTo.EditValue = new DateTime(2026, 12, 20, 0, 0, 0, 0);
-            dtTo.Location = new Point(82, 57);
             dtTo.Name = "dtTo";
+            dtTo.MinimumSize = new Size(80, 0);
             dtTo.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
             dtTo.Properties.CalendarTimeProperties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
-            dtTo.Size = new Size(1089, 20);
             dtTo.StyleController = layoutFilter;
             dtTo.TabIndex = 5;
             // 
             // btnSalesPerson
             // 
-            btnSalesPerson.Location = new Point(82, 81);
             btnSalesPerson.Name = "btnSalesPerson";
             btnSalesPerson.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(), new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete) });
             btnSalesPerson.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
-            btnSalesPerson.Size = new Size(1089, 20);
             btnSalesPerson.StyleController = layoutFilter;
             btnSalesPerson.TabIndex = 6;
             // 
             // lkpPlan
             // 
-            lkpPlan.Location = new Point(82, 105);
             lkpPlan.Name = "lkpPlan";
             lkpPlan.Properties.BestFitMode = DevExpress.XtraEditors.Controls.BestFitMode.BestFitResizePopup;
             lkpPlan.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo), new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete) });
@@ -205,78 +204,98 @@ namespace Foxoft
             lkpPlan.Properties.ShowHeader = false;
             lkpPlan.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
             lkpPlan.Properties.ValueMember = "SalesBonusPlanId";
-            lkpPlan.Size = new Size(1089, 20);
             lkpPlan.StyleController = layoutFilter;
             lkpPlan.TabIndex = 7;
             // 
             // chkOnlyPending
             // 
-            chkOnlyPending.Location = new Point(12, 129);
             chkOnlyPending.Name = "chkOnlyPending";
+            chkOnlyPending.Properties.Appearance.Options.UseTextOptions = true;
+            chkOnlyPending.Properties.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            chkOnlyPending.Properties.AutoHeight = false;
             chkOnlyPending.Properties.Caption = Properties.Resources.Form_SalesBonusTxnList_OnlyPending;
-            chkOnlyPending.Size = new Size(1159, 20);
             chkOnlyPending.StyleController = layoutFilter;
             chkOnlyPending.TabIndex = 8;
             // 
             // filterRoot
             // 
-            filterRoot.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] { layoutControlItem1, layoutControlItem2, layoutControlItem3, layoutControlItem4, layoutControlItem5 });
+            filterRoot.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
+            filterRoot.GroupBordersVisible = false;
+            filterRoot.LayoutMode = LayoutMode.Table;
             filterRoot.Name = "filterRoot";
-            filterRoot.Size = new Size(1183, 161);
+            filterRoot.OptionsTableLayoutGroup.ColumnDefinitions.Clear();
+            filterRoot.OptionsTableLayoutGroup.ColumnDefinitions.AddRange(new ColumnDefinition[]
+            {
+                new ColumnDefinition { SizeType = SizeType.Percent, Width = 35 },
+                new ColumnDefinition { SizeType = SizeType.Percent, Width = 35 },
+                new ColumnDefinition { SizeType = SizeType.Percent, Width = 30 }
+            });
+            filterRoot.OptionsTableLayoutGroup.RowDefinitions.Clear();
+            filterRoot.OptionsTableLayoutGroup.RowDefinitions.AddRange(new RowDefinition[]
+            {
+                new RowDefinition { SizeType = SizeType.AutoSize },
+                new RowDefinition { SizeType = SizeType.AutoSize },
+                new RowDefinition { SizeType = SizeType.Percent, Height = 100 }
+            });
+            filterRoot.Items.AddRange(new BaseLayoutItem[] { layoutControlItem1, layoutControlItem2, layoutControlItem3, layoutControlItem4, layoutControlItem5, gridItem });
             // 
             // layoutControlItem1
             // 
             layoutControlItem1.Control = dtFrom;
-            layoutControlItem1.Location = new Point(0, 0);
             layoutControlItem1.Name = "layoutControlItem1";
-            layoutControlItem1.Size = new Size(1163, 24);
             layoutControlItem1.Text = Properties.Resources.Form_SalesBonusTxnList_DateFrom;
-            layoutControlItem1.TextSize = new Size(58, 13);
             // 
             // layoutControlItem2
             // 
             layoutControlItem2.Control = dtTo;
-            layoutControlItem2.Location = new Point(0, 24);
             layoutControlItem2.Name = "layoutControlItem2";
-            layoutControlItem2.Size = new Size(1163, 24);
+            layoutControlItem2.OptionsTableLayoutItem.ColumnIndex = 1;
+            layoutControlItem2.Spacing = new DevExpress.XtraLayout.Utils.Padding(6, 0, 0, 0);
             layoutControlItem2.Text = Properties.Resources.Form_SalesBonusTxnList_DateTo;
-            layoutControlItem2.TextSize = new Size(58, 13);
             // 
             // layoutControlItem3
             // 
             layoutControlItem3.Control = btnSalesPerson;
-            layoutControlItem3.Location = new Point(0, 48);
             layoutControlItem3.Name = "layoutControlItem3";
-            layoutControlItem3.Size = new Size(1163, 24);
+            layoutControlItem3.OptionsTableLayoutItem.RowIndex = 1;
             layoutControlItem3.Text = Properties.Resources.Entity_SalesBonusAssignment_SalesPersonCode;
-            layoutControlItem3.TextSize = new Size(58, 13);
             // 
             // layoutControlItem4
             // 
             layoutControlItem4.Control = lkpPlan;
-            layoutControlItem4.Location = new Point(0, 72);
             layoutControlItem4.Name = "layoutControlItem4";
-            layoutControlItem4.Size = new Size(1163, 24);
+            layoutControlItem4.OptionsTableLayoutItem.ColumnIndex = 1;
+            layoutControlItem4.OptionsTableLayoutItem.RowIndex = 1;
+            layoutControlItem4.Spacing = new DevExpress.XtraLayout.Utils.Padding(6, 0, 0, 0);
             layoutControlItem4.Text = Properties.Resources.Entity_SalesBonusAssignment_PlanId;
-            layoutControlItem4.TextSize = new Size(58, 13);
             // 
             // layoutControlItem5
             // 
             layoutControlItem5.Control = chkOnlyPending;
-            layoutControlItem5.Location = new Point(0, 96);
             layoutControlItem5.Name = "layoutControlItem5";
-            layoutControlItem5.Size = new Size(1163, 24);
+            layoutControlItem5.SizeConstraintsType = SizeConstraintsType.Custom;
+            layoutControlItem5.MinSize = new Size(128, 1);
+            layoutControlItem5.OptionsTableLayoutItem.ColumnIndex = 2;
+            layoutControlItem5.OptionsTableLayoutItem.RowSpan = 2;
+            layoutControlItem5.Spacing = new DevExpress.XtraLayout.Utils.Padding(10, 0, 0, 0);
             layoutControlItem5.TextVisible = false;
+            //
+            // gridItem
+            //
+            gridItem.Control = gridControl1;
+            gridItem.Name = "gridItem";
+            gridItem.OptionsTableLayoutItem.RowIndex = 2;
+            gridItem.OptionsTableLayoutItem.ColumnSpan = 3;
+            gridItem.Spacing = new DevExpress.XtraLayout.Utils.Padding(0, 0, 6, 0);
+            gridItem.TextVisible = false;
             // 
             // gridControl1
             // 
-            gridControl1.Dock = DockStyle.Fill;
-            gridControl1.Location = new Point(0, 220);
             gridControl1.MainView = gridView1;
             gridControl1.MenuManager = ribbon;
+            gridControl1.MinimumSize = new Size(0, 100);
             gridControl1.Name = "gridControl1";
-            gridControl1.Size = new Size(1200, 500);
-            gridControl1.TabIndex = 2;
+            gridControl1.TabIndex = 9;
             gridControl1.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gridView1 });
             // 
             // gridView1
@@ -438,13 +457,12 @@ namespace Foxoft
             AutoScaleDimensions = new SizeF(6F, 13F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1200, 720);
-            Controls.Add(gridControl1);
             Controls.Add(layoutFilter);
             Controls.Add(ribbon);
             Name = "FormSalesBonusTxnList";
             Ribbon = ribbon;
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Sales Bonus Ledger";
+            Text = Properties.Resources.Form_SalesBonusTxnList_Caption;
             ((System.ComponentModel.ISupportInitialize)ribbon).EndInit();
             ((System.ComponentModel.ISupportInitialize)layoutFilter).EndInit();
             layoutFilter.ResumeLayout(false);
@@ -461,6 +479,7 @@ namespace Foxoft
             ((System.ComponentModel.ISupportInitialize)layoutControlItem3).EndInit();
             ((System.ComponentModel.ISupportInitialize)layoutControlItem4).EndInit();
             ((System.ComponentModel.ISupportInitialize)layoutControlItem5).EndInit();
+            ((System.ComponentModel.ISupportInitialize)gridItem).EndInit();
             ((System.ComponentModel.ISupportInitialize)gridControl1).EndInit();
             ((System.ComponentModel.ISupportInitialize)gridView1).EndInit();
             ResumeLayout(false);
@@ -508,5 +527,6 @@ namespace Foxoft
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem3;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem4;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem5;
+        private LayoutControlItem gridItem;
     }
 }

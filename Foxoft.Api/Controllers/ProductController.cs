@@ -13,7 +13,11 @@ public sealed class ProductController(ProductContext db, IConfiguration configur
     [ProducesResponseType<List<ProductSearchResult>>(StatusCodes.Status200OK)]
     public Task<List<ProductSearchResult>> GetSearchProducts(
         [FromQuery, Required] string filter, CancellationToken cancellationToken) =>
-        db.SearchProducts(filter).ToListAsync(cancellationToken);
+        (from row in db.SearchProducts(filter)
+         join product in db.DcProducts on row.ProductCode equals product.ProductCode
+         select new ProductSearchResult(row.ProductCode, row.LongDescription, row.ProductDesc,
+             row.Balance, row.Price, product.WholesalePrice))
+        .ToListAsync(cancellationToken);
 
     [HttpGet("get_product_details")]
     [ProducesResponseType<ProductDetails>(StatusCodes.Status200OK)]
@@ -37,6 +41,7 @@ public sealed class ProductController(ProductContext db, IConfiguration configur
                 Description = product.ProductDesc,
                 LongDescription = site.Desc ?? string.Empty,
                 Price = site.Price,
+                WholesalePrice = product.WholesalePrice,
                 Rating = site.Rating ?? 5,
                 ViewCount = site.ViewCount,
                 Img = $"{imageBase}/{site.ProductCode}/{site.ProductCode}.jpg",

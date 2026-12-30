@@ -20,6 +20,7 @@ Bu obyektlər Foxoft-un əsas EF Core miqrasiyalarına daxil deyil. API bazaya y
 | [get_search_products?filter=soba%20bosch](http://localhost:5080/api/Product/get_search_products?filter=soba%20bosch) | Kateqoriya, ad və xüsusiyyətlərdə bütün sözləri axtarır. Müsbət qalığı olan məhsulları qaytarır. Uyğunluq yoxdursa cavab `200 []` olur. |
 | [get_product_details?productCode=P-000898](http://localhost:5080/api/Product/get_product_details?productCode=P-000898) | Məhsulun qiymətini, qalığını, kateqoriyasını, endirimini və xüsusiyyətlərini qaytarır. Kod tapılmadıqda və ya sayt qiyməti müsbət olmadıqda cavab `204` olur. |
 
+Hər iki sorğunun cavabında `price` sayt qiymətini, `wholesalePrice` isə `DcProduct.WholesalePrice` sahəsindəki topdan satış qiymətini göstərir.
 Hər iki sorğuda parametr boş olduqda və ya ötürülmədikdə cavab `400` olur.
 Tokla nümunəsindəki kimi `UseInternet` ayrıca filtr deyil.
 

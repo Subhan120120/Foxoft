@@ -28,6 +28,11 @@ if ($empty -isnot [array] -or $empty.Count -ne 0) { throw 'Expected an empty JSO
 
 $items = Invoke-ProductRequest "get_search_products?filter=$([uri]::EscapeDataString($Filter))" 200
 if ($items -isnot [array]) { throw 'Expected search results as a JSON array.' }
+foreach ($result in $items) {
+    if ($result.wholesalePrice -isnot [double] -and $result.wholesalePrice -isnot [long]) {
+        throw 'Expected a numeric wholesalePrice in every search result.'
+    }
+}
 $item = $items | Where-Object Price -GT 0 | Select-Object -First 1
 if (!$item) { throw 'Choose a filter matching an in-stock product with a price.' }
 if (!$item.longDescription -or $item.balance -le 0) { throw 'Invalid search result.' }
@@ -35,6 +40,8 @@ if (!$item.longDescription -or $item.balance -le 0) { throw 'Invalid search resu
 $details = Invoke-ProductRequest "get_product_details?productCode=$([uri]::EscapeDataString($item.productCode))" 200
 if ($details.code -ne $item.productCode -or $details.id -ne $item.productCode -or
     $details.description -ne $item.productDesc -or $details.price -ne $item.price -or
+    $details.wholesalePrice -isnot $item.wholesalePrice.GetType() -or
+    $details.wholesalePrice -ne $item.wholesalePrice -or
     $details.balance -ne $item.balance -or $details.quantity -ne $item.balance -or
     $details.additionalInformation -isnot [array]) {
     throw 'Product details do not match the search result or the expected JSON format.'
