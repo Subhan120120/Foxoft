@@ -13367,12 +13367,6 @@ namespace Foxoft.Properties {
             }
         }
 
-        public static string Form_InvoiceWizard_ReviewModelWarning {
-            get {
-                return ResourceManager.GetString("Form_InvoiceWizard_ReviewModelWarning", resourceCulture);
-            }
-        }
-
         /// <summary>
         ///   Looks up a localized string similar to Not Found.
         /// </summary>

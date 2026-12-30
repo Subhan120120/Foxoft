@@ -1046,20 +1046,6 @@ namespace Foxoft
                 }
             }
 
-            var reviewLines = selectedLines.Where(x => x.RequiresModelReview).ToList();
-            if (reviewLines.Count > 0)
-            {
-                const int previewLimit = 6;
-                string preview = string.Join(Environment.NewLine, reviewLines.Take(previewLimit).Select(x =>
-                    $"{x.LineNumber}. {InvoiceProductModel.Resolve(x.OcrProductName, x.OcrProductCode).Model?.Text} → {x.MatchedProductCode} ({x.MatchedProductName})"));
-                if (reviewLines.Count > previewLimit)
-                    preview += Environment.NewLine + "…";
-                string warning = string.Format(Resources.Form_InvoiceWizard_ReviewModelWarning, reviewLines.Count, preview);
-                if (XtraMessageBox.Show(this, warning, Resources.Common_Attention, MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
-                    return;
-            }
-
             // Sync edited header values
             Result ??= new InvoiceOcrResult();
             Result.DocumentNumber = txtDocNum.Text.Trim();

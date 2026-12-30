@@ -51,6 +51,9 @@ internal static class InvoiceOcrTests
                     $"{mode} row {i + 1} extraction");
                 Check(line.MatchedProductCode == $"P-{i}" && line.RequiresModelReview == expected.Review &&
                     line.IsMatched != expected.Review, $"{mode} row {i + 1} match");
+                if (expected.Review)
+                    Check(line.MatchStatus == Foxoft.Properties.Resources.Form_InvoiceWizard_StatusReviewModel,
+                        $"{mode} row {i + 1} model review status");
             }
         }
 
