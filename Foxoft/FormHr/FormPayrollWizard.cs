@@ -631,6 +631,14 @@ namespace Foxoft
             }
         }
 
+        internal static TrPayrollHeader CreatePayrollHeader(PayrollWizardEmployeeVM item, Guid periodId) => new()
+        {
+            Id = Guid.NewGuid(),
+            CurrAccCode = item.CurrAccCode,
+            StoreCode = item.StoreCode,
+            PayrollPeriodId = periodId
+        };
+
         private bool SaveSelectedPayrollsAndPayments(
             List<PayrollWizardEmployeeVM> selectedEmployees,
             out int paymentsCreatedCount,
@@ -696,19 +704,13 @@ namespace Foxoft
 
                         if (dbHeader == null)
                         {
-                            var newHeaderId = Guid.NewGuid();
-                            dbHeader = new TrPayrollHeader
-                            {
-                                Id = newHeaderId,
-                                CurrAccCode = item.CurrAccCode,
-                                PayrollPeriodId = periodId
-                            };
+                            dbHeader = CreatePayrollHeader(item, periodId);
                             saveDb.TrPayrollHeaders.Add(dbHeader);
 
                             var salaryLine = new TrPayrollLine
                             {
                                 Id = Guid.NewGuid(),
-                                PayrollHeaderId = newHeaderId,
+                                PayrollHeaderId = dbHeader.Id,
                                 PayrollItemType = PayrollItemType.Salary,
                                 Description = Properties.Resources.Form_PayrollEdit_BaseSalaryFromContract,
                                 Amount = item.BaseSalary,
@@ -724,7 +726,7 @@ namespace Foxoft
                                 var bonusLine = new TrPayrollLine
                                 {
                                     Id = Guid.NewGuid(),
-                                    PayrollHeaderId = newHeaderId,
+                                    PayrollHeaderId = dbHeader.Id,
                                     PayrollItemType = PayrollItemType.Bonus,
                                     Description = Properties.Resources.Entity_TrPayrollHeader_Bonus,
                                     Amount = item.Bonus,
@@ -741,7 +743,7 @@ namespace Foxoft
                                 var overtimeLine = new TrPayrollLine
                                 {
                                     Id = Guid.NewGuid(),
-                                    PayrollHeaderId = newHeaderId,
+                                    PayrollHeaderId = dbHeader.Id,
                                     PayrollItemType = PayrollItemType.Overtime,
                                     Description = Properties.Resources.Entity_TrPayrollHeader_Overtime,
                                     Amount = item.Overtime,
@@ -758,7 +760,7 @@ namespace Foxoft
                                 var deductionLine = new TrPayrollLine
                                 {
                                     Id = Guid.NewGuid(),
-                                    PayrollHeaderId = newHeaderId,
+                                    PayrollHeaderId = dbHeader.Id,
                                     PayrollItemType = PayrollItemType.Deduction,
                                     Description = Properties.Resources.Entity_TrPayrollHeader_Deduction,
                                     Amount = item.Deduction,
@@ -768,11 +770,11 @@ namespace Foxoft
                                 };
                                 saveDb.TrPayrollLines.Add(deductionLine);
                             }
-
-                            SyncSalesBonusLine(saveDb, dbHeader, item, periodEndDate);
                         }
                         else
                         {
+                            dbHeader.StoreCode = item.StoreCode;
+
                             // 1. Sync Salary Line
                             var salaryLines = dbHeader.Lines.Where(x => x.PayrollItemType == PayrollItemType.Salary).ToList();
                             var salaryLine = salaryLines.FirstOrDefault();
@@ -916,12 +918,9 @@ namespace Foxoft
                             {
                                 saveDb.TrPayrollLines.RemoveRange(deductionLines);
                             }
-
-                            // 5. Sync Sales Bonus Line (satıcı bonus jurnalından)
-                            SyncSalesBonusLine(saveDb, dbHeader, item, periodEndDate);
                         }
 
-                        dbHeader.StoreCode = item.StoreCode;
+                        SyncSalesBonusLine(saveDb, dbHeader, item, periodEndDate);
                     }
 
                     // 2. Create automated payment vouchers if requested

@@ -1,6 +1,11 @@
 ﻿using Foxoft.AppCode;
+using Foxoft;
 using Foxoft.Models;
+using Foxoft.Models.ViewModel;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Update;
+using System.Text;
 
 internal static class PayrollStoreTests
 {
@@ -12,16 +17,24 @@ internal static class PayrollStoreTests
         db.Database.EnsureCreated();
 
         var employee = db.DcCurrAccs.Single(x => x.CurrAccCode == "C-000001");
-        var payroll = new TrPayrollHeader
+        var period = new DcPayrollPeriod { Id = Guid.NewGuid(), PeriodYear = 2026, PeriodMonth = 12 };
+        db.DcPayrollPeriods.Add(period);
+        var item = new PayrollWizardEmployeeVM
         {
-            Id = Guid.NewGuid(),
             CurrAccCode = employee.CurrAccCode,
-            PayrollPeriod = new DcPayrollPeriod { PeriodYear = 2026, PeriodMonth = 12 }
+            StoreCode = db.DcCurrAccs.Single(x => x.CurrAccTypeCode == CurrAccType.Store).CurrAccCode
         };
-        if (EntityValidationHelper.TryValidate(payroll, out _))
+        var payroll = FormPayrollWizard.CreatePayrollHeader(item, period.Id);
+        if (payroll.StoreCode != item.StoreCode || payroll.CurrAccCode != item.CurrAccCode ||
+            payroll.PayrollPeriodId != period.Id || payroll.Id == Guid.Empty)
+            throw new Exception("The wizard must set the selected store before tracking a new payroll.");
+        CheckInsert(payroll);
+        CheckPayrollEdit(employee, period.Id);
+
+        item.StoreCode = "";
+        if (EntityValidationHelper.TryValidate(FormPayrollWizard.CreatePayrollHeader(item, period.Id), out _))
             throw new Exception("A payroll must have a store.");
 
-        payroll.StoreCode = db.DcCurrAccs.Single(x => x.CurrAccTypeCode == CurrAccType.Store).CurrAccCode;
         db.TrPayrollHeaders.Add(payroll);
         db.SaveChanges();
         var newStore = new DcCurrAcc
@@ -51,5 +64,47 @@ internal static class PayrollStoreTests
         }
 
         Console.WriteLine("Payroll store tests passed.");
+    }
+
+    private static void CheckPayrollEdit(DcCurrAcc employee, Guid periodId)
+    {
+        var payroll = new TrPayrollHeader
+        {
+            Id = Guid.NewGuid(), CurrAccCode = employee.CurrAccCode, PayrollPeriodId = periodId,
+            Lines = { new TrPayrollLine { PayrollItemType = PayrollItemType.Salary, Amount = 100m, CurrencyCode = "AZN" } }
+        };
+        if (FormPayrollEdit.TryPreparePayroll(payroll, null, out _))
+            throw new Exception("An empty store must stop confirmation before either INSERT.");
+
+        payroll.StoreCode = employee.StoreCode;
+        if (!FormPayrollEdit.TryPreparePayroll(payroll, null, out _) || payroll.StoreCode != employee.StoreCode)
+            throw new Exception("The editor must retain the employee's store when the lookup is empty.");
+        if (!FormPayrollEdit.TryPreparePayroll(payroll, "MGZ02", out _) || payroll.StoreCode != "MGZ02")
+            throw new Exception("The selected payroll store must override the employee's store.");
+
+        var line = payroll.Lines.Single();
+        if (line.Id == Guid.Empty || line.PayrollHeaderId != payroll.Id)
+            throw new Exception("The payroll line must reference the confirmed header.");
+        CheckInsert(payroll);
+    }
+
+    private static void CheckInsert(TrPayrollHeader payroll)
+    {
+        // Generate the SQL Server command offline. InMemory alone cannot verify its column list.
+        using var db = new subContext(new DbContextOptionsBuilder<subContext>().UseSqlServer().Options);
+        db.TrPayrollHeaders.Add(payroll);
+        var adapter = db.GetService<IUpdateAdapterFactory>().Create();
+        var commands = db.GetService<ICommandBatchPreparer>().BatchCommands(adapter.GetEntriesToSave(), adapter)
+            .SelectMany(batch => batch.ModificationCommands).ToList();
+        var command = commands.First();
+        if (command.TableName != "TrPayrollHeaders" || commands.Count != 1 + payroll.Lines.Count ||
+            commands.Skip(1).Any(line => line.TableName != "TrPayrollLines" ||
+                !line.ColumnModifications.Any(c => c.IsWrite && c.ColumnName == "PayrollHeaderId" && Equals(c.Value, payroll.Id))))
+            throw new Exception("The payroll header must precede all dependent line inserts.");
+        var sql = new StringBuilder();
+        db.GetService<IUpdateSqlGenerator>().AppendInsertOperation(sql, command, 0);
+        if (!sql.ToString().Contains("[StoreCode]") ||
+            !command.ColumnModifications.Any(c => c.IsWrite && c.ColumnName == "StoreCode" && Equals(c.Value, payroll.StoreCode)))
+            throw new Exception("The payroll INSERT must include the selected StoreCode.");
     }
 }

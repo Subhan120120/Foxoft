@@ -143,7 +143,10 @@ namespace Foxoft
             if (formCommonList.ShowDialog() == DialogResult.OK)
             {
                 if (!Equals(btnEditEmployee.EditValue, formCommonList.dcCurrAcc.CurrAccCode))
-                    lkpStore.EditValue = formCommonList.dcCurrAcc.StoreCode;
+                {
+                    entity.StoreCode = formCommonList.dcCurrAcc.StoreCode;
+                    lkpStore.EditValue = entity.StoreCode;
+                }
                 btnEditEmployee.EditValue = formCommonList.dcCurrAcc.CurrAccCode;
                 string name = $"{formCommonList.dcCurrAcc.FirstName} {formCommonList.dcCurrAcc.LastName}".Trim();
                 if (string.IsNullOrWhiteSpace(name))
@@ -444,6 +447,26 @@ namespace Foxoft
             }
         }
 
+        internal static bool TryPreparePayroll(TrPayrollHeader header, string? selectedStore, out string message)
+        {
+            if (!string.IsNullOrWhiteSpace(selectedStore))
+                header.StoreCode = selectedStore;
+
+            if (!EntityValidationHelper.TryValidate(header, out message))
+                return false;
+
+            foreach (var line in header.Lines)
+            {
+                line.PayrollHeaderId = header.Id;
+                if (line.Id == Guid.Empty) line.Id = Guid.NewGuid();
+                if (line.ExchangeRate == 0) line.ExchangeRate = 1f;
+
+                if (!EntityValidationHelper.TryValidate(line, out message))
+                    return false;
+            }
+            return true;
+        }
+
         private bool Save()
         {
             viewLines.CloseEditor();
@@ -465,27 +488,13 @@ namespace Foxoft
             }
 
             entity.CurrAccCode = btnEditEmployee.EditValue?.ToString();
-            entity.StoreCode = lkpStore.EditValue as string ?? string.Empty;
             entity.PayrollPeriodId = (Guid)lkpPeriod.EditValue;
 
-            if (!EntityValidationHelper.TryValidate(entity, out var msgHeader))
+            if (!TryPreparePayroll(entity, lkpStore.EditValue as string, out var message))
             {
-                XtraMessageBox.Show(this, msgHeader, Properties.Resources.Common_Attention,
+                XtraMessageBox.Show(this, message, Properties.Resources.Common_Attention,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
-            }
-
-            foreach (var ln in lines)
-            {
-                ln.PayrollHeaderId = entity.Id;
-                if (ln.Id == Guid.Empty) ln.Id = Guid.NewGuid();
-
-                if (!EntityValidationHelper.TryValidate(ln, out var msgLine))
-                {
-                    XtraMessageBox.Show(this, msgLine, Properties.Resources.Common_Attention,
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return false;
-                }
             }
 
             try
@@ -499,45 +508,7 @@ namespace Foxoft
 
                     if (id == null)
                     {
-                        var newHeader = new TrPayrollHeader
-                        {
-                            Id = entity.Id == Guid.Empty ? Guid.NewGuid() : entity.Id,
-                            CurrAccCode = entity.CurrAccCode,
-                            StoreCode = entity.StoreCode,
-                            PayrollPeriodId = entity.PayrollPeriodId
-                        };
-
-                        foreach (var ln in lines)
-                        {
-                            decimal rate = ln.ExchangeRate == 0 ? 1m : (decimal)ln.ExchangeRate;
-                            decimal amtLoc = Math.Round(ln.Amount / rate, 2);
-                            string currCode = string.IsNullOrWhiteSpace(ln.CurrencyCode) ? (Properties.Settings.Default.AppSetting?.LocalCurrencyCode ?? "AZN") : ln.CurrencyCode;
-                            float exRate = ln.ExchangeRate == 0 ? 1f : ln.ExchangeRate;
-
-                            newHeader.Lines.Add(new TrPayrollLine
-                            {
-                                Id = ln.Id == Guid.Empty ? Guid.NewGuid() : ln.Id,
-                                PayrollHeaderId = newHeader.Id,
-                                PayrollItemType = ln.PayrollItemType,
-                                Description = ln.Description,
-                                Amount = ln.Amount,
-                                CurrencyCode = currCode,
-                                ExchangeRate = exRate,
-                                AmountLoc = amtLoc,
-                                LineSource = ln.LineSource
-                            });
-                        }
-
-                        saveDb.TrPayrollHeaders.Add(newHeader);
-                        saveDb.SaveChanges();
-
-                        SyncSalesBonusAttachment(saveDb, newHeader.Id, newHeader.CurrAccCode, newHeader.PayrollPeriodId);
-                        saveDb.SaveChanges();
-                        tran.Commit();
-
-                        id = newHeader.Id;
-                        entity.Id = newHeader.Id;
-                        Text = Properties.Resources.Form_PayrollEdit_Caption_Edit;
+                        saveDb.TrPayrollHeaders.Add(entity);
                     }
                     else
                     {
@@ -560,47 +531,28 @@ namespace Foxoft
 
                         foreach (var ln in lines)
                         {
-                            decimal rate = ln.ExchangeRate == 0 ? 1m : (decimal)ln.ExchangeRate;
-                            decimal amtLoc = Math.Round(ln.Amount / rate, 2);
-                            string currCode = string.IsNullOrWhiteSpace(ln.CurrencyCode) ? (Properties.Settings.Default.AppSetting?.LocalCurrencyCode ?? "AZN") : ln.CurrencyCode;
-                            float exRate = ln.ExchangeRate == 0 ? 1f : ln.ExchangeRate;
-
                             var existing = dbEntity.Lines.FirstOrDefault(x => x.Id == ln.Id);
                             if (existing == null)
                             {
-                                saveDb.TrPayrollLines.Add(new TrPayrollLine
+                                existing = new TrPayrollLine
                                 {
-                                    Id = ln.Id == Guid.Empty ? Guid.NewGuid() : ln.Id,
-                                    PayrollHeaderId = dbEntity.Id,
-                                    PayrollItemType = ln.PayrollItemType,
-                                    Description = ln.Description,
-                                    Amount = ln.Amount,
-                                    CurrencyCode = currCode,
-                                    ExchangeRate = exRate,
-                                    AmountLoc = amtLoc,
-                                    LineSource = ln.LineSource
-                                });
+                                    Id = ln.Id,
+                                    PayrollHeaderId = dbEntity.Id
+                                };
+                                saveDb.TrPayrollLines.Add(existing);
                             }
-                            else
-                            {
-                                existing.PayrollItemType = ln.PayrollItemType;
-                                existing.Description = ln.Description;
-                                existing.Amount = ln.Amount;
-                                existing.CurrencyCode = currCode;
-                                existing.ExchangeRate = exRate;
-                                existing.AmountLoc = amtLoc;
-                                existing.LineSource = ln.LineSource;
-                            }
+                            saveDb.Entry(existing).CurrentValues.SetValues(ln);
                         }
-
-                        saveDb.SaveChanges();
-
-                        SyncSalesBonusAttachment(saveDb, dbEntity.Id, dbEntity.CurrAccCode, dbEntity.PayrollPeriodId);
-                        saveDb.SaveChanges();
-                        tran.Commit();
                     }
+
+                    saveDb.SaveChanges();
+                    SyncSalesBonusAttachment(saveDb, entity.Id, entity.CurrAccCode, entity.PayrollPeriodId);
+                    saveDb.SaveChanges();
+                    tran.Commit();
                 });
 
+                id = entity.Id;
+                Text = Properties.Resources.Form_PayrollEdit_Caption_Edit;
                 UpdateWhatsAppIcon(entity.Id);
                 return true;
             }
